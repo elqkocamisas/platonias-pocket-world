@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Reglas del proyecto
+
+- La app se entrega como PWA instalable (manifiesto + service worker en `public/`), no como app nativa: el usuario quiere un icono en iPhone y Android sin pasar por las tiendas.
+- El service worker solo se registra en build de producción, para que la caché no sirva código viejo en el servidor de desarrollo.

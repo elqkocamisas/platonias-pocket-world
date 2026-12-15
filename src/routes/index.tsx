@@ -1,23 +1,198 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
+import { ArrowRight, Lightbulb, MessageCircle, Sparkles } from "lucide-react";
+import { useState } from "react";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
+import { SiteShell } from "@/components/site-shell";
+import { BANCO_PREGUNTAS, EJES, pick, type Pregunta } from "@/lib/lagrange";
+
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Sistema Lagrange · Un espejo crítico" },
+      {
+        name: "description",
+        content:
+          "Un espejo crítico para examinar las contradicciones que sostienen estructuras de poder y control. «Si el resultado no incomoda, se descarta.»",
+      },
+      { property: "og:title", content: "Sistema Lagrange" },
+      {
+        property: "og:description",
+        content:
+          "Un espejo crítico para examinar las contradicciones que sostienen estructuras de poder y control.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
+function Oraculo() {
+  const [pregunta, setPregunta] = useState<Pregunta>(() => BANCO_PREGUNTAS[0] ?? pick(BANCO_PREGUNTAS));
+  const [contexto, setContexto] = useState("");
+  const [contextualizada, setContextualizada] = useState<string | null>(null);
+
+  const delBanco = () => {
+    setContextualizada(null);
+    setPregunta((actual) => pick(BANCO_PREGUNTAS, actual));
+  };
+
+  const contextualizar = () => {
+    const texto = contexto.trim();
+    if (!texto) return;
+    setContextualizada(
+      `¿A quién beneficia que digas «${texto}» y qué te evita mirar esa frase?`,
+    );
+  };
+
+  return (
+    <section className="mt-16">
+      <div className="text-center">
+        <h2 className="font-serif text-3xl text-foreground">El Oráculo</h2>
+        <p className="mt-2 font-serif text-lg italic text-muted-foreground">
+          No busques respuestas. Encuentra las preguntas correctas.
+        </p>
+      </div>
+
+      <div className="mt-6 rounded-xl border border-line bg-surface p-5">
+        <div className="flex items-center justify-between gap-3">
+          <span className="font-mono text-[11px] uppercase tracking-widest text-gold">
+            {pregunta.eje}
+          </span>
+          <span className="font-mono text-[11px] text-muted-foreground">
+            Nivel {pregunta.nivel}
+          </span>
+        </div>
+
+        <p className="mt-3 font-serif text-xl leading-snug text-foreground">
+          “{contextualizada ?? pregunta.texto}”
+        </p>
+
+        <div className="mt-4">
+          <div className="flex items-center justify-between font-mono text-[11px] text-muted-foreground">
+            <span>Tensión</span>
+            <span>{pregunta.tension}%</span>
+          </div>
+          <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-accent">
+            <div
+              className="h-full rounded-full bg-gold transition-all duration-500"
+              style={{ width: `${pregunta.tension}%` }}
+            />
+          </div>
+        </div>
+
+        <div className="mt-5 flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={delBanco}
+            className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-2 font-mono text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+          >
+            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+            Del banco
+          </button>
+          <Link
+            to="/lab"
+            className="inline-flex items-center gap-1.5 rounded-md border border-line px-3 py-2 font-mono text-xs text-foreground transition-colors hover:bg-accent"
+          >
+            <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
+            Generar con IA
+          </Link>
+        </div>
+
+        <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+          <input
+            value={contexto}
+            onChange={(event) => setContexto(event.target.value)}
+            placeholder="Escribe una situación concreta"
+            aria-label="Contexto para la pregunta"
+            className="min-w-0 flex-1 rounded-md border border-input bg-background px-3 py-2 font-serif text-base text-foreground outline-none placeholder:text-muted-foreground focus:border-gold/50"
+          />
+          <button
+            type="button"
+            onClick={contextualizar}
+            className="rounded-md border border-gold/30 px-3 py-2 font-mono text-xs text-gold transition-colors hover:bg-gold/10"
+          >
+            Contextualizar
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function Index() {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <SiteShell>
+      <section className="flex flex-col items-center pt-16 text-center sm:pt-24">
+        <span className="flex h-24 w-24 items-center justify-center rounded-full border border-gold/40 bg-gold/5 font-serif text-4xl text-gold shadow-[0_0_60px_-15px_var(--gold)]">
+          λ
+        </span>
+
+        <h1 className="mt-8 font-serif text-5xl leading-tight text-balance sm:text-6xl">
+          <span className="text-foreground">Sistema </span>
+          <span className="text-gold">Lagrange</span>
+        </h1>
+
+        <p className="mt-5 max-w-xl font-serif text-xl leading-relaxed text-muted-foreground text-balance">
+          Un espejo crítico para examinar las contradicciones que sostienen estructuras de poder y
+          control.
+        </p>
+
+        <p className="mt-4 font-serif text-base italic text-muted-foreground">
+          “Si el resultado no incomoda, se descarta.”
+        </p>
+
+        <div className="mt-9 flex w-full max-w-sm flex-col gap-3">
+          <Link
+            to="/map"
+            className="inline-flex items-center justify-center gap-2 rounded-md bg-primary px-5 py-3 font-serif text-lg text-primary-foreground transition-colors hover:bg-primary/90"
+          >
+            Explorar el Mapa
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+          <Link
+            to="/lab"
+            className="inline-flex items-center justify-center gap-2 rounded-md border border-line px-5 py-3 font-serif text-lg text-foreground transition-colors hover:bg-accent"
+          >
+            Entrar al Laboratorio
+          </Link>
+        </div>
+      </section>
+
+      <Oraculo />
+
+      <section className="mt-16">
+        <div className="text-center">
+          <h2 className="font-serif text-3xl text-foreground">Los Cinco Ejes</h2>
+          <p className="mx-auto mt-2 max-w-xl font-serif text-lg text-muted-foreground">
+            No son conceptos estáticos, sino fuerzas operativas que configuran la realidad social y
+            psicológica.
+          </p>
+        </div>
+
+        <ul className="mt-7 grid gap-3 sm:grid-cols-2">
+          {EJES.map((eje) => (
+            <li
+              key={eje.id}
+              className="rounded-xl border border-line bg-surface p-4 transition-colors hover:border-gold/30"
+            >
+              <div className="flex items-center gap-2.5">
+                <span
+                  className="h-2.5 w-2.5 shrink-0 rounded-full"
+                  style={{ backgroundColor: eje.color }}
+                  aria-hidden="true"
+                />
+                <h3 className="font-serif text-xl text-foreground">{eje.nombre}</h3>
+              </div>
+              <p className="mt-1.5 flex items-center gap-1.5 font-mono text-xs text-muted-foreground">
+                <Lightbulb className="h-3.5 w-3.5" aria-hidden="true" />
+                {eje.pregunta}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </SiteShell>
   );
 }
