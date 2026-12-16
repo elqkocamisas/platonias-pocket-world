@@ -14,4 +14,12 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
+
+  it("registra la ruta protegida /admin/evals", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    const matches = router.matchRoutes("/admin/evals");
+
+    expect(matches.at(-1)?.routeId).toBe("/_authenticated/admin/evals");
+  });
 });
