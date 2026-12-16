@@ -40,6 +40,7 @@ const PAUSE_CODES = new Set<LlmErrorCode>([
   "sesion-caducada",
   "sin-consentimiento",
   "proveedor-ausente",
+  "servicio-no-configurado",
   "cuota-diaria",
 ]);
 
