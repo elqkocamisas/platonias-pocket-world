@@ -163,6 +163,7 @@ function SemanticsPage() {
       const result = await runSemanticQuestionsForSection(document, sections, section, {
         provider,
         signal: controller.signal,
+        ...(health.data ? { dailyCap: health.data.dailyRequestLimit } : {}),
       });
       setMessage(
         result.stoppedReason === "done"

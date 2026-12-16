@@ -1,6 +1,6 @@
 -- Fase A: SQL aditivo de la pasarela LLM.
 -- NO EJECUTAR sin confirmación explícita de Alberto.
--- No modifica tablas, políticas ni datos existentes.
+-- Añade tablas y políticas propias; no modifica tablas, políticas ni datos existentes.
 
 create table if not exists public.llm_daily_usage (
   user_id uuid not null references auth.users(id) on delete cascade,
@@ -23,7 +23,14 @@ create policy "llm_daily_usage_select_own"
   to authenticated
   using ((select auth.uid()) = user_id);
 
-grant select on public.llm_daily_usage to authenticated;
+drop policy if exists "llm_daily_usage_delete_own" on public.llm_daily_usage;
+create policy "llm_daily_usage_delete_own"
+  on public.llm_daily_usage
+  for delete
+  to authenticated
+  using ((select auth.uid()) = user_id);
+
+grant select, delete on public.llm_daily_usage to authenticated;
 
 create or replace function public.consume_llm_quota(
   p_requests integer,
@@ -127,4 +134,11 @@ create policy "llm_document_consent_update_own"
   using ((select auth.uid()) = user_id)
   with check ((select auth.uid()) = user_id);
 
-grant select, insert, update on public.llm_document_consent to authenticated;
+drop policy if exists "llm_document_consent_delete_own" on public.llm_document_consent;
+create policy "llm_document_consent_delete_own"
+  on public.llm_document_consent
+  for delete
+  to authenticated
+  using ((select auth.uid()) = user_id);
+
+grant select, insert, update, delete on public.llm_document_consent to authenticated;

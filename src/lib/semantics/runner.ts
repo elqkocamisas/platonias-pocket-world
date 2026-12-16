@@ -19,6 +19,7 @@ import {
   type SemanticJobResult,
 } from "./queue";
 import {
+  getMeta,
   listConcepts,
   listJobs,
   listQuestions,
@@ -27,6 +28,7 @@ import {
   saveJobs,
   saveQuestions,
   saveSections,
+  setMeta,
 } from "./store";
 import {
   FIRST_SECTION_CONCEPTS,
@@ -88,6 +90,17 @@ function requestFor(
     ...(focus ? { focus } : {}),
     ...(answer ? { answer } : {}),
   };
+}
+
+function dailyMetaKey(now: Date): string {
+  return `daily-calls:${now.toISOString().slice(0, 10)}`;
+}
+
+async function dailyUsage(now: Date): Promise<{ key: string; used: number }> {
+  const key = dailyMetaKey(now);
+  const raw = await getMeta(key);
+  const parsed = raw === null ? 0 : Number.parseInt(raw, 10);
+  return { key, used: Number.isFinite(parsed) && parsed > 0 ? parsed : 0 };
 }
 
 function failureOf(response: LlmGatewayResponse): SemanticJobResult {
@@ -220,6 +233,7 @@ export function createSemanticJobRunner(options: RunnerOptions) {
 export type RunSemanticQuestionsOptions = {
   provider: LlmProvider;
   signal?: AbortSignal;
+  dailyCap?: number;
   now?: () => Date;
 };
 
@@ -250,6 +264,7 @@ export async function runSemanticQuestionsForSection(
   await saveJob(job);
 
   const concepts = await listConcepts(document.id);
+  const usage = await dailyUsage(options.now?.() ?? new Date());
   const execute = createSemanticJobRunner({
     document,
     sections,
@@ -263,6 +278,9 @@ export async function runSemanticQuestionsForSection(
     jobs: [job],
     execute,
     saveJob,
+    dailyUsed: usage.used,
+    onDailyUsed: (used) => setMeta(usage.key, String(used)),
+    ...(options.dailyCap === undefined ? {} : { dailyCap: options.dailyCap }),
     ...(options.signal ? { signal: options.signal } : {}),
     ...(options.now ? { now: options.now } : {}),
   });
@@ -297,6 +315,7 @@ export async function runSemanticDocument(
   options: RunSemanticDocumentOptions,
 ): Promise<RunSemanticDocumentResult> {
   await saveSections(sections);
+  const usage = await dailyUsage(options.now?.() ?? new Date());
   const existingJobs = await listJobs(document.id);
   const planned = planSemanticJobs(document.id, sections, options.now?.() ?? new Date());
   const jobs = planned.map((job) => {
@@ -329,6 +348,8 @@ export async function runSemanticDocument(
     jobs,
     execute,
     saveJob,
+    dailyUsed: usage.used,
+    onDailyUsed: (used) => setMeta(usage.key, String(used)),
     ...(options.signal ? { signal: options.signal } : {}),
     ...(options.dailyCap === undefined ? {} : { dailyCap: options.dailyCap }),
     ...(options.onProgress ? { onProgress: options.onProgress } : {}),

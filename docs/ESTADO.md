@@ -159,7 +159,39 @@ Lovable Cloud no garantiza coste cero absoluto: la subvención Free es de 20 Clo
 
 ### Pendiente
 
-- Sprint 2: IndexedDB real, borrado en cascada, `/progress` semántico y prueba offline.
+- Sprint 2: completado en esta rama (IndexedDB real, borrado en cascada, `/progress` semántico y prueba offline).
 - Sprint 3: migración de pasarela, errores de servicio no configurado y aviso de proveedor.
 - Sprint 4: banco de evals y umbrales.
 - Sprint 5: versión visible, worker, accesibilidad, privacidad, RUNBOOK y RECORRIDO-PRUEBA.
+
+## Sprint 2 — Persistencia y borrado
+
+### Hecho
+
+- `fake-indexeddb` `^6.2.9` como `devDependency` solo para tests; justificado en D5.
+- Pruebas con IndexedDB real para:
+  - apertura de `lagrange-corpus` y `lagrange-academy` v1 con datos previos;
+  - persistencia y reapertura de `lagrange-semantics`;
+  - tope diario persistente entre ejecuciones (`daily-calls:YYYY-MM-DD`);
+  - borrado en cascada de la semántica al eliminar una fuente;
+  - arranque offline: recuperar un documento sintético, formular la pregunta y corregirla sin red.
+- Tope diario local persistente en la cola semántica, además de la cuota del servidor.
+- `removeDocumentWithData` borra la fuente y su semántica; `/sources` borra también el consentimiento del servidor si hay sesión.
+- `/account` incorpora **Borrar mis datos**: vacía corpus, academia, semántica y preferencia local, y borra consentimientos y cuota del servidor.
+- `/progress` fusiona preguntas locales y semánticas, incluye sus repasos y muestra el contador «Preguntas IA».
+- `docs/llm-gateway.sql` añade políticas de borrado propias para consentimiento y cuota. Siguen pendientes de aplicar por Alberto.
+
+### Evidencia
+
+- `npx vitest run` — 21 archivos, **125 tests**, 0 fallos.
+- `npx tsc --noEmit` correcto.
+- `npm run build` correcto.
+- ESLint focalizado correcto en los módulos y tests nuevos. `account.tsx` conserva errores Prettier previos en líneas no tocadas; no se reformateó para no mezclar cambios.
+- **Nivel 3** en persistencia, reapertura, tope diario, borrado en cascada y arranque offline con documento sintético.
+- **Nivel 4** pendiente de dispositivo y de aplicar el SQL.
+
+### Pendiente
+
+- Aplicar las políticas de borrado del SQL y verificar el borrado real contra Supabase.
+- Diseño de borrado completo de la cuenta Auth con `service_role`; no implementado.
+- Sprint 3: migración de la pasarela, errores de servicio no configurado y aviso de proveedor.

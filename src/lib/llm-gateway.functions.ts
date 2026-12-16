@@ -123,3 +123,25 @@ export const revokeLlmConsent = createServerFn({ method: "POST" })
     await revokeDocumentConsent(context.supabase, { userId: context.userId, documentId: data });
     return { ok: true };
   });
+
+export const deleteLlmConsent = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) => parseDocumentId(data))
+  .handler(async ({ context, data }) => {
+    setResponseHeader("Cache-Control", "no-store");
+    const { deleteDocumentConsentRow } = await import("./llm/user-data.server");
+    await deleteDocumentConsentRow(context.supabase, {
+      userId: context.userId,
+      documentId: data,
+    });
+    return { ok: true };
+  });
+
+export const deleteMyLlmData = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    setResponseHeader("Cache-Control", "no-store");
+    const { deleteUserLlmData } = await import("./llm/user-data.server");
+    await deleteUserLlmData(context.supabase, context.userId);
+    return { ok: true };
+  });

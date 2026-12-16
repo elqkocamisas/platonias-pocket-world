@@ -28,4 +28,22 @@ Este documento registra las decisiones que condicionan la implementación. Se ac
 
 ## D4 — Borrado de cuenta
 
-**Estado:** pendiente de decisión de Alberto. El Sprint 2 implementa el borrado de datos locales y de las filas propias de consentimiento y cuota; el borrado de la cuenta de Auth solo se propondrá como diseño, sin ejecutarlo.
+**Estado:** pendiente de decisión de Alberto. El Sprint 2 implementa el borrado de datos locales y de las filas propias de consentimiento y cuota; el borrado de la cuenta de Auth solo se propone como diseño, sin ejecutarlo.
+
+**Diseño propuesto:** una función de servidor con `service_role` o una Edge Function autenticada que, tras verificar la sesión, borre las filas propias de `llm_document_consent` y `llm_daily_usage` y llame a `auth.admin.deleteUser`. La clave de servicio nunca debe llegar al navegador. No se implementa en el Sprint 2.
+
+## D5 — `fake-indexeddb` como dependencia solo de pruebas
+
+**Decisión:** se añade `fake-indexeddb` `^6.2.9` como `devDependency` para probar el IndexedDB real de las tres bases locales.
+
+**Motivo:** jsdom no implementa IndexedDB. Sin esta dependencia, las pruebas de persistencia, reapertura y borrado en cascada volverían a simular el almacenamiento y no demostrarían el comportamiento real. No hay alternativa equivalente ya instalada.
+
+**Alcance:** solo se importa desde `src/test/persistence.test.ts`; no entra en el bundle de producción. La justificación queda registrada aquí y en el lockfile.
+
+## D6 — Tope diario local persistente
+
+**Decisión:** además de la cuota del servidor, el cliente guarda en `lagrange-semantics` la clave `daily-calls:YYYY-MM-DD` con las llamadas realizadas. La cola recibe `dailyUsed` y persiste cada llamada con `setMeta` antes de continuar.
+
+**Consecuencia:** cerrar y reabrir la app no reinicia el tope local. La cuota del servidor sigue siendo la fuente autoritativa; el tope local evita gastar llamadas antes de recibir un rechazo del servidor.
+
+**Implementación:** `src/lib/semantics/queue.ts`, `src/lib/semantics/runner.ts`, `src/lib/semantics/store.ts`. Test de persistencia en `src/test/persistence.test.ts`.

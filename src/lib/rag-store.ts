@@ -10,6 +10,7 @@ import {
   type RagIndex,
 } from "./rag";
 import { MAX_DOC_CHARS, detectKind, extractTextFromFile, isSupportedFile } from "./rag-files";
+import { deleteDocumentSemantics } from "./semantics/store";
 
 const DB_NAME = "lagrange-corpus";
 const STORE_NAME = "documents";
@@ -135,6 +136,16 @@ export async function clearDocuments(): Promise<void> {
     return;
   }
   await withStore("readwrite", (store) => store.clear());
+}
+
+export async function removeDocumentWithData(id: string): Promise<void> {
+  await deleteDocument(id);
+  await deleteDocumentSemantics(id).catch(() => undefined);
+}
+
+export function resetRagStoreForTests(): void {
+  memoryDocuments = [];
+  databasePromise = null;
 }
 
 function newId(): string {
@@ -266,14 +277,16 @@ export function useRagCorpus(): RagCorpus {
   );
 
   const remove = useCallback(async (id: string) => {
-    await deleteDocument(id);
+    await removeDocumentWithData(id);
     setDocuments((current) => current.filter((document) => document.id !== id));
   }, []);
 
   const clear = useCallback(async () => {
+    const ids = documents.map((document) => document.id);
     await clearDocuments();
     setDocuments([]);
-  }, []);
+    await Promise.all(ids.map((id) => deleteDocumentSemantics(id).catch(() => undefined)));
+  }, [documents]);
 
   const toggle = useCallback(
     async (id: string) => {

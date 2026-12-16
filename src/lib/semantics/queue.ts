@@ -23,12 +23,15 @@ export type SemanticQueueOptions = {
   signal?: AbortSignal;
   now?: () => Date;
   dailyCap?: number;
+  dailyUsed?: number;
+  onDailyUsed?: (used: number) => Promise<void>;
   onProgress?: (progress: SemanticProgress) => void;
 };
 
 export type SemanticQueueResult = {
   jobs: SemanticJob[];
   calls: number;
+  dailyUsed: number;
   stoppedReason: "done" | "cancelled" | "quota" | "paused" | "cap";
 };
 
@@ -174,6 +177,7 @@ export async function runSemanticQueue(
 ): Promise<SemanticQueueResult> {
   const now = options.now ?? (() => new Date());
   const dailyCap = options.dailyCap ?? 30;
+  const dailyUsedAtStart = options.dailyUsed ?? 0;
   let jobs = [...options.jobs];
   let calls = 0;
   let stoppedReason: SemanticQueueResult["stoppedReason"] = "done";
@@ -183,7 +187,7 @@ export async function runSemanticQueue(
       stoppedReason = "cancelled";
       break;
     }
-    if (calls >= dailyCap) {
+    if (dailyUsedAtStart + calls >= dailyCap) {
       jobs = await pauseQueued(jobs, options.saveJob, now());
       stoppedReason = "cap";
       break;
@@ -204,6 +208,7 @@ export async function runSemanticQueue(
       result = { ok: false, code: "sin-conexion" };
     }
     calls += 1;
+    await options.onDailyUsed?.(dailyUsedAtStart + calls);
 
     if (result.ok) {
       const done = update(running, { status: "done", lastErrorCode: null }, now());
@@ -245,5 +250,5 @@ export async function runSemanticQueue(
   }
 
   options.onProgress?.(semanticProgress(jobs));
-  return { jobs, calls, stoppedReason };
+  return { jobs, calls, dailyUsed: dailyUsedAtStart + calls, stoppedReason };
 }

@@ -5,6 +5,15 @@ import type { SemanticQuestion } from "./types";
 
 export type SemanticStudyQuestion = StudyQuestion & { engine: "semantic" };
 
+export function mergeStudyQuestions(
+  local: readonly StudyQuestion[],
+  semantic: readonly StudyQuestion[],
+): StudyQuestion[] {
+  const merged = new Map(local.map((question) => [question.id, question] as const));
+  for (const question of semantic) merged.set(question.id, question);
+  return [...merged.values()];
+}
+
 export function toStudyQuestion(question: SemanticQuestion): SemanticStudyQuestion {
   const referenceTerms = [
     ...new Set([...tokenize(question.answer), ...tokenize(question.citation.quote)]),

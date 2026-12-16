@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, BarChart3, BookOpen, Loader2, Target } from "lucide-react";
+import { ArrowRight, BarChart3, BookOpen, Loader2, Sparkles, Target } from "lucide-react";
 import { useMemo } from "react";
 
 import { GapList } from "@/components/academy/gap-list";
@@ -9,6 +9,8 @@ import { isDue } from "@/lib/academy";
 import { useAcademyStore } from "@/lib/academy-store";
 import { formatDate, formatNumber } from "@/lib/format";
 import { useRagCorpus } from "@/lib/rag-store";
+import { mergeStudyQuestions, toStudyQuestion } from "@/lib/semantics/adapter";
+import { useSemanticData } from "@/lib/semantics/store";
 
 export const Route = createFileRoute("/progress")({
   head: () => ({
@@ -34,6 +36,7 @@ export const Route = createFileRoute("/progress")({
 function Progreso() {
   const corpus = useRagCorpus();
   const academy = useAcademyStore(corpus.documents, corpus.loading);
+  const semantic = useSemanticData(null);
 
   const activeDocIds = useMemo(
     () =>
@@ -43,9 +46,21 @@ function Progreso() {
     [corpus.documents],
   );
 
+  const semanticQuestions = useMemo(
+    () =>
+      semantic.data.questions
+        .filter((question) => activeDocIds.has(question.docId))
+        .map(toStudyQuestion),
+    [semantic.data.questions, activeDocIds],
+  );
+
   const activeQuestions = useMemo(
-    () => academy.questions.filter((question) => activeDocIds.has(question.docId)),
-    [academy.questions, activeDocIds],
+    () =>
+      mergeStudyQuestions(
+        academy.questions.filter((question) => activeDocIds.has(question.docId)),
+        semanticQuestions,
+      ),
+    [academy.questions, activeDocIds, semanticQuestions],
   );
 
   const activeReviews = useMemo(
@@ -69,7 +84,7 @@ function Progreso() {
     .sort((left, right) => right.startedAt.localeCompare(left.startedAt))
     .slice(0, 5);
 
-  const busy = corpus.loading || academy.loading;
+  const busy = corpus.loading || academy.loading || semantic.loading;
 
   return (
     <SiteShell>
@@ -119,11 +134,15 @@ function Progreso() {
         </section>
       ) : (
         <div className="mt-8 space-y-8">
-          <section className="grid grid-cols-3 gap-3" aria-label="Resumen del progreso">
+          <section
+            className="grid grid-cols-2 gap-3 sm:grid-cols-4"
+            aria-label="Resumen del progreso"
+          >
             {[
               { label: "Repasos hoy", value: dueCount, Icon: Target },
               { label: "Aciertos", value: correctAttempts, Icon: BarChart3 },
               { label: "Lagunas", value: activeGaps.length, Icon: BookOpen },
+              { label: "Preguntas IA", value: semanticQuestions.length, Icon: Sparkles },
             ].map(({ label, value, Icon }) => (
               <div key={label} className="rounded-xl border border-line bg-surface p-3 text-center">
                 <Icon className="mx-auto h-4 w-4 text-gold" aria-hidden="true" />

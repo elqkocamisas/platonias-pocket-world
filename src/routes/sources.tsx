@@ -1,11 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { ArrowRight, Database, FileSearch, Lock, Sparkles } from "lucide-react";
+import { toast } from "sonner";
 
 import { CorpusList } from "@/components/corpus-list";
 import { CorpusProbe } from "@/components/corpus-probe";
 import { SiteShell } from "@/components/site-shell";
 import { SourceUploader } from "@/components/source-uploader";
 import { formatNumber } from "@/lib/format";
+import { deleteLlmConsent } from "@/lib/llm-gateway.functions";
+import { useLlmSession } from "@/lib/llm/hooks";
 import { useRagCorpus } from "@/lib/rag-store";
 
 export const Route = createFileRoute("/sources")({
@@ -48,6 +52,28 @@ const PASOS = [
 
 function Fuentes() {
   const corpus = useRagCorpus();
+  const { session } = useLlmSession();
+  const removeConsent = useServerFn(deleteLlmConsent);
+
+  const remove = async (id: string) => {
+    await corpus.remove(id);
+    if (!session) return;
+    try {
+      await removeConsent({ data: id });
+    } catch {
+      toast.warning("La fuente se borró localmente, pero no se pudo borrar su consentimiento.");
+    }
+  };
+
+  const clear = async () => {
+    const ids = corpus.documents.map((document) => document.id);
+    await corpus.clear();
+    if (!session || ids.length === 0) return;
+    const results = await Promise.allSettled(ids.map((id) => removeConsent({ data: id })));
+    if (results.some((result) => result.status === "rejected")) {
+      toast.warning("El corpus se vació localmente, pero quedaron consentimientos sin borrar.");
+    }
+  };
 
   return (
     <SiteShell>
@@ -115,8 +141,8 @@ function Fuentes() {
             <CorpusList
               documents={corpus.documents}
               onToggle={corpus.toggle}
-              onRemove={corpus.remove}
-              onClear={corpus.clear}
+              onRemove={remove}
+              onClear={clear}
             />
           )}
         </div>

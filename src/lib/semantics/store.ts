@@ -227,6 +227,22 @@ export async function deleteDocumentSemantics(docId: string): Promise<void> {
   });
 }
 
+export async function clearSemanticData(): Promise<void> {
+  for (const store of Object.values(memory)) store.clear();
+  if (!hasIndexedDb()) return;
+  const database = await openDatabase();
+  await new Promise<void>((resolve, reject) => {
+    const names = Object.values(STORES);
+    const transaction = database.transaction(names, "readwrite");
+    for (const name of names) transaction.objectStore(name).clear();
+    transaction.oncomplete = () => resolve();
+    transaction.onerror = () =>
+      reject(transaction.error ?? new Error("No se pudo borrar la semántica local."));
+    transaction.onabort = () =>
+      reject(transaction.error ?? new Error("El borrado de la semántica se canceló."));
+  });
+}
+
 export async function getMeta(key: string): Promise<string | null> {
   const all = await readAll("meta");
   return all.find((item) => item.key === key)?.value ?? null;

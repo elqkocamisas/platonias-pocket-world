@@ -358,6 +358,22 @@ export function useAcademyStore(
   return { ...data, loading, error, refresh, recordAttempt, saveSession };
 }
 
+export async function clearAcademyData(): Promise<void> {
+  for (const store of Object.values(STORES)) memory[store].clear();
+  if (!hasIndexedDb()) return;
+  const database = await openDatabase();
+  await new Promise<void>((resolve, reject) => {
+    const names = Object.values(STORES);
+    const transaction = database.transaction(names, "readwrite");
+    for (const name of names) transaction.objectStore(name).clear();
+    transaction.oncomplete = () => resolve();
+    transaction.onerror = () =>
+      reject(transaction.error ?? new Error("No se pudo borrar el progreso local."));
+    transaction.onabort = () =>
+      reject(transaction.error ?? new Error("El borrado del progreso local se canceló."));
+  });
+}
+
 export function resetAcademyStoreForTests(): void {
   for (const store of Object.values(STORES)) memory[store].clear();
   databasePromise = null;

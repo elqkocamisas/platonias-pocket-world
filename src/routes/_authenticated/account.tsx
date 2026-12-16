@@ -6,8 +6,11 @@ import { toast } from "sonner";
 
 import { DiagnosticPanel } from "@/components/llm/diagnostic-panel";
 import { SiteShell } from "@/components/site-shell";
+import { clearAcademyData } from "@/lib/academy-store";
 import { useAuth } from "@/lib/auth-context";
 import { deleteMyDialogue, getAccount, getMyDialogues, updateProfile } from "@/lib/account.functions";
+import { deleteMyLlmData } from "@/lib/llm-gateway.functions";
+import { clearSemanticData } from "@/lib/semantics/store";
 import { publicContentQuery } from "@/lib/content.functions";
 import { dialogueTurnSchema } from "@/lib/content";
 import { supabase } from "@/integrations/supabase/client";
@@ -36,8 +39,11 @@ function AccountPage() {
   const fetchDialogues = useServerFn(getMyDialogues);
   const saveProfile = useServerFn(updateProfile);
   const removeDialogue = useServerFn(deleteMyDialogue);
+  const deleteLlmData = useServerFn(deleteMyLlmData);
   const [displayName, setDisplayName] = useState("");
   const [philosophy, setPhilosophy] = useState("miedo");
+  const [confirmWipe, setConfirmWipe] = useState(false);
+  const [wiping, setWiping] = useState(false);
 
   const account = useQuery({
     queryKey: ["account"],
@@ -78,6 +84,29 @@ function AccountPage() {
   const submit = (event: FormEvent) => {
     event.preventDefault();
     profileMutation.mutate({ display_name: displayName, preferred_philosophy: philosophy });
+  };
+
+  const wipeData = async () => {
+    if (!confirmWipe) {
+      setConfirmWipe(true);
+      return;
+    }
+    setWiping(true);
+    try {
+      await Promise.all([corpus.clear(), clearAcademyData(), clearSemanticData()]);
+      await queryClient.removeQueries({ queryKey: ["llm-consent"] });
+      try {
+        await deleteLlmData();
+        toast.success("Datos locales y datos de IA del servidor borrados.");
+      } catch {
+        toast.error("Datos locales borrados; no se pudieron borrar los del servidor.");
+      }
+    } catch {
+      toast.error("No se pudieron borrar todos los datos locales.");
+    } finally {
+      setWiping(false);
+      setConfirmWipe(false);
+    }
   };
 
   const signOut = async () => {
@@ -137,6 +166,27 @@ function AccountPage() {
       </section>
 
       <DiagnosticPanel documents={corpus.documents} />
+
+      <section className="mt-8 rounded-xl border border-destructive/40 bg-destructive/10 p-5">
+        <h2 className="font-serif text-2xl text-foreground">Borrar mis datos</h2>
+        <p className="mt-2 font-serif text-base leading-relaxed text-muted-foreground">
+          Borra de este dispositivo las fuentes, la academia y la semántica. También elimina tus
+          consentimientos y tu cuota de IA en el servidor. Los diálogos guardados se eliminan uno a
+          uno desde la lista superior.
+        </p>
+        <button
+          type="button"
+          onClick={() => void wipeData()}
+          disabled={wiping}
+          className="mt-4 rounded-md border border-destructive/50 px-4 py-2 font-mono text-xs text-destructive hover:bg-destructive/10 disabled:opacity-60"
+        >
+          {wiping
+            ? "Borrando…"
+            : confirmWipe
+              ? "Confirmar: borrar todos mis datos"
+              : "Borrar mis datos"}
+        </button>
+      </section>
 
       <button type="button" onClick={() => void signOut()} className="mt-10 rounded-md border border-line px-4 py-2 font-mono text-xs text-muted-foreground hover:text-foreground">Cerrar sesión</button>
     </SiteShell>
