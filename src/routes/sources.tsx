@@ -124,6 +124,16 @@ function Fuentes() {
 
       <CorpusProbe index={corpus.index} />
 
+      <div className="mt-8 text-center">
+        <Link
+          to="/semantics"
+          className="inline-flex items-center gap-2 rounded-md border border-gold/30 px-5 py-3 font-serif text-lg text-gold transition-colors hover:bg-gold/10"
+        >
+          Procesar con IA semántica
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </Link>
+      </div>
+
       <section className="mt-8 rounded-xl border border-line bg-surface p-5">
         <h2 className="flex items-center gap-2 font-serif text-2xl text-foreground">
           <Sparkles className="h-5 w-5 text-gold" aria-hidden="true" />

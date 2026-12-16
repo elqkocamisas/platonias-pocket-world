@@ -30,6 +30,7 @@ export type LlmGatewayRequest = {
   documentId: string;
   consentVersion: string;
   source: string;
+  focus?: string;
   answer?: string;
 };
 

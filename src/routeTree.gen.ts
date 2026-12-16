@@ -16,6 +16,7 @@ import { Route as LabRouteImport } from './routes/lab'
 import { Route as MapRouteImport } from './routes/map'
 import { Route as ProgressRouteImport } from './routes/progress'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as SemanticsRouteImport } from './routes/semantics'
 import { Route as SourcesRouteImport } from './routes/sources'
 import { Route as StudyRouteImport } from './routes/study'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
@@ -55,6 +56,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SemanticsRoute = SemanticsRouteImport.update({
+  id: '/semantics',
+  path: '/semantics',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SourcesRoute = SourcesRouteImport.update({
   id: '/sources',
   path: '/sources',
@@ -83,6 +89,7 @@ export interface FileRoutesByFullPath {
   '/map': typeof MapRoute
   '/progress': typeof ProgressRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/semantics': typeof SemanticsRoute
   '/sources': typeof SourcesRoute
   '/study': typeof StudyRoute
   '/account': typeof AuthenticatedAccountRoute
@@ -95,6 +102,7 @@ export interface FileRoutesByTo {
   '/map': typeof MapRoute
   '/progress': typeof ProgressRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/semantics': typeof SemanticsRoute
   '/sources': typeof SourcesRoute
   '/study': typeof StudyRoute
   '/account': typeof AuthenticatedAccountRoute
@@ -109,6 +117,7 @@ export interface FileRoutesById {
   '/map': typeof MapRoute
   '/progress': typeof ProgressRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/semantics': typeof SemanticsRoute
   '/sources': typeof SourcesRoute
   '/study': typeof StudyRoute
   '/_authenticated/account': typeof AuthenticatedAccountRoute
@@ -123,6 +132,7 @@ export interface FileRouteTypes {
     | '/map'
     | '/progress'
     | '/reset-password'
+    | '/semantics'
     | '/sources'
     | '/study'
     | '/account'
@@ -135,6 +145,7 @@ export interface FileRouteTypes {
     | '/map'
     | '/progress'
     | '/reset-password'
+    | '/semantics'
     | '/sources'
     | '/study'
     | '/account'
@@ -148,6 +159,7 @@ export interface FileRouteTypes {
     | '/map'
     | '/progress'
     | '/reset-password'
+    | '/semantics'
     | '/sources'
     | '/study'
     | '/_authenticated/account'
@@ -162,6 +174,7 @@ export interface RootRouteChildren {
   MapRoute: typeof MapRoute
   ProgressRoute: typeof ProgressRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  SemanticsRoute: typeof SemanticsRoute
   SourcesRoute: typeof SourcesRoute
   StudyRoute: typeof StudyRoute
 }
@@ -217,6 +230,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/semantics': {
+      id: '/semantics'
+      path: '/semantics'
+      fullPath: '/semantics'
+      preLoaderRoute: typeof SemanticsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sources': {
       id: '/sources'
       path: '/sources'
@@ -269,6 +289,7 @@ const rootRouteChildren: RootRouteChildren = {
   MapRoute: MapRoute,
   ProgressRoute: ProgressRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  SemanticsRoute: SemanticsRoute,
   SourcesRoute: SourcesRoute,
   StudyRoute: StudyRoute,
 }

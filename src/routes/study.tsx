@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { ArrowRight, BookOpen, Loader2, RotateCcw } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
@@ -21,9 +22,21 @@ import {
   updateGapProfile,
   type AnswerEvaluation,
   type Attempt,
+  type Explanation,
 } from "@/lib/academy";
 import { useAcademyStore } from "@/lib/academy-store";
+import { HttpLlmProvider } from "@/lib/llm/client-provider";
+import { llmGateway } from "@/lib/llm-gateway.functions";
 import { useRagCorpus } from "@/lib/rag-store";
+import { toStudyQuestion } from "@/lib/semantics/adapter";
+import {
+  buildSemanticExplanation,
+  buildSemanticReprompt,
+  evaluateSemanticAnswer,
+  semanticToAnswerEvaluation,
+} from "@/lib/semantics/evaluate";
+import { listQuestions } from "@/lib/semantics/store";
+import type { SemanticQuestion } from "@/lib/semantics/types";
 
 export const Route = createFileRoute("/study")({
   head: () => ({
@@ -66,6 +79,14 @@ function Estudio() {
   const [showExplanation, setShowExplanation] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [semanticQuestions, setSemanticQuestions] = useState<SemanticQuestion[]>([]);
+  const [semanticExplanation, setSemanticExplanation] = useState<Explanation | null>(null);
+  const [explaining, setExplaining] = useState(false);
+  const callGateway = useServerFn(llmGateway);
+  const provider = useMemo(
+    () => new HttpLlmProvider((request) => callGateway({ data: request })),
+    [callGateway],
+  );
   const sessionRef = useRef(session);
   const saveSession = academy.saveSession;
 
@@ -91,9 +112,37 @@ function Estudio() {
     [corpus.documents],
   );
 
+  useEffect(() => {
+    let active = true;
+    const ids = [...activeDocIds];
+    if (ids.length === 0) {
+      setSemanticQuestions([]);
+      return;
+    }
+    void Promise.all(ids.map((id) => listQuestions(id)))
+      .then((groups) => {
+        if (active) setSemanticQuestions(groups.flat());
+      })
+      .catch(() => {
+        if (active) setSemanticQuestions([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [activeDocIds]);
+
+  const semanticStudyQuestions = useMemo(
+    () =>
+      semanticQuestions.filter((question) => activeDocIds.has(question.docId)).map(toStudyQuestion),
+    [semanticQuestions, activeDocIds],
+  );
+
   const questions = useMemo(
-    () => academy.questions.filter((question) => activeDocIds.has(question.docId)),
-    [academy.questions, activeDocIds],
+    () => [
+      ...semanticStudyQuestions,
+      ...academy.questions.filter((question) => activeDocIds.has(question.docId)),
+    ],
+    [academy.questions, activeDocIds, semanticStudyQuestions],
   );
 
   const ordered = useMemo(() => {
@@ -113,12 +162,18 @@ function Estudio() {
       const rightDue = rightReview && isDue(rightReview) ? 0 : 1;
       if (leftDue !== rightDue) return leftDue - rightDue;
       if (leftReview && rightReview) return leftReview.dueAt.localeCompare(rightReview.dueAt);
+      const leftSemantic = "engine" in left && left.engine === "semantic" ? 0 : 1;
+      const rightSemantic = "engine" in right && right.engine === "semantic" ? 0 : 1;
+      if (leftSemantic !== rightSemantic) return leftSemantic - rightSemantic;
       return (attemptsByQuestion.get(left.id) ?? 0) - (attemptsByQuestion.get(right.id) ?? 0);
     });
   }, [questions, academy.reviews, academy.attempts]);
 
   const current = ordered.find((question) => question.id === selectedId) ?? ordered[0] ?? null;
   const currentIndex = current ? ordered.findIndex((question) => question.id === current.id) : -1;
+  const currentSemantic = current
+    ? (semanticQuestions.find((question) => question.id === current.id) ?? null)
+    : null;
 
   useEffect(() => {
     if (ordered.length === 0) {
@@ -136,6 +191,7 @@ function Estudio() {
     setRevealedHints(0);
     setShowExplanation(false);
     setSaveError(null);
+    setSemanticExplanation(null);
   }, [current?.id]);
 
   const hints = useMemo(() => {
@@ -161,19 +217,46 @@ function Estudio() {
   const canExplain = Boolean(
     evaluation && evaluation.verdict !== "correct" && shouldExplain(failures),
   );
-  const reprompt = current && evaluation ? buildReprompt(current, evaluation) : null;
-  const explanation = current && showExplanation ? buildExplanation(current) : null;
+  const reprompt =
+    current && evaluation
+      ? currentSemantic
+        ? buildSemanticReprompt(evaluation)
+        : buildReprompt(current, evaluation)
+      : null;
+  const explanation = currentSemantic
+    ? semanticExplanation
+    : current && showExplanation
+      ? buildExplanation(current)
+      : null;
+
+  const explain = async () => {
+    if (!current || !currentSemantic || explaining) {
+      setShowExplanation(true);
+      return;
+    }
+    setExplaining(true);
+    try {
+      setSemanticExplanation(await buildSemanticExplanation(currentSemantic, provider));
+    } finally {
+      setExplaining(false);
+    }
+  };
 
   const submit = async () => {
     if (!current || !answer.trim() || saving) return;
 
     const now = new Date();
-    const result = evaluateAnswer(answer, current);
-    setEvaluation(result);
     setSaving(true);
     setSaveError(null);
 
     try {
+      const local = evaluateAnswer(answer, current);
+      const result = currentSemantic
+        ? semanticToAnswerEvaluation(
+            await evaluateSemanticAnswer(currentSemantic, answer, provider, undefined, () => local),
+          )
+        : local;
+      setEvaluation(result);
       const existingReview = academy.reviews.find((review) => review.questionId === current.id);
       const review = scheduleReview(current.id, existingReview, qualityFromEvaluation(result), now);
       const existingGap = academy.gaps.find((gap) => gap.conceptId === current.conceptId);
@@ -304,7 +387,7 @@ function Estudio() {
             reprompt={reprompt}
             explanation={explanation}
             canExplain={canExplain}
-            onExplain={() => setShowExplanation(true)}
+            onExplain={() => void explain()}
           />
 
           <div className="flex flex-wrap items-center justify-between gap-3">

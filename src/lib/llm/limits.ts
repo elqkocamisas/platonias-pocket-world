@@ -2,6 +2,7 @@ import { CONSENT_VERSION, LLM_TASKS, type LlmGatewayRequest } from "./types";
 
 export const MAX_SOURCE_CHARS = 12_000;
 export const MAX_ANSWER_CHARS = 6_000;
+export const MAX_FOCUS_CHARS = 300;
 export const MAX_DOCUMENT_ID_CHARS = 128;
 export const MAX_CONSENT_VERSION_CHARS = 64;
 export const DEFAULT_DAILY_REQUESTS = 30;
@@ -47,6 +48,14 @@ export function validateGatewayRequest(input: unknown): ValidationResult {
     };
   }
 
+  const focus = input["focus"];
+  if (focus !== undefined && typeof focus !== "string") {
+    return { ok: false, message: "El foco no es texto." };
+  }
+  if (typeof focus === "string" && focus.length > MAX_FOCUS_CHARS) {
+    return { ok: false, message: `El foco supera ${MAX_FOCUS_CHARS} caracteres.` };
+  }
+
   const answer = input["answer"];
   if (answer !== undefined && typeof answer !== "string") {
     return { ok: false, message: "La respuesta no es texto." };
@@ -65,6 +74,7 @@ export function validateGatewayRequest(input: unknown): ValidationResult {
       documentId,
       consentVersion,
       source,
+      ...(focus === undefined ? {} : { focus }),
       ...(answer === undefined ? {} : { answer }),
     },
   };

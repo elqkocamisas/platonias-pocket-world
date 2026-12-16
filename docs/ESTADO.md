@@ -28,7 +28,7 @@
 - Aplicar el SQL aditivo de `docs/llm-gateway.sql` tras confirmación.
 - Configurar secretos reales del proveedor.
 - Probar con proveedor real y en dispositivo; sin eso no hay evidencia nivel 4.
-- Fases B y C.
+- Fase C.
 
 ### Decisiones
 
@@ -71,3 +71,66 @@ npm run build
 ### Nota de coste
 
 Lovable Cloud no garantiza coste cero absoluto: la subvención Free es de 20 Cloud credits/mes y es temporal. Si se exige cero absoluto, hay que revisar el alojamiento antes de continuar.
+
+## Fase B — Semántica por LLM sobre documentos largos
+
+### Hecho
+
+- Seccionado desde los chunks existentes, sin modificar el corpus:
+  - reconstrucción con eliminación de solapamientos;
+  - tramos de 8.000 a 10.000 caracteres;
+  - cortes en encabezados, saltos de página y finales de frase.
+- Citas verificadas por normalización de espacios, guiones, mayúsculas y tildes.
+- Todo concepto, pregunta, evaluación y explicación con cita no verificada se descarta.
+- Fusión de conceptos duplicados por etiqueta normalizada y similitud léxica, sin embeddings.
+- Esquema de temas y prerrequisitos construido solo con etiquetas.
+- Prompts versionados en `src/lib/semantics/prompts/v1.ts`, con delimitadores y defensa contra inyección.
+- Almacén local aditivo `lagrange-semantics` v1:
+  - secciones, conceptos, preguntas, trabajos y metadatos;
+  - no se ha tocado `lagrange-corpus` ni `lagrange-academy`.
+- Cola reanudable:
+  - concurrencia 1;
+  - backoff y `Retry-After`;
+  - tope diario;
+  - pausa por cuota, consentimiento o proveedor ausente;
+  - reanudación manual y tras reabrir.
+- Preguntas del primer tramo para 3–5 conceptos; el resto se genera bajo demanda desde `/semantics`.
+- Filtro de calidad: cita verificada, enunciado sin la respuesta, longitud mínima y sin duplicados evidentes.
+- Evaluación semántica con veredicto, razonamiento y cita; respaldo heurístico por respuesta.
+- Repregunta y explicación semántica; si falla el LLM, se usa el texto local.
+- Ruta nueva `/semantics` con:
+  - estimación de llamadas y duración;
+  - confirmación antes de empezar;
+  - progreso por tramo;
+  - pausa/cancelación;
+  - conceptos, temas y preguntas.
+- Enlace desde `/sources`.
+- `/study` incorpora preguntas semánticas de forma aditiva y mantiene las locales como respaldo.
+
+### Pendiente
+
+- Aplicar el SQL de Fase A; sin él no se puede verificar consentimiento ni cuota en servidor.
+- Configurar proveedor real.
+- Probar el flujo completo con proveedor real y en dispositivo.
+- Validar la calidad de las preguntas y citas con documentos reales; la evidencia actual es nivel 3.
+- Fase C.
+
+### Decisiones
+
+- No se ha añadido ninguna migración de Supabase para la Fase B.
+- No se han añadido dependencias nuevas.
+- No se ha cambiado la lógica de academia ni `academy-store.ts`; solo se añadieron campos opcionales de cita y motor a `AnswerEvaluation`.
+- El seccionado reconstruye el texto desde los chunks porque el corpus no guarda el texto completo.
+- La generación de preguntas del resto de tramos es explícita y bajo demanda para no gastar cuota.
+
+### Evidencia
+
+- **Nivel 2, implementado:** módulos, cola, ruta, integración en Estudio y documentación.
+- **Nivel 3, probado con proveedor falso:** 23 tests nuevos; **101 tests en total**.
+- **Nivel 4, proveedor real o dispositivo:** no realizado.
+- `tsc --noEmit` correcto.
+- `npm run build` correcto.
+- ESLint focalizado correcto.
+- Documento sintético de 60 páginas seccionado en tramos de 8.000–10.000 caracteres.
+- 100 % de las citas guardadas en los tests son literales; las inventadas se descartan.
+- Probados 429 con `Retry-After`, caída de red, pausa por cuota, tope diario, cancelación y reanudación.

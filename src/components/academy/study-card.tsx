@@ -89,7 +89,9 @@ export function StudyCard({
             Evaluar respuesta
           </button>
           <p className="font-mono text-[10px] text-muted-foreground">
-            La evaluación es local y heurística: no envía tu respuesta a ningún servidor.
+            {evaluation?.engine === "semantic"
+              ? "La evaluación semántica usa el documento que autorizaste."
+              : "La evaluación es local y heurística: no envía tu respuesta a ningún servidor."}
           </p>
         </div>
       </form>

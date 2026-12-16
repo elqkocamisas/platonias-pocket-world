@@ -35,6 +35,8 @@ export type AnswerEvaluation = {
   missingTerms: string[];
   coverage: number;
   overlap: number;
+  citation?: RagCitation;
+  engine?: "local" | "semantic";
 };
 
 export type Hint = {

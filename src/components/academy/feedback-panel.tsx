@@ -37,6 +37,11 @@ export function FeedbackPanel({ evaluation }: { evaluation: AnswerEvaluation }) 
         <p className="font-mono text-xs">Puntuación: {Math.round(evaluation.score * 100)}%</p>
       </div>
       <p className="mt-2 font-serif text-base leading-relaxed">{evaluation.reasoning}</p>
+      {evaluation.citation ? (
+        <p className="mt-2 border-l-2 border-current pl-3 font-serif text-sm italic opacity-90">
+          «{evaluation.citation.quote}»
+        </p>
+      ) : null}
     </section>
   );
 }

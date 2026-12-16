@@ -52,7 +52,8 @@ export async function runLlmGateway(
     return failure("solicitud-invalida");
   }
   const request: LlmGatewayRequest = validation.request;
-  const inputChars = request.source.length + (request.answer?.length ?? 0);
+  const inputChars =
+    request.source.length + (request.focus?.length ?? 0) + (request.answer?.length ?? 0);
 
   if (!deps.provider) {
     log(deps, { code: "proveedor-ausente", inputChars, answerChars: request.answer?.length ?? 0 });
