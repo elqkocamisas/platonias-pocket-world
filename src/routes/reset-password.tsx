@@ -64,7 +64,7 @@ function ResetPasswordPage() {
         ) : (
           <div className="mt-8 rounded-xl border border-line bg-surface p-5 text-center">
             <p className="font-serif text-lg text-muted-foreground">Abre esta página desde el enlace de recuperación que recibiste por correo.</p>
-            <Link to="/auth" className="mt-5 inline-block font-mono text-xs text-gold hover:underline">Volver al acceso</Link>
+            <Link to="/auth" search={{ redirect: "/account" }} className="mt-5 inline-block font-mono text-xs text-gold hover:underline">Volver al acceso</Link>
           </div>
         )}
       </section>
