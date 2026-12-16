@@ -1,10 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, Lightbulb, MessageCircle, Sparkles } from "lucide-react";
+import { ArrowRight, BookOpen, Lightbulb, MessageCircle, Sparkles } from "lucide-react";
 import { useState } from "react";
 
 import { SiteShell } from "@/components/site-shell";
-import { BANCO_PREGUNTAS, EJES, pick, type Pregunta } from "@/lib/lagrange";
+import { formatNumber } from "@/lib/format";
+import { BANCO_PREGUNTAS, EJES, FILOSOFIAS, pick, type Pregunta } from "@/lib/lagrange";
+import { composeMaieutic, retrieve, type RagCitation } from "@/lib/rag";
+import { useCorpusEnabled, useRagCorpus } from "@/lib/rag-store";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -29,9 +32,16 @@ export const Route = createFileRoute("/")({
 });
 
 function Oraculo() {
-  const [pregunta, setPregunta] = useState<Pregunta>(() => BANCO_PREGUNTAS[0] ?? pick(BANCO_PREGUNTAS));
+  const corpus = useRagCorpus();
+  const [usarFuentes, setUsarFuentes] = useCorpusEnabled();
+  const [pregunta, setPregunta] = useState<Pregunta>(
+    () => BANCO_PREGUNTAS[0] ?? pick(BANCO_PREGUNTAS),
+  );
   const [contexto, setContexto] = useState("");
-  const [contextualizada, setContextualizada] = useState<string | null>(null);
+  const [contextualizada, setContextualizada] = useState<{
+    texto: string;
+    citas: RagCitation[];
+  } | null>(null);
 
   const delBanco = () => {
     setContextualizada(null);
@@ -41,9 +51,24 @@ function Oraculo() {
   const contextualizar = () => {
     const texto = contexto.trim();
     if (!texto) return;
-    setContextualizada(
-      `¿A quién beneficia que digas «${texto}» y qué te evita mirar esa frase?`,
-    );
+
+    const filosofia = FILOSOFIAS[0];
+    const hits =
+      usarFuentes && corpus.stats.activeDocuments > 0
+        ? retrieve(corpus.index, texto, { limit: 3 })
+        : [];
+    const result =
+      hits.length > 0 && filosofia
+        ? composeMaieutic(texto, filosofia, hits, 0)
+        : {
+            texto: `¿A quién beneficia que digas «${texto}» y qué te evita mirar esa frase?`,
+            citas: [] as RagCitation[],
+          };
+
+    setContextualizada({
+      texto: result.texto,
+      citas: result.citas,
+    });
   };
 
   return (
@@ -66,8 +91,26 @@ function Oraculo() {
         </div>
 
         <p className="mt-3 font-serif text-xl leading-snug text-foreground">
-          “{contextualizada ?? pregunta.texto}”
+          “{contextualizada?.texto ?? pregunta.texto}”
         </p>
+
+        {contextualizada && contextualizada.citas.length > 0 ? (
+          <details className="mt-3 rounded-md border border-gold/20 bg-background p-3">
+            <summary className="cursor-pointer font-mono text-[10px] uppercase tracking-widest text-gold">
+              Fundamento · {contextualizada.citas.length} pasajes recuperados
+            </summary>
+            <ul className="mt-2 space-y-2">
+              {contextualizada.citas.map((cita, index) => (
+                <li key={`${cita.docId}-${index}`}>
+                  <p className="font-mono text-[10px] text-gold">{cita.docName}</p>
+                  <p className="mt-0.5 font-serif text-sm italic leading-snug text-muted-foreground">
+                    “{cita.quote}”
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </details>
+        ) : null}
 
         <div className="mt-4">
           <div className="flex items-center justify-between font-mono text-[11px] text-muted-foreground">
@@ -96,7 +139,7 @@ function Oraculo() {
             className="inline-flex items-center gap-1.5 rounded-md border border-line px-3 py-2 font-mono text-xs text-foreground transition-colors hover:bg-accent"
           >
             <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
-            Generar con IA
+            Abrir en el Laboratorio
           </Link>
         </div>
 
@@ -115,6 +158,53 @@ function Oraculo() {
           >
             Contextualizar
           </button>
+        </div>
+
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 font-mono text-[11px] text-muted-foreground">
+          <span className="inline-flex items-center gap-1.5">
+            <BookOpen className="h-3.5 w-3.5 text-gold" aria-hidden="true" />
+            {corpus.loading
+              ? "Cargando corpus…"
+              : corpus.stats.activeDocuments === 0
+                ? "Sin fuentes: el Oráculo pregunta en abstracto"
+                : usarFuentes
+                  ? `${formatNumber(corpus.stats.activeDocuments)} ${
+                      corpus.stats.activeDocuments === 1 ? "fuente" : "fuentes"
+                    } · ${formatNumber(corpus.stats.chunks)} fragmentos`
+                  : "Fundamentación desactivada"}
+          </span>
+          <div className="flex items-center gap-3">
+            {corpus.stats.activeDocuments > 0 ? (
+              <button
+                type="button"
+                role="switch"
+                aria-checked={usarFuentes}
+                onClick={() => {
+                  setUsarFuentes(!usarFuentes);
+                  setContextualizada(null);
+                }}
+                title="Alternar la mayéutica fundamentada en tus fuentes"
+                className="inline-flex items-center gap-1.5 text-gold transition-colors hover:text-gold/80"
+              >
+                <span
+                  className={`relative inline-block h-4 w-7 shrink-0 rounded-full transition-colors ${
+                    usarFuentes ? "bg-gold/40" : "bg-accent"
+                  }`}
+                  aria-hidden="true"
+                >
+                  <span
+                    className={`absolute left-0.5 top-0.5 h-3 w-3 rounded-full transition-transform ${
+                      usarFuentes ? "translate-x-3 bg-gold" : "translate-x-0 bg-muted-foreground"
+                    }`}
+                  />
+                </span>
+                {usarFuentes ? "Con fuentes" : "En abstracto"}
+              </button>
+            ) : null}
+            <Link to="/sources" className="text-gold hover:underline">
+              {corpus.stats.activeDocuments > 0 ? "Gestionar fuentes" : "Subir fuentes"}
+            </Link>
+          </div>
         </div>
       </div>
     </section>

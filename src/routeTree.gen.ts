@@ -15,6 +15,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as LabRouteImport } from './routes/lab'
 import { Route as MapRouteImport } from './routes/map'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as SourcesRouteImport } from './routes/sources'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 
@@ -47,6 +48,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SourcesRoute = SourcesRouteImport.update({
+  id: '/sources',
+  path: '/sources',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAccountRoute = AuthenticatedAccountRouteImport.update({
   id: '/account',
   path: '/account',
@@ -64,6 +70,7 @@ export interface FileRoutesByFullPath {
   '/lab': typeof LabRoute
   '/map': typeof MapRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/sources': typeof SourcesRoute
   '/account': typeof AuthenticatedAccountRoute
   '/admin': typeof AuthenticatedAdminRoute
 }
@@ -73,6 +80,7 @@ export interface FileRoutesByTo {
   '/lab': typeof LabRoute
   '/map': typeof MapRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/sources': typeof SourcesRoute
   '/account': typeof AuthenticatedAccountRoute
   '/admin': typeof AuthenticatedAdminRoute
 }
@@ -84,16 +92,31 @@ export interface FileRoutesById {
   '/lab': typeof LabRoute
   '/map': typeof MapRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/sources': typeof SourcesRoute
   '/_authenticated/account': typeof AuthenticatedAccountRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/auth' | '/lab' | '/map' | '/reset-password' | '/account' | '/admin'
+    | '/'
+    | '/auth'
+    | '/lab'
+    | '/map'
+    | '/reset-password'
+    | '/sources'
+    | '/account'
+    | '/admin'
   fileRoutesByTo: FileRoutesByTo
   to:
-    '/' | '/auth' | '/lab' | '/map' | '/reset-password' | '/account' | '/admin'
+    | '/'
+    | '/auth'
+    | '/lab'
+    | '/map'
+    | '/reset-password'
+    | '/sources'
+    | '/account'
+    | '/admin'
   id:
     | '__root__'
     | '/'
@@ -102,6 +125,7 @@ export interface FileRouteTypes {
     | '/lab'
     | '/map'
     | '/reset-password'
+    | '/sources'
     | '/_authenticated/account'
     | '/_authenticated/admin'
   fileRoutesById: FileRoutesById
@@ -113,6 +137,7 @@ export interface RootRouteChildren {
   LabRoute: typeof LabRoute
   MapRoute: typeof MapRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  SourcesRoute: typeof SourcesRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -159,6 +184,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sources': {
+      id: '/sources'
+      path: '/sources'
+      fullPath: '/sources'
+      preLoaderRoute: typeof SourcesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/account': {
       id: '/_authenticated/account'
       path: '/account'
@@ -196,6 +228,7 @@ const rootRouteChildren: RootRouteChildren = {
   LabRoute: LabRoute,
   MapRoute: MapRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  SourcesRoute: SourcesRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,13 +1,15 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { Download, FlaskConical, Home, Map as MapIcon, Share, X } from "lucide-react";
+import { Download, FlaskConical, Home, Library, Map as MapIcon, Share, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
+import { Toaster } from "@/components/ui/sonner";
 import { useInstallPrompt } from "@/lib/pwa";
 
 const TABS = [
   { to: "/", label: "Inicio", Icon: Home },
   { to: "/map", label: "Mapa", Icon: MapIcon },
   { to: "/lab", label: "Laboratorio", Icon: FlaskConical },
+  { to: "/sources", label: "Fuentes", Icon: Library },
 ] as const;
 
 function Lambda({ className = "" }: { className?: string }) {
@@ -148,7 +150,10 @@ export function SiteShell({ children }: { children: ReactNode }) {
         </p>
         <p className="mt-2 font-mono text-[11px] text-muted-foreground">
           Contacto:{" "}
-          <a href="mailto:sampayo@gmail.com" className="text-gold underline-offset-4 hover:underline">
+          <a
+            href="mailto:sampayo@gmail.com"
+            className="text-gold underline-offset-4 hover:underline"
+          >
             sampayo@gmail.com
           </a>
         </p>
@@ -156,6 +161,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
 
       <InstallBanner />
       <BottomNav />
+      <Toaster position="top-center" />
     </div>
   );
 }
