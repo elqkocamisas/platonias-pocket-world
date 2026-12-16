@@ -44,7 +44,7 @@ La mayéutica puede fundamentarse en los documentos que sube el usuario. Todo el
 - `src/routes/sources.tsx` — página `/sources`: subida por arrastre o selector, lista del corpus con activación/eliminación, vaciado y probador de recuperación con relevancias y términos coincidentes.
 - `src/components/source-uploader.tsx`, `corpus-list.tsx`, `corpus-probe.tsx` — piezas de esa página, reutilizadas en el Laboratorio.
 - `src/routes/lab.tsx` — cada turno recupera pasajes de las fuentes activas, cita el documento y la frase textual, y permite desactivar la fundamentación para volver a las preguntas generales.
-- `src/routes/index.tsx` — el Oráculo de inicio usa el mismo corpus y muestra el fundamento recuperado bajo la pregunta.
+- `src/routes/index.tsx` — el Oráculo de inicio usa el mismo corpus, permite subir la primera fuente sin salir de la página y muestra el fundamento recuperado bajo la pregunta.
 
 Un `RagDocument` guarda `id`, `name`, `kind`, `size`, `chars`, `addedAt`, `active` y `chunks[]`; cada fragmento conserva `id`, `docId`, `docName`, `index` y `text`. El índice se reconstruye en memoria con `useMemo` a partir de los documentos activos, de modo que activar o desactivar una fuente cambia la recuperación sin volver a procesar el archivo.
 

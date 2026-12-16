@@ -4,6 +4,7 @@ import { ArrowRight, BookOpen, Lightbulb, MessageCircle, Sparkles } from "lucide
 import { useState } from "react";
 
 import { SiteShell } from "@/components/site-shell";
+import { SourceUploader } from "@/components/source-uploader";
 import { formatNumber } from "@/lib/format";
 import { BANCO_PREGUNTAS, EJES, FILOSOFIAS, pick, type Pregunta } from "@/lib/lagrange";
 import { composeMaieutic, retrieve, type RagCitation } from "@/lib/rag";
@@ -160,6 +161,18 @@ function Oraculo() {
           </button>
         </div>
 
+        {!corpus.loading && corpus.stats.documents === 0 ? (
+          <div className="mt-4 border-t border-line pt-4">
+            <p className="font-serif text-base leading-snug text-muted-foreground">
+              Sube un ensayo, un capítulo o tus notas. La próxima pregunta se formulará sobre sus
+              pasajes, no sobre el vacío.
+            </p>
+            <div className="mt-3">
+              <SourceUploader corpus={corpus} compact />
+            </div>
+          </div>
+        ) : null}
+
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 font-mono text-[11px] text-muted-foreground">
           <span className="inline-flex items-center gap-1.5">
             <BookOpen className="h-3.5 w-3.5 text-gold" aria-hidden="true" />
@@ -202,7 +215,7 @@ function Oraculo() {
               </button>
             ) : null}
             <Link to="/sources" className="text-gold hover:underline">
-              {corpus.stats.activeDocuments > 0 ? "Gestionar fuentes" : "Subir fuentes"}
+              {corpus.stats.activeDocuments > 0 ? "Gestionar fuentes" : "Ver todas las fuentes"}
             </Link>
           </div>
         </div>
