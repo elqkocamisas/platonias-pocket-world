@@ -4,12 +4,14 @@ import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
+import { DiagnosticPanel } from "@/components/llm/diagnostic-panel";
 import { SiteShell } from "@/components/site-shell";
 import { useAuth } from "@/lib/auth-context";
 import { deleteMyDialogue, getAccount, getMyDialogues, updateProfile } from "@/lib/account.functions";
 import { publicContentQuery } from "@/lib/content.functions";
 import { dialogueTurnSchema } from "@/lib/content";
 import { supabase } from "@/integrations/supabase/client";
+import { useRagCorpus } from "@/lib/rag-store";
 
 export const Route = createFileRoute("/_authenticated/account")({
   head: () => ({
@@ -27,6 +29,7 @@ export const Route = createFileRoute("/_authenticated/account")({
 
 function AccountPage() {
   const { session, loading: authLoading } = useAuth();
+  const corpus = useRagCorpus();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const fetchAccount = useServerFn(getAccount);
@@ -132,6 +135,8 @@ function AccountPage() {
           })}
         </div>
       </section>
+
+      <DiagnosticPanel documents={corpus.documents} />
 
       <button type="button" onClick={() => void signOut()} className="mt-10 rounded-md border border-line px-4 py-2 font-mono text-xs text-muted-foreground hover:text-foreground">Cerrar sesión</button>
     </SiteShell>

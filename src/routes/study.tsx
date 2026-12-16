@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import { SessionProgress } from "@/components/academy/session-progress";
 import { StudyCard } from "@/components/academy/study-card";
+import { EngineBadge } from "@/components/llm/engine-badge";
 import { SiteShell } from "@/components/site-shell";
 import {
   buildExplanation,
@@ -217,6 +218,9 @@ function Estudio() {
           Una pregunta cada vez. Responde con tus palabras, pide una pista si te bloqueas y
           convierte cada fallo en una laguna que el repaso espaciado traerá de vuelta.
         </p>
+        <div className="mt-4 flex justify-center">
+          <EngineBadge documentId={current?.docId ?? null} />
+        </div>
       </section>
 
       {busy ? (
