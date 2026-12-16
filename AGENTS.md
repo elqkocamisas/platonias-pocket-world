@@ -33,3 +33,19 @@ use the editor.
 
 - La app se entrega como PWA instalable (manifiesto + service worker en `public/`), no como app nativa: el usuario quiere un icono en iPhone y Android sin pasar por las tiendas.
 - El service worker solo se registra en build de producción, para que la caché no sirva código viejo en el servidor de desarrollo.
+
+## Arquitectura RAG local
+
+La mayéutica puede fundamentarse en los documentos que sube el usuario. Todo el circuito —extracción, fragmentación, índice, recuperación y composición— ocurre en el navegador. No hay embeddings, llamadas a modelos ni envío de archivos a ningún servidor.
+
+- `src/lib/rag.ts` — núcleo puro: normalización, tokenizador en español (sin acentos, con palabras vacías), fragmentación con solapamiento, índice BM25, recuperación con expansión por prefijo y diversificación por documento, extracción de citas y composición de preguntas mayéuticas. Exporta `chunkText`, `buildIndex`, `retrieve`, `composeMaieutic`, `composeFromSource`, `corpusStats` y el tipo `RagDocument`.
+- `src/lib/rag-files.ts` — extracción de PDF con `pdfjs-dist` (worker empaquetado por Vite, máximo 400 páginas), texto plano, Markdown, CSV, HTML (se limpian etiquetas y entidades) y JSON (solo valores de texto). Límite de 20 MB por archivo.
+- `src/lib/rag-store.ts` — persistencia en IndexedDB `lagrange-corpus`, base v1 con almacén `documents` (clave `id`). Mantiene un respaldo en memoria si IndexedDB no está disponible. Exporta `useRagCorpus`, `useCorpusEnabled`, `MAX_DOCUMENTS` (12) y la clave de preferencia `lagrange-corpus-enabled`.
+- `src/routes/sources.tsx` — página `/sources`: subida por arrastre o selector, lista del corpus con activación/eliminación, vaciado y probador de recuperación con relevancias y términos coincidentes.
+- `src/components/source-uploader.tsx`, `corpus-list.tsx`, `corpus-probe.tsx` — piezas de esa página, reutilizadas en el Laboratorio.
+- `src/routes/lab.tsx` — cada turno recupera pasajes de las fuentes activas, cita el documento y la frase textual, y permite desactivar la fundamentación para volver a las preguntas generales.
+- `src/routes/index.tsx` — el Oráculo de inicio usa el mismo corpus y muestra el fundamento recuperado bajo la pregunta.
+
+Un `RagDocument` guarda `id`, `name`, `kind`, `size`, `chars`, `addedAt`, `active` y `chunks[]`; cada fragmento conserva `id`, `docId`, `docName`, `index` y `text`. El índice se reconstruye en memoria con `useMemo` a partir de los documentos activos, de modo que activar o desactivar una fuente cambia la recuperación sin volver a procesar el archivo.
+
+Como el corpus vive en IndexedDB, la primera renderización (incluido el SSR) no tiene fuentes: los hooks cargan el corpus después del montaje y la UI muestra un estado de carga. Los tests de `src/test/rag.test.ts` cubren tokenización, fragmentación, BM25, citas, composición y extracción de texto/HTML/JSON.
