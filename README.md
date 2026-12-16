@@ -31,7 +31,7 @@ El APK es un contenedor Capacitor de la PWA desplegada. Se compila y publica des
 
 ```sh
 bun install
-bun run android:apk
+bun run android:release
 ```
 
 El resultado queda en `android/app/build/outputs/apk/release/app-release.apk`. Consulta [docs/android-apk.md](docs/android-apk.md) para instalación, firma, secretos y publicación de releases.
