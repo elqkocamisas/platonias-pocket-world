@@ -47,6 +47,8 @@ cd android
 
 El APK queda en `android/app/build/outputs/apk/release/app-release.apk`.
 
+Los atajos equivalentes son `bun run android:apk` (debug) y `bun run android:release` (release).
+
 Para apuntar a un entorno local:
 
 ```sh
