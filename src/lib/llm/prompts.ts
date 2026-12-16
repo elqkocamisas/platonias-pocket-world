@@ -8,14 +8,19 @@ export type LlmPrompt = {
 };
 
 const SYSTEM_BY_TASK = SEMANTIC_SYSTEM_BY_TASK;
+const DELIMITER = /<\/?(?:documento|concepto|respuesta)\s*>/gi;
+
+export function neutralizeDelimiters(value: string): string {
+  return value.replace(DELIMITER, (match) => `[${match.slice(1, -1).trim()}]`);
+}
 
 function block(tag: "documento" | "respuesta", value: string): string {
-  return `<${tag}>\n${value}\n</${tag}>`;
+  return `<${tag}>\n${neutralizeDelimiters(value)}\n</${tag}>`;
 }
 
 export function buildPrompt(request: LlmGatewayRequest): LlmPrompt {
   const parts = [block("documento", request.source)];
-  if (request.focus) parts.push(`<concepto>\n${request.focus}\n</concepto>`);
+  if (request.focus) parts.push(`<concepto>\n${neutralizeDelimiters(request.focus)}\n</concepto>`);
   if (request.answer) parts.push(block("respuesta", request.answer));
   if (request.task === "question-generation") {
     parts.push("Genera entre 3 y 5 preguntas. No reveles la respuesta en el enunciado.");

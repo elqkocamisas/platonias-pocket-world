@@ -1,8 +1,10 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
+import { evaluateAnswer } from "@/lib/academy";
 import { FakeLlmProvider } from "@/lib/llm/fake-provider";
 import type { LlmGatewayRequest, LlmGatewayResponse } from "@/lib/llm/types";
 import { chunkText, type RagDocument } from "@/lib/rag";
+import { toStudyQuestion } from "@/lib/semantics/adapter";
 import { buildSemanticExplanation, evaluateSemanticAnswer } from "@/lib/semantics/evaluate";
 import { runSemanticDocument } from "@/lib/semantics/runner";
 import { sectionizeDocument } from "@/lib/semantics/sectioner";
@@ -92,6 +94,16 @@ describe("semántica: ejecución de documento", () => {
     expect(stored.questions).toHaveLength(1);
   });
 
+  it("guarda la cita original aunque el modelo cambie el formato", async () => {
+    const document = makeDocument();
+    const sections = sectionizeDocument(document);
+    const result = await runSemanticDocument(document, sections, {
+      provider: providerFor("EL MIEDO A LA AUTORIDAD ORGANIZA LA OBEDIENCIA."),
+    });
+
+    expect(result.concepts[0]?.citation).toBe("El miedo a la autoridad organiza la obediencia.");
+  });
+
   it("descarta conceptos con citas inventadas y no genera preguntas sin conceptos", async () => {
     const document = makeDocument();
     const sections = sectionizeDocument(document);
@@ -148,25 +160,72 @@ describe("semántica: evaluación", () => {
         verdict: "correct",
         score: 0.9,
         reason: "La respuesta recoge la idea central con otras palabras.",
-        citation: "El miedo a la autoridad organiza la obediencia.",
+        citation: "EL MIEDO A LA AUTORIDAD ORGANIZA LA OBEDIENCIA.",
       }),
     );
     const result = await evaluateSemanticAnswer(question, "El miedo hace obedecer.", provider);
     expect(result.engine).toBe("semantic");
     expect(result.verdict).toBe("correct");
-    expect(result.citation?.quote).toContain("El miedo");
+    expect(result.citation?.quote).toBe("El miedo a la autoridad organiza la obediencia.");
   });
 
   it("genera una explicación solo con citas verificadas", async () => {
     const provider = new FakeLlmProvider(async () =>
       success({
         explanation: "El pasaje conecta miedo, autoridad y obediencia.",
-        citations: ["El miedo a la autoridad organiza la obediencia."],
+        citations: ["EL MIEDO A LA AUTORIDAD ORGANIZA LA OBEDIENCIA."],
       }),
     );
     const explanation = await buildSemanticExplanation(question, provider, SOURCE);
     expect(explanation.text).toContain("miedo");
-    expect(explanation.citation.quote).toContain("El miedo");
+    expect(explanation.citation.quote).toBe("El miedo a la autoridad organiza la obediencia.");
+  });
+
+  it("usa el fallback heurístico real si el proveedor falla", async () => {
+    const answer =
+      "El miedo a la autoridad organiza la obediencia; quien teme el castigo obedece sin preguntar.";
+    const local = evaluateAnswer(answer, toStudyQuestion(question));
+    expect(local.verdict).toBe("correct");
+
+    const provider = new FakeLlmProvider(async () => ({
+      ok: false,
+      error: { code: "sin-conexion", message: "sin red" },
+    }));
+    const result = await evaluateSemanticAnswer(question, answer, provider, SOURCE, () => local);
+
+    expect(result.engine).toBe("local");
+    expect(result.verdict).toBe("correct");
+    expect(result.reasoning).toBe(local.reasoning);
+    expect(result.matchedTerms?.length).toBeGreaterThan(0);
+  });
+
+  it("usa el fallback heurístico real si el proveedor devuelve JSON inválido", async () => {
+    const answer = "El miedo a la autoridad organiza la obediencia.";
+    const local = evaluateAnswer(answer, toStudyQuestion(question));
+    const provider = new FakeLlmProvider(async () =>
+      success({ verdict: "quizá", score: 2, reason: "inválida" }),
+    );
+    const result = await evaluateSemanticAnswer(question, answer, provider, SOURCE, () => local);
+
+    expect(result.engine).toBe("local");
+    expect(result.verdict).toBe(local.verdict);
+  });
+
+  it("usa el fallback heurístico real si la cita no se verifica", async () => {
+    const answer = "El miedo a la autoridad organiza la obediencia.";
+    const local = evaluateAnswer(answer, toStudyQuestion(question));
+    const provider = new FakeLlmProvider(async () =>
+      success({
+        verdict: "correct",
+        score: 0.9,
+        reason: "Inventada.",
+        citation: "Una cita que no existe.",
+      }),
+    );
+    const result = await evaluateSemanticAnswer(question, answer, provider, SOURCE, () => local);
+
+    expect(result.engine).toBe("local");
+    expect(result.verdict).toBe(local.verdict);
   });
 
   it("vuelve al fallback local si la cita no se verifica", async () => {

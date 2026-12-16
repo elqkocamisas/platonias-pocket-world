@@ -80,7 +80,7 @@ Lovable Cloud no garantiza coste cero absoluto: la subvención Free es de 20 Clo
   - reconstrucción con eliminación de solapamientos;
   - tramos de 8.000 a 10.000 caracteres;
   - cortes en encabezados, saltos de página y finales de frase.
-- Citas verificadas por normalización de espacios, guiones, mayúsculas y tildes.
+- Citas verificadas por normalización de espacios, guiones, mayúsculas y tildes; se almacena el fragmento original localizado en la fuente.
 - Todo concepto, pregunta, evaluación y explicación con cita no verificada se descarta.
 - Fusión de conceptos duplicados por etiqueta normalizada y similitud léxica, sin embeddings.
 - Esquema de temas y prerrequisitos construido solo con etiquetas.
@@ -93,10 +93,10 @@ Lovable Cloud no garantiza coste cero absoluto: la subvención Free es de 20 Clo
   - backoff y `Retry-After`;
   - tope diario;
   - pausa por cuota, consentimiento o proveedor ausente;
-  - reanudación manual y tras reabrir.
+  - reanudación manual; la reapertura real de IndexedDB se prueba en el Sprint 2.
 - Preguntas del primer tramo para 3–5 conceptos; el resto se genera bajo demanda desde `/semantics`.
 - Filtro de calidad: cita verificada, enunciado sin la respuesta, longitud mínima y sin duplicados evidentes.
-- Evaluación semántica con veredicto, razonamiento y cita; respaldo heurístico por respuesta.
+- Evaluación semántica con veredicto, razonamiento y cita; cualquier fallo del proveedor cae al evaluador heurístico local.
 - Repregunta y explicación semántica; si falla el LLM, se usa el texto local.
 - Ruta nueva `/semantics` con:
   - estimación de llamadas y duración;
@@ -132,5 +132,34 @@ Lovable Cloud no garantiza coste cero absoluto: la subvención Free es de 20 Clo
 - `npm run build` correcto.
 - ESLint focalizado correcto.
 - Documento sintético de 60 páginas seccionado en tramos de 8.000–10.000 caracteres.
-- 100 % de las citas guardadas en los tests son literales; las inventadas se descartan.
+- Las citas almacenadas son fragmentos originales de la fuente; las inventadas se descartan y las diferencias solo de formato se mapean al original.
 - Probados 429 con `Retry-After`, caída de red, pausa por cuota, tope diario, cancelación y reanudación.
+
+
+## Sprint 1 — Fiabilidad del núcleo
+
+### Hecho
+
+- Decisiones D1, D2 y D3 registradas en `docs/DECISIONES.md`.
+- D1: `locateCitation` normaliza para comparar, respeta fronteras de palabra y devuelve el fragmento original por mapeo de desplazamientos. El texto del modelo no se guarda como cita.
+- D2: `evaluateSemanticAnswer` usa el fallback heurístico en fallo de proveedor, JSON inválido, veredicto inválido y cita no verificada. `toStudyQuestion` rellena `referenceTerms` desde la respuesta y la cita.
+- D3: la fábrica `createLlmProvider` compone `HttpLlmProvider` con `withRetry` y `CircuitBreakerProvider`; `/study` y `/semantics` la usan.
+- Repreguntas: el razonamiento del modelo se filtra con `questionLeaksAnswer`; si filtra, se usa la repregunta local.
+- Preguntas: filtro de duplicados por similitud léxica.
+- Inyección: `neutralizeDelimiters` neutraliza `<documento>`, `<concepto>` y `<respuesta>` en fuente, foco y respuesta.
+
+### Evidencia
+
+- **Nivel 3, prueba automatizada:** `npx vitest run` — 18 archivos, 115 tests, 0 fallos.
+- `npx tsc --noEmit` correcto.
+- `npm run build` correcto.
+- `npx eslint` sobre los archivos tocados correcto.
+- Tests nuevos: citas originales, fallback con proveedor caído/JSON inválido/cita no verificable, fábrica con reintento y circuito, repregunta sin fuga, duplicados y neutralización de delimitadores.
+- **Nivel 4:** pendiente de proveedor real y dispositivo.
+
+### Pendiente
+
+- Sprint 2: IndexedDB real, borrado en cascada, `/progress` semántico y prueba offline.
+- Sprint 3: migración de pasarela, errores de servicio no configurado y aviso de proveedor.
+- Sprint 4: banco de evals y umbrales.
+- Sprint 5: versión visible, worker, accesibilidad, privacidad, RUNBOOK y RECORRIDO-PRUEBA.

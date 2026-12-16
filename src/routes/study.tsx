@@ -25,7 +25,7 @@ import {
   type Explanation,
 } from "@/lib/academy";
 import { useAcademyStore } from "@/lib/academy-store";
-import { HttpLlmProvider } from "@/lib/llm/client-provider";
+import { createLlmProvider } from "@/lib/llm/create-provider";
 import { llmGateway } from "@/lib/llm-gateway.functions";
 import { useRagCorpus } from "@/lib/rag-store";
 import { toStudyQuestion } from "@/lib/semantics/adapter";
@@ -84,7 +84,7 @@ function Estudio() {
   const [explaining, setExplaining] = useState(false);
   const callGateway = useServerFn(llmGateway);
   const provider = useMemo(
-    () => new HttpLlmProvider((request) => callGateway({ data: request })),
+    () => createLlmProvider((request) => callGateway({ data: request })),
     [callGateway],
   );
   const sessionRef = useRef(session);
@@ -220,7 +220,7 @@ function Estudio() {
   const reprompt =
     current && evaluation
       ? currentSemantic
-        ? buildSemanticReprompt(evaluation)
+        ? buildSemanticReprompt(current, evaluation, currentSemantic.answer)
         : buildReprompt(current, evaluation)
       : null;
   const explanation = currentSemantic

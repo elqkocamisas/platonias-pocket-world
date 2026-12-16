@@ -9,9 +9,9 @@ import type { LlmProvider } from "@/lib/llm/provider";
 import type { RagCitation, RagDocument } from "@/lib/rag";
 import { normalizeText } from "@/lib/rag";
 
-import { citationChunk, isVerifiedCitation } from "./citations";
+import { citationChunk, locateCitation } from "./citations";
 import { mergeConcepts, normalizeConceptLabel } from "./merge";
-import { isAcceptableQuestion } from "./quality";
+import { filterDuplicateQuestions, isAcceptableQuestion } from "./quality";
 import {
   planQuestionJob,
   planSemanticJobs,
@@ -127,9 +127,10 @@ export function createSemanticJobRunner(options: RunnerOptions) {
         if (!item) continue;
         const label = normalizeText(asString(item["label"]));
         const definition = normalizeText(asString(item["definition"]));
-        const citation = normalizeText(asString(item["citation"]));
-        if (!label || !definition || !isVerifiedCitation(citation, section.text)) continue;
-        const chunk = citationChunk(citation, options.document.chunks);
+        const citation = asString(item["citation"]).trim();
+        const located = locateCitation(citation, section.text);
+        if (!label || !definition || !located) continue;
+        const chunk = citationChunk(located, options.document.chunks);
         const normalizedKey = normalizeConceptLabel(label);
         extracted.push({
           id: `semantic-concept:${options.document.id}:${section.id}:${slug(label)}`,
@@ -142,7 +143,7 @@ export function createSemanticJobRunner(options: RunnerOptions) {
           keywords: [...new Set(asStringArray(item["keywords"]))].slice(0, 8),
           importance: asImportance(item["importance"]),
           relations: asStringArray(item["relations"]).slice(0, 8),
-          citation,
+          citation: located,
           chunkIds: chunk ? [chunk.id] : [],
           source: "semantic",
           createdAt,
@@ -179,10 +180,12 @@ export function createSemanticJobRunner(options: RunnerOptions) {
         if (!item) continue;
         const prompt = normalizeText(asString(item["prompt"]));
         const answer = normalizeText(asString(item["answer"]));
-        const quote = normalizeText(asString(item["citation"]));
+        const quote = asString(item["citation"]).trim();
         if (!prompt || !answer || !isAcceptableQuestion(prompt, answer, quote, section.text))
           continue;
-        const chunk = citationChunk(quote, options.document.chunks);
+        const located = locateCitation(quote, section.text);
+        if (!located) continue;
+        const chunk = citationChunk(located, options.document.chunks);
         const citation: RagCitation = {
           docId: options.document.id,
           docName: options.document.name,
@@ -198,7 +201,7 @@ export function createSemanticJobRunner(options: RunnerOptions) {
           conceptLabel: concept.label,
           prompt,
           answer,
-          citation,
+          citation: { ...citation, quote: located },
           sourceChunkId: chunk?.id ?? section.startChunkId ?? "",
           engine: "semantic",
           createdAt,
@@ -207,8 +210,9 @@ export function createSemanticJobRunner(options: RunnerOptions) {
       }
     }
 
-    if (generated.length === 0) return { ok: false, code: "respuesta-invalida" };
-    await options.onQuestions(generated);
+    const unique = filterDuplicateQuestions(generated);
+    if (unique.length === 0) return { ok: false, code: "respuesta-invalida" };
+    await options.onQuestions(unique);
     return { ok: true };
   };
 }

@@ -1,4 +1,5 @@
 import { isVerifiedCitation, normalizeCitationText } from "./citations";
+import { lexicalSimilarity } from "./merge";
 
 function normalizeForOverlap(value: string): string {
   return normalizeCitationText(value)
@@ -26,4 +27,17 @@ export function isAcceptableQuestion(
   if (prompt.length < 12 || answer.length < 3) return false;
   if (!isVerifiedCitation(citation, source)) return false;
   return !questionLeaksAnswer(prompt, answer);
+}
+
+export function filterDuplicateQuestions<T extends { prompt: string }>(
+  questions: readonly T[],
+): T[] {
+  const accepted: T[] = [];
+  for (const question of questions) {
+    const duplicate = accepted.some(
+      (previous) => lexicalSimilarity(previous.prompt, question.prompt) >= 0.8,
+    );
+    if (!duplicate) accepted.push(question);
+  }
+  return accepted;
 }

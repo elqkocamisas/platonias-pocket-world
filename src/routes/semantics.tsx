@@ -14,7 +14,7 @@ import { useMemo, useRef, useState } from "react";
 
 import { EngineBadge } from "@/components/llm/engine-badge";
 import { SiteShell } from "@/components/site-shell";
-import { HttpLlmProvider } from "@/lib/llm/client-provider";
+import { createLlmProvider } from "@/lib/llm/create-provider";
 import { llmGateway } from "@/lib/llm-gateway.functions";
 import { useLlmConsent, useLlmHealth, useLlmSession, useOnlineStatus } from "@/lib/llm/hooks";
 import { useRagCorpus } from "@/lib/rag-store";
@@ -89,7 +89,7 @@ function SemanticsPage() {
   const consent = useLlmConsent(document?.id);
   const callGateway = useServerFn(llmGateway);
   const provider = useMemo(
-    () => new HttpLlmProvider((request) => callGateway({ data: request })),
+    () => createLlmProvider((request) => callGateway({ data: request })),
     [callGateway],
   );
 

@@ -94,6 +94,10 @@ export type SemanticEvaluation = {
   reasoning: string;
   citation: RagCitation | null;
   engine: SemanticEngine;
+  matchedTerms?: string[];
+  missingTerms?: string[];
+  coverage?: number;
+  overlap?: number;
 };
 
 export type SemanticData = {
