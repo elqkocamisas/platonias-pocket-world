@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { configureNativeShell } from "../lib/native";
 import { registerServiceWorker } from "../lib/pwa";
 
 function NotFoundComponent() {
@@ -148,6 +149,14 @@ function RootComponent() {
 
   useEffect(() => {
     registerServiceWorker();
+  }, []);
+
+  useEffect(() => {
+    let cleanup: (() => void) | undefined;
+    void configureNativeShell().then((dispose) => {
+      cleanup = dispose;
+    });
+    return () => cleanup?.();
   }, []);
 
   return (

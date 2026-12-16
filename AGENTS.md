@@ -31,8 +31,8 @@ use the editor.
 
 ## Reglas del proyecto
 
-- La app se entrega como PWA instalable (manifiesto + service worker en `public/`), no como app nativa: el usuario quiere un icono en iPhone y Android sin pasar por las tiendas.
-- El service worker solo se registra en build de producción, para que la caché no sirva código viejo en el servidor de desarrollo.
+- La app se entrega como PWA instalable (manifiesto + service worker en `public/`) y como APK contenedor para Android. El APK no es una app nativa independiente: carga la PWA desplegada, para que el Oráculo y Supabase sigan siendo los de la web. El usuario quiere un icono en iPhone y Android sin pasar por las tiendas.
+- El service worker solo se registra en build de producción, para que la caché no sirva código viejo en el servidor de desarrollo. Dentro del APK tampoco se registra: el WebView debe recibir siempre la última versión desplegada.
 
 ## Arquitectura RAG local
 
@@ -49,3 +49,17 @@ La mayéutica puede fundamentarse en los documentos que sube el usuario. Todo el
 Un `RagDocument` guarda `id`, `name`, `kind`, `size`, `chars`, `addedAt`, `active` y `chunks[]`; cada fragmento conserva `id`, `docId`, `docName`, `index` y `text`. El índice se reconstruye en memoria con `useMemo` a partir de los documentos activos, de modo que activar o desactivar una fuente cambia la recuperación sin volver a procesar el archivo.
 
 Como el corpus vive en IndexedDB, la primera renderización (incluido el SSR) no tiene fuentes: los hooks cargan el corpus después del montaje y la UI muestra un estado de carga. Los tests de `src/test/rag.test.ts` cubren tokenización, fragmentación, BM25, citas, composición y extracción de texto/HTML/JSON.
+
+## APK Android
+
+El APK es un shell de Capacitor sobre la PWA online. `capacitor.config.ts` fija `server.url` en `https://platonias-pocket-world.lovable.app` (se puede sobrescribir con `CAPACITOR_SERVER_URL`), `webDir` en `.output/public` y `errorPath` en `offline.html`. El proyecto Gradle vive en `android/` y se versiona; no lo regeneres salvo que cambies `appId`.
+
+- `src/lib/native.ts` configura barra de estado, splash y botón atrás solo cuando `Capacitor.isNativePlatform()` es verdadero. Los plugins se importan de forma dinámica para no ejecutar código nativo en el navegador.
+- `src/lib/pwa.ts` omite el service worker en el shell nativo para evitar servir una versión vieja de la PWA.
+- `assets/` contiene las fuentes 1024×1024 del icono y 2732×2732 del splash. `bun run android:assets` regenera `android/app/src/main/res`.
+- `android/app/build.gradle` lee `android/keystore.properties` (ignorado por git) y cae a la firma debug si no existe. `versionCode` y `versionName` se pasan con `-PappVersionCode` y `-PappVersionName`.
+- `.github/workflows/android-apk.yml` instala Java 21 y Android SDK 37, compila la web, sincroniza Capacitor, firma, verifica el APK y lo sube como artefacto. Los tags `v*` además publican un GitHub Release.
+- Secretos de firma: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. Nunca se commitean.
+- El APK requiere red para cargar la PWA y el Oráculo. El corpus RAG sigue en IndexedDB, ligado al origen remoto. Google OAuth puede no volver al WebView; el acceso por correo y contraseña sí funciona.
+
+Los detalles de instalación, firma y publicación están en `docs/android-apk.md`.

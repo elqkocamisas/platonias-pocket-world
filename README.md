@@ -24,3 +24,14 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+
+## Android APK
+
+El APK es un contenedor Capacitor de la PWA desplegada. Se compila y publica desde el workflow **Android APK** de GitHub Actions, o en local con Java 21 y Android SDK 37:
+
+```sh
+bun install
+bun run android:apk
+```
+
+El resultado queda en `android/app/build/outputs/apk/release/app-release.apk`. Consulta [docs/android-apk.md](docs/android-apk.md) para instalación, firma, secretos y publicación de releases.
