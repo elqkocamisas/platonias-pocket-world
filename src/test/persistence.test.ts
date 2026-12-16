@@ -170,6 +170,33 @@ describe("persistencia real con IndexedDB", () => {
     expect(second.stoppedReason).toBe("cap");
   });
 
+  it("reanuda la cola después de cerrar y reabrir el almacén", async () => {
+    const document = makeDocument();
+    const sections = sectionizeDocument(document);
+    const firstNow = () => new Date("2026-12-16T11:00:00.000Z");
+    const retryNow = () => new Date("2026-12-16T11:01:00.000Z");
+
+    const first = await runSemanticDocument(document, sections, {
+      provider: new FakeLlmProvider(async () => ({
+        ok: false,
+        error: { code: "sin-conexion", message: "sin red" },
+      })),
+      now: firstNow,
+      dailyCap: 5,
+    });
+    expect(first.stoppedReason).toBe("paused");
+    expect(first.jobs.some((job) => job.status === "queued")).toBe(true);
+
+    resetSemanticStoreForTests();
+    const second = await runSemanticDocument(document, sections, {
+      provider: providerFor(),
+      now: retryNow,
+      dailyCap: 5,
+    });
+    expect(second.stoppedReason).toBe("done");
+    expect(second.questions.length).toBeGreaterThan(0);
+  });
+
   it("vacía academia y semántica para Borrar mis datos", async () => {
     const document = makeDocument();
     await syncAcademyContent([document]);
