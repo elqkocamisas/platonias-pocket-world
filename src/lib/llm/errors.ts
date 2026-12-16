@@ -14,6 +14,8 @@ export const LLM_ERROR_REASONS: Record<LlmErrorCode, string> = {
     "El proveedor devolvió una respuesta que no se pudo validar. Se usa el motor local.",
   "proveedor-ausente":
     "La IA semántica no está configurada en el servidor. El modo local sigue activo.",
+  "servicio-no-configurado":
+    "El servicio de cuota de IA no está configurado. El modo local sigue activo y puedes reintentar.",
   "sin-consentimiento":
     "No has autorizado el envío de este documento. El estudio sigue en modo local.",
   "solicitud-invalida": "La solicitud de IA no es válida. El estudio sigue en modo local.",

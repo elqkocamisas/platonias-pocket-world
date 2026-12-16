@@ -106,6 +106,21 @@ describe("llm-gateway core", () => {
     expect(fake.requests).toHaveLength(0);
   });
 
+  it("mapea un fallo de la RPC de cuota a servicio-no-configurado", async () => {
+    const fake = new FakeLlmProvider(async () => success());
+    const result = await runLlmGateway(
+      request,
+      deps({
+        provider: fake,
+        consumeQuota: async () => {
+          throw new Error("function missing");
+        },
+      }),
+    );
+    expect(result).toMatchObject({ ok: false, error: { code: "servicio-no-configurado" } });
+    expect(fake.requests).toHaveLength(0);
+  });
+
   it("mapea un fallo de red a sin-conexion", async () => {
     const fake = new FakeLlmProvider(async () => {
       throw new Error("fetch failed");

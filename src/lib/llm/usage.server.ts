@@ -23,6 +23,13 @@ type QuotaRow = {
   reset_at?: unknown;
 };
 
+export class LlmServiceNotConfiguredError extends Error {
+  constructor(message = "El servicio de cuota de IA no está configurado.") {
+    super(message);
+    this.name = "LlmServiceNotConfiguredError";
+  }
+}
+
 export async function consumeDailyQuota(
   supabase: SupabaseClient<Database>,
   input: { requests: number; inputChars: number },
@@ -36,11 +43,11 @@ export async function consumeDailyQuota(
     p_max_chars: limits.chars,
   });
 
-  if (error) throw new Error("No se pudo verificar la cuota diaria de IA.");
+  if (error) throw new LlmServiceNotConfiguredError("No se pudo verificar la cuota diaria de IA.");
 
   const row = (Array.isArray(data) ? data[0] : data) as QuotaRow | null;
   if (!row || typeof row.allowed !== "boolean") {
-    throw new Error("La cuota diaria de IA no está configurada.");
+    throw new LlmServiceNotConfiguredError("La cuota diaria de IA no está configurada.");
   }
 
   const resetAt = typeof row.reset_at === "string" ? row.reset_at : new Date().toISOString();

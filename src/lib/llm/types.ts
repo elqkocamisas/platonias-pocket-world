@@ -19,6 +19,7 @@ export type LlmErrorCode =
   | "cuota-diaria"
   | "respuesta-invalida"
   | "proveedor-ausente"
+  | "servicio-no-configurado"
   | "sin-consentimiento"
   | "solicitud-invalida";
 
@@ -66,6 +67,8 @@ export type LlmHealth = {
   dailyRequestLimit: number;
   dailyCharLimit: number;
   consentVersion: string;
+  schemaReady: boolean;
+  schemaMissing: string[];
 };
 
 export type LlmLogEvent = {

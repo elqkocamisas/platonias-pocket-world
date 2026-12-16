@@ -83,8 +83,12 @@ export async function runLlmGateway(
       inputChars,
     });
   } catch {
-    log(deps, { code: "proveedor-ausente", inputChars, answerChars: request.answer?.length ?? 0 });
-    return failure("proveedor-ausente");
+    log(deps, {
+      code: "servicio-no-configurado",
+      inputChars,
+      answerChars: request.answer?.length ?? 0,
+    });
+    return failure("servicio-no-configurado");
   }
   if (!quota.allowed) {
     log(deps, { code: "cuota-diaria", inputChars, answerChars: request.answer?.length ?? 0 });

@@ -41,14 +41,16 @@ export const llmGateway = createServerFn({ method: "POST" })
 
 export const llmHealth = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .handler(async (): Promise<LlmHealth> => {
+  .handler(async ({ context }): Promise<LlmHealth> => {
     setResponseHeader("Cache-Control", "no-store");
-    const [{ providerStatus }, { dailyLimits }] = await Promise.all([
+    const [{ providerStatus }, { dailyLimits }, { readLlmSchemaStatus }] = await Promise.all([
       import("./llm/provider.server"),
       import("./llm/usage.server"),
+      import("./llm/schema.server"),
     ]);
     const limits = dailyLimits();
     const status = providerStatus();
+    const schema = await readLlmSchemaStatus(context.supabase);
     return {
       serverVersion: LLM_GATEWAY_VERSION,
       providerConfigured: status.configured,
@@ -56,6 +58,8 @@ export const llmHealth = createServerFn({ method: "GET" })
       dailyRequestLimit: limits.requests,
       dailyCharLimit: limits.chars,
       consentVersion: CONSENT_VERSION,
+      schemaReady: schema.ready,
+      schemaMissing: schema.missing,
     };
   });
 

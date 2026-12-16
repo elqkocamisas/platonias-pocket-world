@@ -34,6 +34,13 @@ export function DiagnosticPanel({ documents }: DiagnosticPanelProps) {
       : health.data?.providerConfigured
         ? `Configurado (${health.data.modelCount} modelo${health.data.modelCount === 1 ? "" : "s"})`
         : "No configurado";
+  const schema = health.isLoading
+    ? "Comprobando…"
+    : health.isError
+      ? "No disponible"
+      : health.data?.schemaReady
+        ? "Listo"
+        : `Faltan: ${health.data?.schemaMissing.join(", ") || "datos de esquema"}`;
 
   return (
     <section
@@ -53,6 +60,7 @@ export function DiagnosticPanel({ documents }: DiagnosticPanelProps) {
         <Row label="Sesión" value={session ? "Iniciada" : "Sin sesión"} />
         <Row label="Servidor" value={server} />
         <Row label="Proveedor" value={provider} />
+        <Row label="Esquema" value={schema} />
         <Row
           label="Cuota diaria"
           value={

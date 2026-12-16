@@ -63,6 +63,20 @@ export function ConsentPanel({ documents }: ConsentPanelProps) {
         <p className="mt-2 rounded-lg border border-gold/30 bg-gold/5 p-3 font-serif text-sm leading-relaxed text-foreground">
           {CONSENT_COPY.warning}
         </p>
+        {CONSENT_COPY.providerPolicyUrl ? (
+          <p className="mt-2 font-serif text-sm text-muted-foreground">
+            Política de privacidad de {CONSENT_COPY.providerName}:{" "}
+            <a
+              href={CONSENT_COPY.providerPolicyUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="text-gold underline underline-offset-2"
+            >
+              consultar
+            </a>
+            .
+          </p>
+        ) : null}
         <p className="mt-2 font-mono text-[11px] text-muted-foreground">{CONSENT_COPY.revoke}</p>
       </div>
 
