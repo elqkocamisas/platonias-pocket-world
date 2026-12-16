@@ -2,14 +2,18 @@ import { createServerFn } from "@tanstack/react-start";
 import { setResponseHeader } from "@tanstack/react-start/server";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { profileSchema } from "./account";
+import { dialogueSchema, idSchema, profileSchema } from "./content";
 
 export const getAccount = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     setResponseHeader("Cache-Control", "no-store");
     const [profile, role] = await Promise.all([
-      context.supabase.from("profiles").select("display_name, preferred_philosophy").eq("id", context.userId).single(),
+      context.supabase
+        .from("profiles")
+        .select("display_name, email, preferred_philosophy")
+        .eq("id", context.userId)
+        .single(),
       context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" }),
     ]);
     if (profile.error || role.error) throw new Error("No se pudo cargar tu cuenta.");
@@ -21,7 +25,60 @@ export const updateProfile = createServerFn({ method: "POST" })
   .inputValidator((data) => profileSchema.parse(data))
   .handler(async ({ context, data }) => {
     setResponseHeader("Cache-Control", "no-store");
-    const { error } = await context.supabase.from("profiles").update(data).eq("id", context.userId);
+    const philosophy = await context.supabase
+      .from("philosophies")
+      .select("id")
+      .eq("id", data.preferred_philosophy)
+      .eq("active", true)
+      .single();
+    if (philosophy.error) throw new Error("Elige una filosofía disponible.");
+    const { error } = await context.supabase
+      .from("profiles")
+      .update(data)
+      .eq("id", context.userId);
     if (error) throw new Error("No se pudo guardar tu perfil.");
+    return { ok: true };
+  });
+
+export const getMyDialogues = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    setResponseHeader("Cache-Control", "no-store");
+    const { data, error } = await context.supabase
+      .from("saved_dialogues")
+      .select("id, title, philosophy_id, turns, created_at")
+      .eq("user_id", context.userId)
+      .order("created_at", { ascending: false })
+      .limit(100);
+    if (error) throw new Error("No se pudieron cargar tus diálogos.");
+    return data;
+  });
+
+export const saveMyDialogue = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) => dialogueSchema.parse(data))
+  .handler(async ({ context, data }) => {
+    setResponseHeader("Cache-Control", "no-store");
+    const { error } = await context.supabase.from("saved_dialogues").insert({
+      user_id: context.userId,
+      title: data.title,
+      philosophy_id: data.philosophy_id,
+      turns: data.turns,
+    });
+    if (error) throw new Error("No se pudo guardar el diálogo.");
+    return { ok: true };
+  });
+
+export const deleteMyDialogue = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) => idSchema.parse(data))
+  .handler(async ({ context, data }) => {
+    setResponseHeader("Cache-Control", "no-store");
+    const { error } = await context.supabase
+      .from("saved_dialogues")
+      .delete()
+      .eq("id", data)
+      .eq("user_id", context.userId);
+    if (error) throw new Error("No se pudo eliminar el diálogo.");
     return { ok: true };
   });

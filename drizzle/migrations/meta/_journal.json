@@ -8,6 +8,20 @@
       "when": 1797370754396,
       "tag": "0000_profiles_and_roles",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797379906146,
+      "tag": "0001_accounts_admin_content_and_dialogues",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797379953537,
+      "tag": "0002_assign_verified_initial_admin",
+      "breakpoints": true
     }
   ]
 }

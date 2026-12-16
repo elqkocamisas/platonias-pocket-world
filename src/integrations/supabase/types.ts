@@ -14,10 +14,79 @@ export type Database = {
   }
   public: {
     Tables: {
+      oracle_questions: {
+        Row: {
+          active: boolean
+          axis: string
+          created_at: string
+          id: string
+          level: number
+          tension: number
+          text: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          axis: string
+          created_at?: string
+          id?: string
+          level: number
+          tension: number
+          text: string
+        }
+        Update: {
+          active?: boolean
+          axis?: string
+          created_at?: string
+          id?: string
+          level?: number
+          tension?: number
+          text?: string
+        }
+        Relationships: []
+      }
+      philosophies: {
+        Row: {
+          active: boolean
+          created_at: string
+          description: string
+          difficulty: string
+          id: string
+          name: string
+          rules: string[]
+          scope: string
+          tension: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          description: string
+          difficulty: string
+          id: string
+          name: string
+          rules?: string[]
+          scope: string
+          tension: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          description?: string
+          difficulty?: string
+          id?: string
+          name?: string
+          rules?: string[]
+          scope?: string
+          tension?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
           display_name: string
+          email: string
           id: string
           preferred_philosophy: string
         }
@@ -25,16 +94,57 @@ export type Database = {
         Insert: {
           created_at?: string
           display_name?: string
+          email?: string
           id: string
           preferred_philosophy?: string
         }
         Update: {
           created_at?: string
           display_name?: string
+          email?: string
           id?: string
           preferred_philosophy?: string
         }
         Relationships: []
+      }
+      saved_dialogues: {
+        Row: {
+          created_at: string
+          id: string
+          philosophy_id: string
+          title: string
+          turns: NonNullable<Json>
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          philosophy_id: string
+          title: string
+          turns: NonNullable<Json>
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          philosophy_id?: string
+          title?: string
+          turns?: NonNullable<Json>
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "saved_dialogues_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_roles: {
         Row: {
