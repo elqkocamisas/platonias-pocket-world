@@ -1,5 +1,15 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { Download, FlaskConical, Home, Library, Map as MapIcon, Share, X } from "lucide-react";
+import {
+  Download,
+  FlaskConical,
+  GraduationCap,
+  Home,
+  Library,
+  Map as MapIcon,
+  Share,
+  TrendingUp,
+  X,
+} from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 import { Toaster } from "@/components/ui/sonner";
@@ -10,6 +20,8 @@ const TABS = [
   { to: "/map", label: "Mapa", Icon: MapIcon },
   { to: "/lab", label: "Laboratorio", Icon: FlaskConical },
   { to: "/sources", label: "Fuentes", Icon: Library },
+  { to: "/study", label: "Estudio", Icon: GraduationCap },
+  { to: "/progress", label: "Progreso", Icon: TrendingUp },
 ] as const;
 
 function Lambda({ className = "" }: { className?: string }) {
@@ -82,15 +94,15 @@ function BottomNav() {
       aria-label="Navegación principal"
       className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-line bg-background/95 backdrop-blur"
     >
-      <ul className="mx-auto flex max-w-md items-stretch">
+      <ul className="mx-auto grid max-w-md grid-cols-3 sm:grid-cols-6">
         {TABS.map(({ to, label, Icon }) => {
           const active = to === "/" ? pathname === "/" : pathname.startsWith(to);
           return (
-            <li key={to} className="flex-1">
+            <li key={to} className="min-w-0">
               <Link
                 to={to}
                 aria-current={active ? "page" : undefined}
-                className={`flex flex-col items-center gap-1 py-2.5 font-mono text-[11px] transition-colors ${
+                className={`flex w-full flex-col items-center gap-1 py-2.5 font-mono text-[11px] transition-colors ${
                   active ? "text-gold" : "text-muted-foreground hover:text-foreground"
                 }`}
               >
