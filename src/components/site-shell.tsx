@@ -169,6 +169,14 @@ export function SiteShell({ children }: { children: ReactNode }) {
             sampayo@gmail.com
           </a>
         </p>
+        <nav aria-label="Legal" className="mt-3 flex justify-center gap-4 font-mono text-[11px]">
+          <Link to="/privacidad" className="text-muted-foreground hover:text-gold">
+            Privacidad
+          </Link>
+          <Link to="/terminos" className="text-muted-foreground hover:text-gold">
+            Términos
+          </Link>
+        </nav>
       </footer>
 
       <InstallBanner />

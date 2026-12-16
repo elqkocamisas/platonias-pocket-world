@@ -2,6 +2,46 @@
 
 Última actualización: 2026-12-16
 
+> **Corrección de estado (A1–A3).** Las secciones que siguen conservan el histórico de los sprints.
+> El estado vigente es el de este bloque; donde haya contradicción, manda este bloque.
+
+## Estado vigente al cerrar A3
+
+### Hecho
+
+- Migración aditiva `supabase/migrations/20261216233000_llm_gateway.sql`, con tablas, RPC y
+  políticas propias de lectura y borrado. **Preparada, no aplicada todavía.**
+- Diagnóstico de esquema y error visible `servicio-no-configurado`.
+- Banco de evals: 3 temarios sintéticos de 50 páginas equivalentes, 10 conceptos por temario,
+  30 casos y umbrales documentados en `docs/EVALS.md`.
+- Arnés de evals con proveedor falso y comando real `npm run eval`, que falla de forma visible si
+  faltan secretos.
+- Ruta `/admin/evals` protegida con la comprobación de administrador existente.
+- Seccionado en Web Worker con respaldo síncrono y reintento en `/semantics`.
+- Versión y commit visibles en `/account`.
+- Movimiento reducido respetado en CSS.
+- Borradores de `/privacidad` y `/terminos`, enlazados desde el pie.
+- Documentos `docs/DECISIONES.md`, `docs/RUNBOOK.md`, `docs/RECORRIDO-PRUEBA.md` y
+  `docs/DICTAMEN.md`.
+
+### Evidencia
+
+- `npx vitest run`: **27 archivos, 143 tests, 0 fallos**.
+- `npx tsc --noEmit`: 0 errores.
+- `npm run build`: correcto.
+- **Nivel 3** en pasarela, semántica, evals, worker, borrado y accesibilidad automatizada.
+- **Nivel 4** pendiente: proveedor real, migración aplicada y dispositivo.
+
+### Pendiente
+
+- Aplicar la migración en Supabase y verificar RLS.
+- Configurar secretos y archivar un `resultados-YYYY-MM-DD.json` real.
+- Validación humana de temarios, conceptos y casos por Alberto.
+- Recorrido PWA en iPhone y Android; APK solo si se entrega.
+- Revisión humana de privacidad y términos.
+- Decisión e implementación del borrado completo de la cuenta Auth (D4).
+- Bloques B y C del plan.
+
 ## Fase A — Pasarela LLM segura
 
 ### Hecho
@@ -25,7 +65,7 @@
 
 ### Pendiente
 
-- Aplicar el SQL aditivo de `docs/llm-gateway.sql` tras confirmación.
+- Aplicar la migración aditiva `supabase/migrations/20261216233000_llm_gateway.sql` tras confirmación.
 - Configurar secretos reales del proveedor.
 - Probar con proveedor real y en dispositivo; sin eso no hay evidencia nivel 4.
 - Fase C.
@@ -37,7 +77,7 @@
 - No se usa la pasarela de IA de Lovable.
 - La app sigue funcionando sin LLM: todo fallo vuelve al motor local por elemento.
 - No se ha modificado RAG, `lagrange.ts`, Auth, RLS existente ni tablas de Supabase.
-- No se ha creado ninguna migración en `supabase/migrations/`; Lovable gestiona esa carpeta.
+- Se creó una migración aditiva en `supabase/migrations/20261216233000_llm_gateway.sql`; Lovable sigue gestionando la aplicación de esa carpeta.
 
 ### Evidencia
 
@@ -162,7 +202,7 @@ Lovable Cloud no garantiza coste cero absoluto: la subvención Free es de 20 Clo
 - Sprint 2: completado en esta rama (IndexedDB real, borrado en cascada, `/progress` semántico y prueba offline).
 - Sprint 3: migración de pasarela, errores de servicio no configurado y aviso de proveedor.
 - Sprint 4: banco de evals y umbrales.
-- Sprint 5: versión visible, worker, accesibilidad, privacidad, RUNBOOK y RECORRIDO-PRUEBA.
+- Sprint 5: completado en A3 (versión visible, worker, accesibilidad, privacidad, RUNBOOK y RECORRIDO-PRUEBA).
 
 ## Sprint 2 — Persistencia y borrado
 
@@ -179,7 +219,7 @@ Lovable Cloud no garantiza coste cero absoluto: la subvención Free es de 20 Clo
 - `removeDocumentWithData` borra la fuente y su semántica; `/sources` borra también el consentimiento del servidor si hay sesión.
 - `/account` incorpora **Borrar mis datos**: vacía corpus, academia, semántica y preferencia local, y borra consentimientos y cuota del servidor.
 - `/progress` fusiona preguntas locales y semánticas, incluye sus repasos y muestra el contador «Preguntas IA».
-- `docs/llm-gateway.sql` añade políticas de borrado propias para consentimiento y cuota. Siguen pendientes de aplicar por Alberto.
+- La migración `20261216233000_llm_gateway.sql` añade políticas de borrado propias para consentimiento y cuota. Siguen pendientes de aplicar por Alberto.
 
 ### Evidencia
 

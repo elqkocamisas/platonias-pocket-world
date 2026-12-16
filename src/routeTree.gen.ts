@@ -14,11 +14,13 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as LabRouteImport } from './routes/lab'
 import { Route as MapRouteImport } from './routes/map'
+import { Route as PrivacidadRouteImport } from './routes/privacidad'
 import { Route as ProgressRouteImport } from './routes/progress'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SemanticsRouteImport } from './routes/semantics'
 import { Route as SourcesRouteImport } from './routes/sources'
 import { Route as StudyRouteImport } from './routes/study'
+import { Route as TerminosRouteImport } from './routes/terminos'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedAdminEvalsRouteImport } from './routes/_authenticated/admin/evals'
@@ -47,6 +49,11 @@ const MapRoute = MapRouteImport.update({
   path: '/map',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacidadRoute = PrivacidadRouteImport.update({
+  id: '/privacidad',
+  path: '/privacidad',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProgressRoute = ProgressRouteImport.update({
   id: '/progress',
   path: '/progress',
@@ -72,6 +79,11 @@ const StudyRoute = StudyRouteImport.update({
   path: '/study',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TerminosRoute = TerminosRouteImport.update({
+  id: '/terminos',
+  path: '/terminos',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAccountRoute = AuthenticatedAccountRouteImport.update({
   id: '/account',
   path: '/account',
@@ -93,11 +105,13 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/lab': typeof LabRoute
   '/map': typeof MapRoute
+  '/privacidad': typeof PrivacidadRoute
   '/progress': typeof ProgressRoute
   '/reset-password': typeof ResetPasswordRoute
   '/semantics': typeof SemanticsRoute
   '/sources': typeof SourcesRoute
   '/study': typeof StudyRoute
+  '/terminos': typeof TerminosRoute
   '/account': typeof AuthenticatedAccountRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/admin/evals': typeof AuthenticatedAdminEvalsRoute
@@ -107,11 +121,13 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/lab': typeof LabRoute
   '/map': typeof MapRoute
+  '/privacidad': typeof PrivacidadRoute
   '/progress': typeof ProgressRoute
   '/reset-password': typeof ResetPasswordRoute
   '/semantics': typeof SemanticsRoute
   '/sources': typeof SourcesRoute
   '/study': typeof StudyRoute
+  '/terminos': typeof TerminosRoute
   '/account': typeof AuthenticatedAccountRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/admin/evals': typeof AuthenticatedAdminEvalsRoute
@@ -123,11 +139,13 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/lab': typeof LabRoute
   '/map': typeof MapRoute
+  '/privacidad': typeof PrivacidadRoute
   '/progress': typeof ProgressRoute
   '/reset-password': typeof ResetPasswordRoute
   '/semantics': typeof SemanticsRoute
   '/sources': typeof SourcesRoute
   '/study': typeof StudyRoute
+  '/terminos': typeof TerminosRoute
   '/_authenticated/account': typeof AuthenticatedAccountRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/_authenticated/admin/evals': typeof AuthenticatedAdminEvalsRoute
@@ -139,11 +157,13 @@ export interface FileRouteTypes {
     | '/auth'
     | '/lab'
     | '/map'
+    | '/privacidad'
     | '/progress'
     | '/reset-password'
     | '/semantics'
     | '/sources'
     | '/study'
+    | '/terminos'
     | '/account'
     | '/admin'
     | '/admin/evals'
@@ -153,11 +173,13 @@ export interface FileRouteTypes {
     | '/auth'
     | '/lab'
     | '/map'
+    | '/privacidad'
     | '/progress'
     | '/reset-password'
     | '/semantics'
     | '/sources'
     | '/study'
+    | '/terminos'
     | '/account'
     | '/admin'
     | '/admin/evals'
@@ -168,11 +190,13 @@ export interface FileRouteTypes {
     | '/auth'
     | '/lab'
     | '/map'
+    | '/privacidad'
     | '/progress'
     | '/reset-password'
     | '/semantics'
     | '/sources'
     | '/study'
+    | '/terminos'
     | '/_authenticated/account'
     | '/_authenticated/admin'
     | '/_authenticated/admin/evals'
@@ -184,11 +208,13 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   LabRoute: typeof LabRoute
   MapRoute: typeof MapRoute
+  PrivacidadRoute: typeof PrivacidadRoute
   ProgressRoute: typeof ProgressRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SemanticsRoute: typeof SemanticsRoute
   SourcesRoute: typeof SourcesRoute
   StudyRoute: typeof StudyRoute
+  TerminosRoute: typeof TerminosRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -228,6 +254,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MapRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/privacidad': {
+      id: '/privacidad'
+      path: '/privacidad'
+      fullPath: '/privacidad'
+      preLoaderRoute: typeof PrivacidadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/progress': {
       id: '/progress'
       path: '/progress'
@@ -261,6 +294,13 @@ declare module '@tanstack/react-router' {
       path: '/study'
       fullPath: '/study'
       preLoaderRoute: typeof StudyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terminos': {
+      id: '/terminos'
+      path: '/terminos'
+      fullPath: '/terminos'
+      preLoaderRoute: typeof TerminosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/account': {
@@ -317,11 +357,13 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   LabRoute: LabRoute,
   MapRoute: MapRoute,
+  PrivacidadRoute: PrivacidadRoute,
   ProgressRoute: ProgressRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SemanticsRoute: SemanticsRoute,
   SourcesRoute: SourcesRoute,
   StudyRoute: StudyRoute,
+  TerminosRoute: TerminosRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

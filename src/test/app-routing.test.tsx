@@ -22,4 +22,11 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).toBe("/_authenticated/admin/evals");
   });
+
+  it("registra los borradores legales", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    expect(router.matchRoutes("/privacidad").at(-1)?.routeId).toBe("/privacidad");
+    expect(router.matchRoutes("/terminos").at(-1)?.routeId).toBe("/terminos");
+  });
 });

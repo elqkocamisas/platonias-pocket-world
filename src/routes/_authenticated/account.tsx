@@ -8,6 +8,7 @@ import { DiagnosticPanel } from "@/components/llm/diagnostic-panel";
 import { SiteShell } from "@/components/site-shell";
 import { clearAcademyData } from "@/lib/academy-store";
 import { useAuth } from "@/lib/auth-context";
+import { BUILD_INFO } from "@/lib/build-info";
 import { deleteMyDialogue, getAccount, getMyDialogues, updateProfile } from "@/lib/account.functions";
 import { deleteMyLlmData } from "@/lib/llm-gateway.functions";
 import { clearSemanticData } from "@/lib/semantics/store";
@@ -122,6 +123,9 @@ function AccountPage() {
         <p className="font-mono text-[11px] uppercase tracking-widest text-gold">Tu espacio personal</p>
         <h1 className="mt-2 font-serif text-4xl text-foreground">Mi cuenta</h1>
         <p className="mt-2 font-serif text-lg text-muted-foreground">{account.data?.profile.email ?? session?.user.email}</p>
+        <p className="mt-1 font-mono text-[11px] text-muted-foreground">
+          Versión {BUILD_INFO.version} · commit {BUILD_INFO.commit}
+        </p>
       </section>
 
       {account.data?.isAdmin ? (

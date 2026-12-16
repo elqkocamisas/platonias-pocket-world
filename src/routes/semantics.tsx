@@ -10,7 +10,7 @@ import {
   Square,
   XCircle,
 } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { EngineBadge } from "@/components/llm/engine-badge";
 import { SiteShell } from "@/components/site-shell";
@@ -21,9 +21,9 @@ import { useRagCorpus } from "@/lib/rag-store";
 import { buildTopicGraph } from "@/lib/semantics/graph";
 import { estimateSemanticRun } from "@/lib/semantics/queue";
 import { runSemanticDocument, runSemanticQuestionsForSection } from "@/lib/semantics/runner";
-import { sectionizeDocument } from "@/lib/semantics/sectioner";
+import { sectionizeDocumentInWorker } from "@/lib/semantics/sectioner-client";
 import { useSemanticData } from "@/lib/semantics/store";
-import type { SemanticJob, SemanticProgress } from "@/lib/semantics/types";
+import type { DocumentSection, SemanticJob, SemanticProgress } from "@/lib/semantics/types";
 
 export const Route = createFileRoute("/semantics")({
   head: () => ({
@@ -79,7 +79,27 @@ function SemanticsPage() {
     corpus.documents.find((item) => item.id === docId) ??
     corpus.documents.find((item) => item.active) ??
     corpus.documents[0];
-  const sections = useMemo(() => (document ? sectionizeDocument(document) : []), [document]);
+  const [sections, setSections] = useState<DocumentSection[]>([]);
+  const [sectioning, setSectioning] = useState(false);
+  useEffect(() => {
+    let active = true;
+    if (!document) {
+      setSections([]);
+      setSectioning(false);
+      return;
+    }
+    setSectioning(true);
+    void sectionizeDocumentInWorker(document)
+      .then((next) => {
+        if (active) setSections(next);
+      })
+      .finally(() => {
+        if (active) setSectioning(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [document]);
   const estimate = useMemo(() => estimateSemanticRun(sections), [sections]);
   const semantic = useSemanticData(document?.id ?? null);
   const graph = useMemo(() => buildTopicGraph(semantic.data.concepts), [semantic.data.concepts]);
@@ -95,6 +115,8 @@ function SemanticsPage() {
 
   const canRun =
     Boolean(document) &&
+    !sectioning &&
+    sections.length > 0 &&
     Boolean(session) &&
     online &&
     consent.data === true &&
@@ -103,19 +125,23 @@ function SemanticsPage() {
 
   const blockedReason = !document
     ? "Primero sube una fuente."
-    : !session
-      ? "Inicia sesión para autorizar el envío de texto."
-      : !online
-        ? "Sin conexión: la semántica no puede ejecutarse."
-        : health.isError
-          ? "No se pudo comprobar el servidor de IA."
-          : !health.data?.providerConfigured
-            ? "El proveedor de IA no está configurado en el servidor."
-            : consent.isError
-              ? "No se pudo verificar el consentimiento del documento."
-              : consent.data !== true
-                ? "Falta tu consentimiento para este documento."
-                : null;
+    : sectioning
+      ? "Preparando los tramos del documento…"
+      : sections.length === 0
+        ? "No se pudieron preparar los tramos del documento."
+        : !session
+          ? "Inicia sesión para autorizar el envío de texto."
+          : !online
+            ? "Sin conexión: la semántica no puede ejecutarse."
+            : health.isError
+              ? "No se pudo comprobar el servidor de IA."
+              : !health.data?.providerConfigured
+                ? "El proveedor de IA no está configurado en el servidor."
+                : consent.isError
+                  ? "No se pudo verificar el consentimiento del documento."
+                  : consent.data !== true
+                    ? "Falta tu consentimiento para este documento."
+                    : null;
 
   const start = async () => {
     if (!document || !canRun) return;
@@ -338,12 +364,24 @@ function SemanticsPage() {
           </section>
 
           {error ? (
-            <p
+            <div
               role="alert"
               className="rounded-md border border-destructive/40 bg-destructive/10 p-3 font-serif text-base text-destructive-foreground"
             >
-              {error}
-            </p>
+              <p>{error}</p>
+              <button
+                type="button"
+                onClick={() => {
+                  setError(null);
+                  void semantic.refresh();
+                  if (canRun) void start();
+                }}
+                className="mt-3 rounded-md border border-destructive/50 px-3 py-1.5 font-mono text-[11px] text-destructive-foreground hover:bg-destructive/10 disabled:opacity-50"
+                disabled={running || sectioning}
+              >
+                Reintentar
+              </button>
+            </div>
           ) : null}
           {message ? (
             <p
@@ -389,6 +427,11 @@ function SemanticsPage() {
           <section className="rounded-xl border border-line bg-surface p-5">
             <h2 className="font-serif text-2xl text-foreground">Tramos</h2>
             <div className="mt-4 space-y-2">
+              {sectioning ? (
+                <p className="rounded-lg border border-line bg-background p-3 font-serif text-sm text-muted-foreground">
+                  Seccionando el documento en segundo plano…
+                </p>
+              ) : null}
               {sections.map((section) => {
                 const jobs = jobsBySection.get(section.id) ?? [];
                 return (

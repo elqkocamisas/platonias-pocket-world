@@ -47,3 +47,40 @@ Este documento registra las decisiones que condicionan la implementación. Se ac
 **Consecuencia:** cerrar y reabrir la app no reinicia el tope local. La cuota del servidor sigue siendo la fuente autoritativa; el tope local evita gastar llamadas antes de recibir un rechazo del servidor.
 
 **Implementación:** `src/lib/semantics/queue.ts`, `src/lib/semantics/runner.ts`, `src/lib/semantics/store.ts`. Test de persistencia en `src/test/persistence.test.ts`.
+
+## D7 — Seccionado en Web Worker con respaldo síncrono
+
+**Decisión:** el seccionado de documentos largos se ejecuta en un Web Worker cuando el navegador
+lo permite. Si el Worker no existe, falla o tarda más de 8 segundos, se usa la misma función de
+seccionado en el hilo principal. El resultado es idéntico y no se pierde texto.
+
+**Consecuencia:** la interfaz no se bloquea al abrir un documento largo. La ruta `/semantics`
+muestra el estado de preparación y no permite ejecutar la semántica hasta que los tramos están
+listos. La prueba automatizada cubre el respaldo; el Worker real se comprueba en el recorrido de
+dispositivo.
+
+**Implementación:** `src/lib/semantics/sectioner.worker.ts`, `src/lib/semantics/sectioner-client.ts`,
+`src/routes/semantics.tsx`, `src/test/sectioner-client.test.ts`.
+
+## D8 — Versión y commit visibles en el build
+
+**Decisión:** `scripts/build.mjs` inyecta `VITE_BUILD_VERSION` desde `package.json` y
+`VITE_BUILD_COMMIT` desde `git rev-parse --short HEAD`. `/account` los muestra. Fuera de un clon de
+git, el commit aparece como `sin-git`.
+
+**Consecuencia:** se puede identificar la build desplegada sin abrir la consola. No se expone
+ninguna credencial: solo la versión y el hash corto.
+
+**Implementación:** `scripts/build.mjs`, `src/lib/build-info.ts`, `src/routes/_authenticated/account.tsx`.
+
+## D9 — Privacidad y términos como borradores
+
+**Decisión:** `/privacidad` y `/terminos` existen y son accesibles desde el pie, pero se marcan
+visiblemente como borradores pendientes de revisión humana. No se presentan como textos legales
+definitivos.
+
+**Consecuencia:** la interfaz informa del tratamiento de datos sin prometer una cobertura legal que
+Alberto todavía no ha validado. La revisión humana es un bloqueo del dictamen final.
+
+**Implementación:** `src/routes/privacidad.tsx`, `src/routes/terminos.tsx`,
+`src/components/site-shell.tsx`.
