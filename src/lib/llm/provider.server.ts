@@ -237,9 +237,6 @@ async function requestIntegratedModel(request: LlmGatewayRequest): Promise<LlmGa
     for await (const event of stream) {
       if (event.type === "response.output_text.delta") content += event.delta;
       if (event.type === "response.refusal.delta") refused = true;
-      if (event.type === "response.failed" || event.type === "response.incomplete") {
-        throw new LlmProviderError("respuesta-invalida", "La IA integrada no completó el JSON.");
-      }
     }
     if (refused) {
       throw new LlmProviderError("respuesta-invalida", "La IA integrada rechazó la solicitud.");

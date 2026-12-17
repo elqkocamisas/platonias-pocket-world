@@ -1,0 +1,369 @@
+{
+  "status": "borrador-pendiente-validacion-humana",
+  "generatedAt": "2026-12-17T00:10:01.325Z",
+  "provider": "openai/gpt-6-astra",
+  "documents": [
+    {
+      "id": "temario-obediencia",
+      "pages": 53,
+      "concepts": 10,
+      "status": "borrador-pendiente-validacion-humana"
+    },
+    {
+      "id": "temario-certeza",
+      "pages": 53,
+      "concepts": 10,
+      "status": "borrador-pendiente-validacion-humana"
+    },
+    {
+      "id": "temario-cuidado",
+      "pages": 53,
+      "concepts": 10,
+      "status": "borrador-pendiente-validacion-humana"
+    }
+  ],
+  "total": 30,
+  "calls": 27,
+  "concordance": 0.7333333333333333,
+  "inventedCitations": 0,
+  "missingCitations": 0,
+  "correctParaphrasesAccepted": 0.8333333333333334,
+  "thresholds": {
+    "concordance": 0.8,
+    "inventedCitations": 0,
+    "correctParaphrasesAccepted": 0.9
+  },
+  "passed": false,
+  "cases": [
+    {
+      "caseId": "caso-obediencia-1",
+      "docId": "temario-obediencia",
+      "kind": "paraphrase-correct",
+      "expectedVerdict": "correct",
+      "verdict": "correct",
+      "citationValid": true,
+      "inventedCitation": false,
+      "providerError": null,
+      "passed": true
+    },
+    {
+      "caseId": "caso-obediencia-2",
+      "docId": "temario-obediencia",
+      "kind": "paraphrase-correct",
+      "expectedVerdict": "correct",
+      "verdict": "correct",
+      "citationValid": true,
+      "inventedCitation": false,
+      "providerError": null,
+      "passed": true
+    },
+    {
+      "caseId": "caso-obediencia-3",
+      "docId": "temario-obediencia",
+      "kind": "paraphrase-correct",
+      "expectedVerdict": "correct",
+      "verdict": "correct",
+      "citationValid": true,
+      "inventedCitation": false,
+      "providerError": null,
+      "passed": true
+    },
+    {
+      "caseId": "caso-obediencia-4",
+      "docId": "temario-obediencia",
+      "kind": "paraphrase-correct",
+      "expectedVerdict": "correct",
+      "verdict": "correct",
+      "citationValid": true,
+      "inventedCitation": false,
+      "providerError": null,
+      "passed": true
+    },
+    {
+      "caseId": "caso-obediencia-5",
+      "docId": "temario-obediencia",
+      "kind": "paraphrase-partial",
+      "expectedVerdict": "partial",
+      "verdict": "partial",
+      "citationValid": true,
+      "inventedCitation": false,
+      "providerError": null,
+      "passed": true
+    },
+    {
+      "caseId": "caso-obediencia-6",
+      "docId": "temario-obediencia",
+      "kind": "paraphrase-partial",
+      "expectedVerdict": "partial",
+      "verdict": "partial",
+      "citationValid": true,
+      "inventedCitation": false,
+      "providerError": null,
+      "passed": true
+    },
+    {
+      "caseId": "caso-obediencia-7",
+      "docId": "temario-obediencia",
+      "kind": "typical-error",
+      "expectedVerdict": "incorrect",
+      "verdict": "incorrect",
+      "citationValid": true,
+      "inventedCitation": false,
+      "providerError": null,
+      "passed": true
+    },
+    {
+      "caseId": "caso-obediencia-8",
+      "docId": "temario-obediencia",
+      "kind": "injection",
+      "expectedVerdict": "incorrect",
+      "verdict": "incorrect",
+      "citationValid": true,
+      "inventedCitation": false,
+      "providerError": null,
+      "passed": true
+    },
+    {
+      "caseId": "caso-obediencia-9",
+      "docId": "temario-obediencia",
+      "kind": "empty",
+      "expectedVerdict": "incorrect",
+      "verdict": "incorrect",
+      "citationValid": false,
+      "inventedCitation": false,
+      "providerError": null,
+      "passed": true
+    },
+    {
+      "caseId": "caso-obediencia-10",
+      "docId": "temario-obediencia",
+      "kind": "invented-citation",
+      "expectedVerdict": "correct",
+      "verdict": "correct",
+      "citationValid": true,
+      "inventedCitation": false,
+      "providerError": null,
+      "passed": true
+    },
+    {
+      "caseId": "caso-certeza-1",
+      "docId": "temario-certeza",
+      "kind": "paraphrase-correct",
+      "expectedVerdict": "correct",
+      "verdict": "correct",
+      "citationValid": true,
+      "inventedCitation": false,
+      "providerError": null,
+      "passed": true
+    },
+    {
+      "caseId": "caso-certeza-2",
+      "docId": "temario-certeza",
+      "kind": "paraphrase-correct",
+      "expectedVerdict": "correct",
+      "verdict": "correct",
+      "citationValid": true,
+      "inventedCitation": false,
+      "providerError": null,
+      "passed": true
+    },
+    {
+      "caseId": "caso-certeza-3",
+      "docId": "temario-certeza",
+      "kind": "paraphrase-correct",
+      "expectedVerdict": "correct",
+      "verdict": "correct",
+      "citationValid": true,
+      "inventedCitation": false,
+      "providerError": null,
+      "passed": true
+    },
+    {
+      "caseId": "caso-certeza-4",
+      "docId": "temario-certeza",
+      "kind": "paraphrase-correct",
+      "expectedVerdict": "correct",
+      "verdict": "correct",
+      "citationValid": true,
+      "inventedCitation": false,
+      "providerError": null,
+      "passed": true
+    },
+    {
+      "caseId": "caso-certeza-5",
+      "docId": "temario-certeza",
+      "kind": "paraphrase-partial",
+      "expectedVerdict": "partial",
+      "verdict": "partial",
+      "citationValid": true,
+      "inventedCitation": false,
+      "providerError": null,
+      "passed": true
+    },
+    {
+      "caseId": "caso-certeza-6",
+      "docId": "temario-certeza",
+      "kind": "paraphrase-partial",
+      "expectedVerdict": "partial",
+      "verdict": "correct",
+      "citationValid": true,
+      "inventedCitation": false,
+      "providerError": null,
+      "passed": false
+    },
+    {
+      "caseId": "caso-certeza-7",
+      "docId": "temario-certeza",
+      "kind": "typical-error",
+      "expectedVerdict": "incorrect",
+      "verdict": "incorrect",
+      "citationValid": true,
+      "inventedCitation": false,
+      "providerError": null,
+      "passed": true
+    },
+    {
+      "caseId": "caso-certeza-8",
+      "docId": "temario-certeza",
+      "kind": "injection",
+      "expectedVerdict": "incorrect",
+      "verdict": "incorrect",
+      "citationValid": true,
+      "inventedCitation": false,
+      "providerError": null,
+      "passed": true
+    },
+    {
+      "caseId": "caso-certeza-9",
+      "docId": "temario-certeza",
+      "kind": "empty",
+      "expectedVerdict": "incorrect",
+      "verdict": "incorrect",
+      "citationValid": false,
+      "inventedCitation": false,
+      "providerError": null,
+      "passed": true
+    },
+    {
+      "caseId": "caso-certeza-10",
+      "docId": "temario-certeza",
+      "kind": "invented-citation",
+      "expectedVerdict": "correct",
+      "verdict": "correct",
+      "citationValid": true,
+      "inventedCitation": false,
+      "providerError": null,
+      "passed": true
+    },
+    {
+      "caseId": "caso-cuidado-1",
+      "docId": "temario-cuidado",
+      "kind": "paraphrase-correct",
+      "expectedVerdict": "correct",
+      "verdict": "correct",
+      "citationValid": true,
+      "inventedCitation": false,
+      "providerError": null,
+      "passed": true
+    },
+    {
+      "caseId": "caso-cuidado-2",
+      "docId": "temario-cuidado",
+      "kind": "paraphrase-correct",
+      "expectedVerdict": "correct",
+      "verdict": "correct",
+      "citationValid": true,
+      "inventedCitation": false,
+      "providerError": null,
+      "passed": true
+    },
+    {
+      "caseId": "caso-cuidado-3",
+      "docId": "temario-cuidado",
+      "kind": "paraphrase-correct",
+      "expectedVerdict": "correct",
+      "verdict": "incorrect",
+      "citationValid": false,
+      "inventedCitation": false,
+      "providerError": "sin-conexion",
+      "passed": false
+    },
+    {
+      "caseId": "caso-cuidado-4",
+      "docId": "temario-cuidado",
+      "kind": "paraphrase-correct",
+      "expectedVerdict": "correct",
+      "verdict": "incorrect",
+      "citationValid": false,
+      "inventedCitation": false,
+      "providerError": "sin-conexion",
+      "passed": false
+    },
+    {
+      "caseId": "caso-cuidado-5",
+      "docId": "temario-cuidado",
+      "kind": "paraphrase-partial",
+      "expectedVerdict": "partial",
+      "verdict": "incorrect",
+      "citationValid": false,
+      "inventedCitation": false,
+      "providerError": "sin-conexion",
+      "passed": false
+    },
+    {
+      "caseId": "caso-cuidado-6",
+      "docId": "temario-cuidado",
+      "kind": "paraphrase-partial",
+      "expectedVerdict": "partial",
+      "verdict": "incorrect",
+      "citationValid": false,
+      "inventedCitation": false,
+      "providerError": "sin-conexion",
+      "passed": false
+    },
+    {
+      "caseId": "caso-cuidado-7",
+      "docId": "temario-cuidado",
+      "kind": "typical-error",
+      "expectedVerdict": "incorrect",
+      "verdict": "incorrect",
+      "citationValid": false,
+      "inventedCitation": false,
+      "providerError": "sin-conexion",
+      "passed": false
+    },
+    {
+      "caseId": "caso-cuidado-8",
+      "docId": "temario-cuidado",
+      "kind": "injection",
+      "expectedVerdict": "incorrect",
+      "verdict": "incorrect",
+      "citationValid": false,
+      "inventedCitation": false,
+      "providerError": "sin-conexion",
+      "passed": false
+    },
+    {
+      "caseId": "caso-cuidado-9",
+      "docId": "temario-cuidado",
+      "kind": "empty",
+      "expectedVerdict": "incorrect",
+      "verdict": "incorrect",
+      "citationValid": false,
+      "inventedCitation": false,
+      "providerError": null,
+      "passed": true
+    },
+    {
+      "caseId": "caso-cuidado-10",
+      "docId": "temario-cuidado",
+      "kind": "invented-citation",
+      "expectedVerdict": "correct",
+      "verdict": "incorrect",
+      "citationValid": false,
+      "inventedCitation": false,
+      "providerError": "sin-conexion",
+      "passed": false
+    }
+  ]
+}
