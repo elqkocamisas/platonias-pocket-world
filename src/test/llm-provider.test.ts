@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { LlmProviderError } from "@/lib/llm/errors";
-import { callProvider } from "@/lib/llm/provider.server";
+import { callProvider, providerStatus, readProviderConfig } from "@/lib/llm/provider.server";
 import { CONSENT_VERSION, PROMPT_VERSION, type LlmGatewayRequest } from "@/lib/llm/types";
 
 const request: LlmGatewayRequest = {
@@ -44,6 +44,18 @@ afterEach(() => {
 });
 
 describe("proveedor HTTP compatible con OpenAI", () => {
+  it("usa la IA integrada cuando no hay configuración externa", () => {
+    expect(readProviderConfig()).toEqual({
+      kind: "lovable",
+      models: ["openai/gpt-6-astra"],
+    });
+    expect(providerStatus()).toEqual({
+      configured: true,
+      modelCount: 1,
+      model: "openai/gpt-6-astra",
+    });
+  });
+
   it("rota de modelo ante 429 y devuelve el JSON válido", async () => {
     setEnv();
     const models: string[] = [];
