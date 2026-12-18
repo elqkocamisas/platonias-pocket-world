@@ -24,7 +24,7 @@ producto.
 - Web: React + TanStack Start + Supabase, desplegada en Lovable.
 - Cuenta: autenticación y diálogos guardados por usuario en Supabase.
 - Fuentes: corpus local en IndexedDB, separado por cuenta; no se suben al servidor.
-- Podcast: el resumen se genera con la IA y se cachea en el navegador por cuenta y diálogo.
+- Podcast: el resumen se genera con la IA y se cachea en el navegador por cuenta y diálogo. Si el proveedor no está disponible, se usa un resumen local extractivo.
 - APK: cliente Android del mismo SaaS, no una copia independiente.
 
 Consulta [docs/android-apk.md](docs/android-apk.md) para instalación, firma y publicación.

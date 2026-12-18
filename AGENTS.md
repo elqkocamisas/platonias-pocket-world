@@ -47,7 +47,7 @@ Todo el circuito de fuentes —extracción, fragmentación, índice, recuperaci�
 - `src/lib/rag-store.ts` — persistencia en IndexedDB por cuenta (`lagrange-corpus-<user>`), base v1 con almacén `documents`.
 - `src/routes/sources.tsx` — página `/sources`: subida, lista, activación/eliminación y vaciado del corpus.
 - `src/routes/dialogues.tsx` — página `/dialogues`: cada turno recupera pasajes de las fuentes activas, los cita y permite guardar el diálogo en la cuenta.
-- `src/routes/podcast.tsx` — página `/podcast`: lista los diálogos guardados, pide a la IA un resumen con formato de episodio y permite escucharlo con la voz del navegador. El resumen se cachea en `localStorage` por cuenta y diálogo.
+- `src/routes/podcast.tsx` — página `/podcast`: lista los diálogos guardados, pide a la IA un resumen con formato de episodio y permite escucharlo con la voz del navegador. Si el proveedor no está disponible, genera un resumen local extractivo. El resumen se cachea en `localStorage` por cuenta y diálogo.
 - `src/lib/podcast.ts` — transcripción del diálogo, esquema del resumen, caché local y guion de audio.
 - `src/routes/index.tsx` — entrada SaaS: explica Fuentes, Diálogos y Podcast y enlaza al espacio autenticado.
 

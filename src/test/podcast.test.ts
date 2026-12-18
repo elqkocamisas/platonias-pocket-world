@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import {
   dialogueTranscript,
+  localPodcastSummary,
   parsePodcastSummary,
   podcastScript,
   readPodcastSummaries,
@@ -42,6 +43,16 @@ describe("podcast de diálogos", () => {
 
     expect(summary).not.toBeNull();
     expect(podcastScript(summary!)).toContain("Pregunta final: ¿Qué obedeces por miedo?");
+  });
+
+  it("crea un resumen local cuando la IA no está disponible", () => {
+    const summary = localPodcastSummary(dialogue);
+
+    expect(summary).not.toBeNull();
+    expect(summary?.model).toBe("local");
+    expect(summary?.title).toBe("¿Por qué obedecemos?");
+    expect(summary?.takeaways.length).toBeGreaterThan(0);
+    expect(podcastScript(summary!)).toContain("Pregunta final: ¿Por qué obedecemos?");
   });
 
   it("rechaza resúmenes incompletos", () => {

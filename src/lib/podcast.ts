@@ -40,6 +40,50 @@ export function dialogueTranscript(dialogue: SavedDialogue): string {
   return transcript.slice(0, MAX_TRANSCRIPT_CHARS);
 }
 
+function normalizeText(value: string): string {
+  return value.replace(/\s+/g, " ").trim();
+}
+
+function trimTo(value: string, max: number): string {
+  const text = normalizeText(value);
+  return text.length <= max ? text : `${text.slice(0, max - 1).trimEnd()}…`;
+}
+
+function splitSentences(value: string): string[] {
+  return normalizeText(value)
+    .split(/(?<=[.!?…])\s+/)
+    .filter(Boolean);
+}
+
+export function localPodcastSummary(dialogue: SavedDialogue): PodcastSummary | null {
+  const parsed = dialogueTurnSchema.array().safeParse(dialogue.turns);
+  if (!parsed.success || parsed.data.length === 0) return null;
+
+  const userTurns = parsed.data.filter((turn) => turn.autor === "tu");
+  const oracleTurns = parsed.data.filter((turn) => turn.autor === "oraculo");
+  const sentences = oracleTurns.flatMap((turn) => splitSentences(turn.texto));
+  const useful = [...new Set(sentences.filter((sentence) => sentence.length >= 40))];
+  const takeaways = (useful.length > 0 ? useful : sentences).slice(0, 4).map((s) => trimTo(s, 280));
+  const summarySource =
+    useful.slice(0, 3).join(" ") || oracleTurns.map((turn) => turn.texto).join(" ");
+  const summary =
+    trimTo(summarySource, 2_000) || trimTo(dialogue.title, 2_000) || "Resumen del diálogo.";
+  const title = trimTo(userTurns[0]?.texto || dialogue.title || "Diálogo", 160);
+  const question = trimTo(
+    userTurns.at(-1)?.texto || "¿Qué idea de este diálogo quieres llevar contigo?",
+    300,
+  );
+
+  return {
+    title,
+    summary,
+    takeaways: takeaways.length > 0 ? takeaways : [trimTo(summary, 280)],
+    question,
+    generatedAt: new Date().toISOString(),
+    model: "local",
+  };
+}
+
 export function parsePodcastSummary(data: JsonValue, model?: string): PodcastSummary | null {
   if (!data || typeof data !== "object" || Array.isArray(data)) return null;
   const parsed = podcastSummarySchema.safeParse({

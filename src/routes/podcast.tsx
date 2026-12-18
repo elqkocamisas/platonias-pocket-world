@@ -23,6 +23,7 @@ import { useLlmSession } from "@/lib/llm/hooks";
 import { CONSENT_VERSION } from "@/lib/llm/types";
 import {
   dialogueTranscript,
+  localPodcastSummary,
   parsePodcastSummary,
   podcastScript,
   readPodcastSummaries,
@@ -105,6 +106,17 @@ function PodcastPage() {
       return;
     }
 
+    const saveLocal = (message: string) => {
+      const local = localPodcastSummary(dialogue);
+      if (!local) {
+        toast.error("No se pudo leer la transcripción de este diálogo.");
+        return;
+      }
+      setSummaries((current) => ({ ...current, [dialogue.id]: local }));
+      writePodcastSummary(session.user.id, dialogue.id, local);
+      toast.info(message);
+    };
+
     setGeneratingId(dialogue.id);
     try {
       const documentId = `dialogue:${dialogue.id}`;
@@ -122,13 +134,13 @@ function PodcastPage() {
       });
 
       if (!result.ok) {
-        toast.error(result.error.message);
+        saveLocal(`${result.error.message} He creado un resumen local.`);
         return;
       }
 
       const summary = parsePodcastSummary(result.data, result.model);
       if (!summary) {
-        toast.error("La IA devolvió un resumen que no se pudo validar.");
+        saveLocal("La IA devolvió un resumen que no se pudo validar. He creado un resumen local.");
         return;
       }
 
@@ -136,7 +148,7 @@ function PodcastPage() {
       writePodcastSummary(session.user.id, dialogue.id, summary);
       toast.success("Episodio generado.");
     } catch {
-      toast.error("No se pudo generar el episodio. Inténtalo de nuevo.");
+      saveLocal("No se pudo usar la IA. He creado un resumen local.");
     } finally {
       setGeneratingId(null);
     }
@@ -252,6 +264,7 @@ function PodcastPage() {
                 </p>
                 <p className="font-mono text-[10px] text-muted-foreground">
                   {episodeDate(dialogue.created_at)} · {turns} intervenciones
+                  {summary?.model === "local" ? " · resumen local" : ""}
                 </p>
               </div>
 
@@ -352,7 +365,8 @@ function PodcastPage() {
 
       <p className="mt-8 font-mono text-[11px] leading-relaxed text-muted-foreground">
         Al generar un episodio, la transcripción del diálogo se envía al proveedor de IA para
-        resumirla. El resumen se guarda en este navegador; el diálogo original sigue en tu cuenta.
+        resumirla. Si el proveedor no está disponible, se crea un resumen local sin enviar nada. El
+        resumen se guarda en este navegador; el diálogo original sigue en tu cuenta.
       </p>
     </SiteShell>
   );
