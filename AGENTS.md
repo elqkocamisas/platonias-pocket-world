@@ -34,8 +34,8 @@ use the editor.
 ## Reglas del proyecto
 
 - La app es un **SaaS** desplegado como servicio gestionado (PaaS) en Lovable. Cada cuenta tiene su propio espacio de fuentes y diálogos.
-- El frontend principal es el minimalista: **Fuentes** `/sources`, **Academia** `/academia`, **Diálogos** `/dialogues`, **Podcast** `/podcast` y **Cuenta** `/account`, con portada en `/`. La PWA original se conserva en `/clasico` y sus rutas `/map`, `/lab`, `/study`, `/progress` y `/semantics` siguen activas. `/inicio` redirige a `/`.
-- El APK es el cliente Android del SaaS, no una app nativa independiente ni una copia del backend. Carga el despliegue remoto para compartir autenticación, diálogos y corpus.
+- El frontend principal es el minimalista: **Fuentes** `/sources`, **Academia privada** `/academia`, **Diálogos** `/dialogues`, **Podcast** `/podcast` y **Cuenta** `/account`, con portada en `/`. La academia exige sesión; el rol `admin` actúa como tutor y ve el progreso de los tutorados en `/admin`. La PWA original se conserva en `/clasico` y sus rutas `/map`, `/lab`, `/study`, `/progress` y `/semantics` siguen activas. `/inicio` redirige a `/`.
+- El APK es el cliente Android de la academia privada, no una app nativa independiente ni una copia del backend. Carga el despliegue remoto en `/academia` y deja fuentes, diálogos, podcast y PWA clásica en segundo plano.
 - El service worker solo se registra en build de producción. Dentro del APK no se registra: el WebView debe recibir siempre la última versión desplegada.
 
 ## Arquitectura RAG local
@@ -50,17 +50,18 @@ Todo el circuito de fuentes —extracción, fragmentación, índice, recuperaci�
 - `src/routes/podcast.tsx` — página `/podcast`: lista los diálogos guardados, pide a la IA un resumen con formato de episodio y permite escucharlo con la voz del navegador. Si el proveedor no está disponible, genera un resumen local extractivo. El resumen se cachea en `localStorage` por cuenta y diálogo.
 - `src/lib/podcast.ts` — transcripción del diálogo, esquema del resumen, caché local y guion de audio.
 - `src/routes/index.tsx` — portada minimalista del frontend nuevo.
-- `src/routes/academia/` — catálogo y detalle público de cursos.
-- `src/routes/_authenticated/academia/` — lección, progreso y certificado.
-- `src/lib/academia/` — catálogo, evaluación, estado, sincronización y hooks de la academia.
+- `src/routes/_authenticated/academia/` — catálogo y detalle privado de cursos.
+- `src/routes/_authenticated/academia/` — catálogo, detalle, lección, progreso y certificado.
+- `src/lib/academia/` — catálogo, evaluación, estado, sincronización, hooks y API del tutor.
+- `src/components/admin-academy.tsx` — panel de progreso de cada tutorado.
 - `src/routes/clasico.tsx` — PWA original completa: Oráculo, Mapa, Laboratorio, Estudio, Progreso y Semántica.
 - `src/routes/inicio.tsx` — redirección compatible a `/`.
 
-Los diálogos guardados viven en Supabase y se listan en `/account`, junto al perfil, la seguridad y el borrado de datos. Las fuentes permanecen en el navegador por privacidad. La academia guarda matrícula y progreso en `user_metadata.academy`, con caché local y certificado al completar los tres módulos.
+Los diálogos guardados viven en Supabase y se listan en `/account`, junto al perfil, la seguridad y el borrado de datos. Las fuentes permanecen en el navegador por privacidad. La academia guarda matrícula y progreso en una fila reservada de `saved_dialogues` (`philosophy_id = "__academia__"`), con caché local y certificado al completar los tres módulos. El tutor la lee con RLS de administrador; no se usa la clave de servicio.
 
 ## APK Android
 
-El APK es un cliente Capacitor del SaaS online. `capacitor.config.ts` fija `server.url` en `https://platonias-pocket-world.lovable.app` (se puede sobrescribir con `CAPACITOR_SERVER_URL`), `webDir` en `.output/public` y `errorPath` en `offline.html`.
+El APK es un cliente Capacitor de la academia privada. `capacitor.config.ts` fija `server.url` en `https://platonias-pocket-world.lovable.app/academia` (se puede sobrescribir con `CAPACITOR_SERVER_URL`), `appName` en `Academia Lagrange` (override `CAPACITOR_APP_NAME`), `webDir` en `.output/public` y `errorPath` en `offline.html`.
 
 - `src/lib/native.ts` configura barra de estado, splash y botón atrás solo cuando `Capacitor.isNativePlatform()` es verdadero.
 - `src/lib/pwa.ts` omite el service worker en el shell nativo para evitar servir una versión vieja.

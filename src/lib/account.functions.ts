@@ -3,6 +3,7 @@ import { setResponseHeader } from "@tanstack/react-start/server";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { dialogueSchema, idSchema, profileSchema } from "./content";
+import { ACADEMY_STATE_KEY } from "./academia/types";
 
 export const getAccount = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -72,6 +73,7 @@ export const getMyDialogues = createServerFn({ method: "GET" })
       .from("saved_dialogues")
       .select("id, title, philosophy_id, turns, created_at")
       .eq("user_id", context.userId)
+      .neq("philosophy_id", ACADEMY_STATE_KEY)
       .order("created_at", { ascending: false })
       .limit(100);
     if (error) throw new Error("No se pudieron cargar tus diálogos.");
@@ -83,6 +85,9 @@ export const saveMyDialogue = createServerFn({ method: "POST" })
   .inputValidator((data) => dialogueSchema.parse(data))
   .handler(async ({ context, data }) => {
     setResponseHeader("Cache-Control", "no-store");
+    if (data.philosophy_id === ACADEMY_STATE_KEY) {
+      throw new Error("Ese identificador está reservado para el progreso de la academia.");
+    }
     const { error } = await context.supabase.from("saved_dialogues").insert({
       user_id: context.userId,
       title: data.title,

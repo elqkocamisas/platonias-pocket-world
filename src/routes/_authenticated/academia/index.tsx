@@ -5,7 +5,7 @@ import { SiteShell } from "@/components/site-shell";
 import { totalLessons } from "@/lib/academia/catalog";
 import { useAcademyCatalog } from "@/lib/academia/use-academy-catalog";
 
-export const Route = createFileRoute("/academia/")({
+export const Route = createFileRoute("/_authenticated/academia/")({
   head: () => ({
     meta: [
       { title: "Academia · Lagrange Workspace" },
@@ -35,14 +35,15 @@ function AcademyCatalog() {
       <section className="pt-14 text-center sm:pt-20">
         <span className="inline-flex items-center gap-2 rounded-full border border-gold/30 bg-gold/5 px-3 py-1 font-mono text-[11px] uppercase tracking-[0.2em] text-gold">
           <GraduationCap className="h-3.5 w-3.5" aria-hidden="true" />
-          Academia Lagrange
+          Academia privada
         </span>
         <h1 className="mt-6 font-serif text-5xl leading-tight text-balance sm:text-6xl">
-          Una academia para <span className="text-gold">pensar en público</span>.
+          Tu academia privada para <span className="text-gold">pensar en público</span>.
         </h1>
         <p className="mx-auto mt-5 max-w-xl font-serif text-xl leading-relaxed text-muted-foreground text-balance">
-          Cursos breves, ejercicios concretos y un certificado al final. No hay respuestas
-          tranquilizadoras: hay preguntas que se pueden practicar.
+          Cursos breves, ejercicios concretos y un certificado al final. Tu tutor puede seguir tu
+          progreso y acompañar cada recorrido. No hay respuestas tranquilizadoras: hay preguntas que
+          se pueden practicar.
         </p>
 
         <div className="mx-auto mt-8 grid max-w-xl grid-cols-3 gap-2">

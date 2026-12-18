@@ -15,8 +15,8 @@ import { Toaster } from "@/components/ui/sonner";
 import { useInstallPrompt } from "@/lib/pwa";
 
 export const WORKSPACE_TABS = [
-  { to: "/sources", label: "Fuentes", Icon: Library },
   { to: "/academia", label: "Academia", Icon: GraduationCap },
+  { to: "/sources", label: "Fuentes", Icon: Library },
   { to: "/dialogues", label: "Diálogos", Icon: MessageCircle },
   { to: "/podcast", label: "Podcast", Icon: Podcast },
   { to: "/account", label: "Cuenta", Icon: User },

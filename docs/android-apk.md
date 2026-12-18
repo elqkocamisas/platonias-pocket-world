@@ -1,23 +1,26 @@
-# APK de Lagrange Workspace
+# APK de la Academia privada
 
-El APK es el **cliente Android del espacio SaaS** de Lagrange. No es una app nativa
-independiente ni una copia del backend: al abrirse carga el despliegue gestionado en
-`https://platonias-pocket-world.lovable.app`. La autenticación, los diálogos guardados y el
-corpus local son los mismos que en la web.
+El APK es el **cliente Android de la academia privada**. No es una app nativa independiente ni una
+copia del backend: al abrirse carga el despliegue gestionado en
+`https://platonias-pocket-world.lovable.app/academia`. La autenticación, el progreso y el corpus
+local son los mismos que en la web; fuentes, diálogos, podcast y PWA clásica siguen disponibles en
+segundo plano.
 
 ```
-APK (Capacitor) ──> Lagrange Workspace (SaaS) ──> Supabase (cuenta y diálogos)
+APK (Capacitor) ──> Academia privada (PaaS) ──> Supabase (cuenta y progreso)
                          │
                          └──> IndexedDB (fuentes locales del navegador)
 ```
 
 El propósito del APK es dar acceso directo a las áreas del producto y a la cuenta:
 
+- **Academia privada**: cursos, lecciones, progreso y certificado del tutorado.
 - **Fuentes**: subir y gestionar el corpus personal.
 - **Diálogos**: conversar con las fuentes y guardar el diálogo en la cuenta.
 - **Podcast**: resumir los diálogos guardados con IA y escucharlos.
+- **Tutor**: la cuenta administradora ve el progreso de cada tutorado en `/admin`.
 
-No incluye mapa, academia ni las funciones retiradas del oráculo.
+El mapa, el laboratorio y las funciones antiguas siguen en la PWA clásica.
 
 ## Descargar e instalar
 
@@ -95,8 +98,8 @@ ejecución; para builds locales pasa `-PappVersionCode=N`. El `versionName` por 
 
 ## Configuración nativa
 
-- `capacitor.config.ts`: `appId` `com.platonias.lagrange`, `appName` `Lagrange Workspace`,
-  `webDir` `.output/public` y `server.url` remoto.
+- `capacitor.config.ts`: `appId` `com.platonias.lagrange`, `appName` `Academia Lagrange`,
+  `webDir` `.output/public` y `server.url` remoto en `/academia`.
 - `android/`: proyecto Gradle versionado. `appId` y `namespace` deben coincidir; cambiarlos
   obliga a regenerar el proyecto y pierde la continuidad de actualizaciones.
 - `src/lib/native.ts`: barra de estado oscura, splash y botón atrás de Android.

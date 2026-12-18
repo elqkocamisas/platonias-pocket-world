@@ -27,8 +27,8 @@ import { Route as StudyRouteImport } from './routes/study'
 import { Route as TerminosRouteImport } from './routes/terminos'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
-import { Route as AcademiaIndexRouteImport } from './routes/academia/index'
-import { Route as AcademiaCourseIdRouteImport } from './routes/academia/$courseId'
+import { Route as AuthenticatedAcademiaIndexRouteImport } from './routes/_authenticated/academia/index'
+import { Route as AuthenticatedAcademiaCourseIdRouteImport } from './routes/_authenticated/academia/$courseId'
 import { Route as AuthenticatedAcademiaProgresoRouteImport } from './routes/_authenticated/academia/progreso'
 import { Route as AuthenticatedAdminEvalsRouteImport } from './routes/_authenticated/admin/evals'
 import { Route as AuthenticatedAcademiaCourseIdLessonIdRouteImport } from './routes/_authenticated/academia/$courseId/$lessonId'
@@ -123,16 +123,18 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AcademiaIndexRoute = AcademiaIndexRouteImport.update({
-  id: '/academia/',
-  path: '/academia/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AcademiaCourseIdRoute = AcademiaCourseIdRouteImport.update({
-  id: '/academia/$courseId',
-  path: '/academia/$courseId',
-  getParentRoute: () => rootRouteImport,
-} as any)
+const AuthenticatedAcademiaIndexRoute =
+  AuthenticatedAcademiaIndexRouteImport.update({
+    id: '/academia/',
+    path: '/academia/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAcademiaCourseIdRoute =
+  AuthenticatedAcademiaCourseIdRouteImport.update({
+    id: '/academia/$courseId',
+    path: '/academia/$courseId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAcademiaProgresoRoute =
   AuthenticatedAcademiaProgresoRouteImport.update({
     id: '/academia/progreso',
@@ -146,9 +148,9 @@ const AuthenticatedAdminEvalsRoute = AuthenticatedAdminEvalsRouteImport.update({
 } as any)
 const AuthenticatedAcademiaCourseIdLessonIdRoute =
   AuthenticatedAcademiaCourseIdLessonIdRouteImport.update({
-    id: '/academia/$courseId/$lessonId',
-    path: '/academia/$courseId/$lessonId',
-    getParentRoute: () => AuthenticatedRouteRoute,
+    id: '/$lessonId',
+    path: '/$lessonId',
+    getParentRoute: () => AuthenticatedAcademiaCourseIdRoute,
   } as any)
 const AuthenticatedAcademiaCertificadoCourseIdRoute =
   AuthenticatedAcademiaCertificadoCourseIdRouteImport.update({
@@ -175,10 +177,10 @@ export interface FileRoutesByFullPath {
   '/terminos': typeof TerminosRoute
   '/account': typeof AuthenticatedAccountRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
-  '/academia/$courseId': typeof AcademiaCourseIdRoute
-  '/academia/': typeof AcademiaIndexRoute
+  '/academia/$courseId': typeof AuthenticatedAcademiaCourseIdRouteWithChildren
   '/academia/progreso': typeof AuthenticatedAcademiaProgresoRoute
   '/admin/evals': typeof AuthenticatedAdminEvalsRoute
+  '/academia/': typeof AuthenticatedAcademiaIndexRoute
   '/academia/$courseId/$lessonId': typeof AuthenticatedAcademiaCourseIdLessonIdRoute
   '/academia/certificado/$courseId': typeof AuthenticatedAcademiaCertificadoCourseIdRoute
 }
@@ -200,10 +202,10 @@ export interface FileRoutesByTo {
   '/terminos': typeof TerminosRoute
   '/account': typeof AuthenticatedAccountRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
-  '/academia/$courseId': typeof AcademiaCourseIdRoute
-  '/academia': typeof AcademiaIndexRoute
+  '/academia/$courseId': typeof AuthenticatedAcademiaCourseIdRouteWithChildren
   '/academia/progreso': typeof AuthenticatedAcademiaProgresoRoute
   '/admin/evals': typeof AuthenticatedAdminEvalsRoute
+  '/academia': typeof AuthenticatedAcademiaIndexRoute
   '/academia/$courseId/$lessonId': typeof AuthenticatedAcademiaCourseIdLessonIdRoute
   '/academia/certificado/$courseId': typeof AuthenticatedAcademiaCertificadoCourseIdRoute
 }
@@ -227,10 +229,10 @@ export interface FileRoutesById {
   '/terminos': typeof TerminosRoute
   '/_authenticated/account': typeof AuthenticatedAccountRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
-  '/academia/$courseId': typeof AcademiaCourseIdRoute
-  '/academia/': typeof AcademiaIndexRoute
+  '/_authenticated/academia/$courseId': typeof AuthenticatedAcademiaCourseIdRouteWithChildren
   '/_authenticated/academia/progreso': typeof AuthenticatedAcademiaProgresoRoute
   '/_authenticated/admin/evals': typeof AuthenticatedAdminEvalsRoute
+  '/_authenticated/academia/': typeof AuthenticatedAcademiaIndexRoute
   '/_authenticated/academia/$courseId/$lessonId': typeof AuthenticatedAcademiaCourseIdLessonIdRoute
   '/_authenticated/academia/certificado/$courseId': typeof AuthenticatedAcademiaCertificadoCourseIdRoute
 }
@@ -255,9 +257,9 @@ export interface FileRouteTypes {
     | '/account'
     | '/admin'
     | '/academia/$courseId'
-    | '/academia/'
     | '/academia/progreso'
     | '/admin/evals'
+    | '/academia/'
     | '/academia/$courseId/$lessonId'
     | '/academia/certificado/$courseId'
   fileRoutesByTo: FileRoutesByTo
@@ -280,9 +282,9 @@ export interface FileRouteTypes {
     | '/account'
     | '/admin'
     | '/academia/$courseId'
-    | '/academia'
     | '/academia/progreso'
     | '/admin/evals'
+    | '/academia'
     | '/academia/$courseId/$lessonId'
     | '/academia/certificado/$courseId'
   id:
@@ -305,10 +307,10 @@ export interface FileRouteTypes {
     | '/terminos'
     | '/_authenticated/account'
     | '/_authenticated/admin'
-    | '/academia/$courseId'
-    | '/academia/'
+    | '/_authenticated/academia/$courseId'
     | '/_authenticated/academia/progreso'
     | '/_authenticated/admin/evals'
+    | '/_authenticated/academia/'
     | '/_authenticated/academia/$courseId/$lessonId'
     | '/_authenticated/academia/certificado/$courseId'
   fileRoutesById: FileRoutesById
@@ -330,8 +332,6 @@ export interface RootRouteChildren {
   SourcesRoute: typeof SourcesRoute
   StudyRoute: typeof StudyRoute
   TerminosRoute: typeof TerminosRoute
-  AcademiaCourseIdRoute: typeof AcademiaCourseIdRoute
-  AcademiaIndexRoute: typeof AcademiaIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -462,19 +462,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/academia/': {
-      id: '/academia/'
+    '/_authenticated/academia/': {
+      id: '/_authenticated/academia/'
       path: '/academia'
       fullPath: '/academia/'
-      preLoaderRoute: typeof AcademiaIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedAcademiaIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/academia/$courseId': {
-      id: '/academia/$courseId'
+    '/_authenticated/academia/$courseId': {
+      id: '/_authenticated/academia/$courseId'
       path: '/academia/$courseId'
       fullPath: '/academia/$courseId'
-      preLoaderRoute: typeof AcademiaCourseIdRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedAcademiaCourseIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/academia/progreso': {
       id: '/_authenticated/academia/progreso'
@@ -492,10 +492,10 @@ declare module '@tanstack/react-router' {
     }
     '/_authenticated/academia/$courseId/$lessonId': {
       id: '/_authenticated/academia/$courseId/$lessonId'
-      path: '/academia/$courseId/$lessonId'
+      path: '/$lessonId'
       fullPath: '/academia/$courseId/$lessonId'
       preLoaderRoute: typeof AuthenticatedAcademiaCourseIdLessonIdRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+      parentRoute: typeof AuthenticatedAcademiaCourseIdRoute
     }
     '/_authenticated/academia/certificado/$courseId': {
       id: '/_authenticated/academia/certificado/$courseId'
@@ -518,20 +518,37 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
 const AuthenticatedAdminRouteWithChildren =
   AuthenticatedAdminRoute._addFileChildren(AuthenticatedAdminRouteChildren)
 
+interface AuthenticatedAcademiaCourseIdRouteChildren {
+  AuthenticatedAcademiaCourseIdLessonIdRoute: typeof AuthenticatedAcademiaCourseIdLessonIdRoute
+}
+
+const AuthenticatedAcademiaCourseIdRouteChildren: AuthenticatedAcademiaCourseIdRouteChildren =
+  {
+    AuthenticatedAcademiaCourseIdLessonIdRoute:
+      AuthenticatedAcademiaCourseIdLessonIdRoute,
+  }
+
+const AuthenticatedAcademiaCourseIdRouteWithChildren =
+  AuthenticatedAcademiaCourseIdRoute._addFileChildren(
+    AuthenticatedAcademiaCourseIdRouteChildren,
+  )
+
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAccountRoute: typeof AuthenticatedAccountRoute
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRouteWithChildren
+  AuthenticatedAcademiaCourseIdRoute: typeof AuthenticatedAcademiaCourseIdRouteWithChildren
   AuthenticatedAcademiaProgresoRoute: typeof AuthenticatedAcademiaProgresoRoute
-  AuthenticatedAcademiaCourseIdLessonIdRoute: typeof AuthenticatedAcademiaCourseIdLessonIdRoute
+  AuthenticatedAcademiaIndexRoute: typeof AuthenticatedAcademiaIndexRoute
   AuthenticatedAcademiaCertificadoCourseIdRoute: typeof AuthenticatedAcademiaCertificadoCourseIdRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAccountRoute: AuthenticatedAccountRoute,
   AuthenticatedAdminRoute: AuthenticatedAdminRouteWithChildren,
+  AuthenticatedAcademiaCourseIdRoute:
+    AuthenticatedAcademiaCourseIdRouteWithChildren,
   AuthenticatedAcademiaProgresoRoute: AuthenticatedAcademiaProgresoRoute,
-  AuthenticatedAcademiaCourseIdLessonIdRoute:
-    AuthenticatedAcademiaCourseIdLessonIdRoute,
+  AuthenticatedAcademiaIndexRoute: AuthenticatedAcademiaIndexRoute,
   AuthenticatedAcademiaCertificadoCourseIdRoute:
     AuthenticatedAcademiaCertificadoCourseIdRoute,
 }
@@ -556,8 +573,6 @@ const rootRouteChildren: RootRouteChildren = {
   SourcesRoute: SourcesRoute,
   StudyRoute: StudyRoute,
   TerminosRoute: TerminosRoute,
-  AcademiaCourseIdRoute: AcademiaCourseIdRoute,
-  AcademiaIndexRoute: AcademiaIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

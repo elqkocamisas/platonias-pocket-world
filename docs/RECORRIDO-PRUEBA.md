@@ -16,23 +16,25 @@ dispositivo sin haberla ejecutado en un dispositivo real.
 1. Abrir la URL de producción.
 2. Entrar o crear una cuenta.
 3. Abrir **Fuentes**, subir un texto y comprobar que aparece en la lista.
-4. Abrir **Academia**, inscribirse en un curso, cerrar el primer módulo y comprobar la nota y el
-   siguiente módulo.
+4. Abrir **Academia**, comprobar que exige sesión, inscribirse en un curso, cerrar el primer módulo
+   y comprobar la nota y el siguiente módulo.
 5. Abrir **Diálogos**, preguntar sobre el texto y comprobar que la respuesta cita el pasaje.
 6. Pulsar **Guardar en mi cuenta** y verificar que el diálogo aparece en `/account`.
 7. Abrir **Podcast**, generar un episodio desde un diálogo guardado y comprobar el resumen, las
    ideas clave y la reproducción por voz.
 8. Abrir `/academia/progreso`, comprobar el avance y abrir el certificado de un curso completado.
-9. Comprobar que `/inicio` redirige a `/` y que la portada minimalista muestra Fuentes, Academia,
-   Diálogos y Podcast.
-10. Abrir `/clasico` y comprobar que la PWA original conserva Oráculo, Mapa, Laboratorio, Estudio,
+9. Entrar con una cuenta administradora/tutor, abrir `/admin` → «Progreso de tutorados» y comprobar
+   que aparece el avance del tutorado, la última actividad y las acciones de asignar y reiniciar.
+10. Comprobar que `/inicio` redirige a `/` y que la portada minimalista muestra Fuentes, Academia,
+    Diálogos y Podcast.
+11. Abrir `/clasico` y comprobar que la PWA original conserva Oráculo, Mapa, Laboratorio, Estudio,
     Progreso y Semántica.
-11. Comprobar que `/map`, `/lab`, `/study`, `/progress` y `/semantics` siguen abriendo sus páginas
+12. Comprobar que `/map`, `/lab`, `/study`, `/progress` y `/semantics` siguen abriendo sus páginas
     originales.
-12. Comprobar que la navegación principal muestra Fuentes, Academia, Diálogos, Podcast y Cuenta, y
+13. Comprobar que la navegación principal muestra Fuentes, Academia, Diálogos, Podcast y Cuenta, y
     que el pie enlaza a la PWA clásica.
-13. Abrir **Cuenta**, guardar el perfil y probar el enlace de cambio de contraseña.
-14. Activar **Reducir movimiento** en Ajustes de accesibilidad y verificar que las transiciones no
+14. Abrir **Cuenta**, guardar el perfil y probar el enlace de cambio de contraseña.
+15. Activar **Reducir movimiento** en Ajustes de accesibilidad y verificar que las transiciones no
     se animan.
 
 ## PWA en iPhone
@@ -51,13 +53,13 @@ dispositivo sin haberla ejecutado en un dispositivo real.
 
 ## APK
 
-El APK es el cliente Android del SaaS, no la entrega principal.
+El APK es el cliente Android de la academia privada: abre `/academia` y deja el resto del SaaS en segundo plano.
 
 ```bash
 npm run android:apk
 ```
 
-Instalar el APK en un dispositivo o emulador y repetir el recorrido funcional. Requiere Android
+Instalar el APK en un dispositivo o emulador, comprobar que abre la academia privada y repetir el recorrido funcional. Requiere Android
 Studio y SDK configurados. **Estado actual: no ejecutado en esta rama.** No afirmar que funciona
 hasta tener la evidencia.
 
@@ -68,13 +70,14 @@ hasta tener la evidencia.
 | Sesión         | `/sources`, `/academia`, `/dialogues` y `/podcast` piden sesión                 | Pendiente de dispositivo               |
 | Subir fuente   | Texto, caracteres y fragmentos                                                  | Pendiente de dispositivo               |
 | Academia       | Matrícula, tres módulos, nota, progreso y certificado                           | Probado con tests de dominio           |
+| Tutor          | Progreso de cada tutorado, asignación y reinicio                                | Implementado, pendiente de cuenta real |
 | Diálogo        | Pregunta anclada y cita verificada                                              | Probado con tests locales              |
 | Guardado       | El diálogo aparece en `/account`                                                | Pendiente de proveedor real            |
 | Podcast        | Resumen IA, ideas clave y reproducción por voz                                  | Pendiente de proveedor real            |
 | Navegación     | Fuentes, Academia, Diálogos, Podcast y Cuenta; PWA clásica en `/clasico`        | Probado en tests                       |
 | Rutas antiguas | `/clasico` y `/map`, `/lab`, `/study`, `/progress`, `/semantics` siguen activas | Pendiente de dispositivo               |
 | Borrado        | Fuente, academia, datos de IA y resúmenes de podcast                            | Probado con IndexedDB real             |
-| APK            | Icono, sesión y carga del SaaS                                                  | Pendiente de dispositivo               |
+| APK            | Icono, sesión y carga de la academia privada                                    | Pendiente de dispositivo               |
 | Accesibilidad  | Movimiento reducido                                                             | Implementado, pendiente de dispositivo |
 
 ## Evidencia que hay que archivar

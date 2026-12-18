@@ -1,21 +1,25 @@
-# Academia online: SaaS servido como PaaS
+# Academia privada: SaaS servido como PaaS
 
-La Academia Lagrange es el vertical de formación de la app. Se sirve como SaaS multiinquilino
-sobre una plataforma gestionada (PaaS): Lovable construye y publica el frontend, Supabase aporta
-identidad y persistencia, y no hay servidores que mantener.
+La Academia Lagrange es una academia privada con tutor. Se sirve como SaaS multiinquilino sobre una
+plataforma gestionada (PaaS): Lovable construye y publica el frontend, Supabase aporta identidad y
+persistencia, y no hay servidores que mantener. El APK abre directamente `/academia`; las demás
+herramientas siguen disponibles en segundo plano.
 
-## Modelo SaaS
+## Modelo SaaS privado
 
-- **Inquilino:** cada usuario autenticado de Supabase. No hay academias separadas por organización
-  en esta versión; el aislamiento es por `user_id`.
-- **Identidad:** correo o Google mediante Supabase Auth. Las rutas de lección, progreso y
-  certificado están dentro de `_authenticated`.
+- **Inquilino:** cada usuario autenticado de Supabase. El acceso al catálogo, las lecciones, el
+  progreso y el certificado exige sesión; no hay catálogo público.
+- **Tutor:** la cuenta con rol `admin` actúa como tutor. Ve el progreso de todos los tutorados,
+  puede asignar cursos y reiniciar recorridos desde `/admin` → «Progreso de tutorados».
+- **Tutorado:** cuenta normal. Solo ve su propio progreso y sus certificados.
+- **Identidad:** correo o Google mediante Supabase Auth. Todas las rutas de academia están dentro de
+  `_authenticated`.
 - **Contenido:** los cursos se construyen a partir de las filosofías y preguntas publicadas en
   `philosophies` y `oracle_questions`. Si la consulta falla, se usa el catálogo estático de
   `src/lib/academia/catalog.ts`.
-- **Persistencia:** el estado de inscripción, los módulos cerrados y las notas viven en
-  `user_metadata.academy` de Supabase Auth. Es la misma cuenta la que puede leer y escribir su
-  estado; no se usa la clave de servicio desde el navegador.
+- **Persistencia:** inscripción, módulos cerrados y notas se guardan en una fila reservada de
+  `saved_dialogues` (`philosophy_id = "__academia__"`). Así el tutor puede leer el progreso con las
+  políticas RLS existentes, sin añadir tablas ni usar la clave de servicio.
 - **Caché local:** se guarda una copia en `localStorage` por usuario para arrancar sin esperar a la
   red. Al iniciar sesión se fusionan la copia local y la remota; gana el módulo con fecha más
   reciente.
@@ -24,15 +28,19 @@ identidad y persistencia, y no hay servidores que mantener.
 
 ## Flujo de entrada / salida
 
-| Paso        | Entrada                                 | Proceso                                             | Salida                                    |
-| ----------- | --------------------------------------- | --------------------------------------------------- | ----------------------------------------- |
-| Descubrir   | Visita `/academia`                      | Se cargan cursos y módulos                          | Catálogo con nivel, duración y resultados |
-| Inscribirse | Usuario autenticado pulsa «Inscribirme» | `enrollInCourse` crea la matrícula y sincroniza     | Curso abierto en el primer módulo         |
-| Leer        | Abre `/academia/:courseId/:lessonId`    | Se muestra lectura, pregunta y criterios            | Material del módulo                       |
-| Responder   | Escribe una respuesta                   | `evaluateLesson` calcula palabras, criterios y nota | Feedback, nota y módulos pendientes       |
-| Continuar   | Pulsa «Siguiente módulo»                | `courseProgress` busca el primer módulo sin cerrar  | Siguiente lección o certificado           |
-| Certificar  | Completa los tres módulos               | Se comprueba la matrícula y se genera el código     | Certificado imprimible                    |
-| Borrar      | «Borrar mis datos» en `/account`        | Se vacía el estado local y `user_metadata.academy`  | Academia reiniciada                       |
+| Paso        | Entrada                                   | Proceso                                             | Salida                                    |
+| ----------- | ----------------------------------------- | --------------------------------------------------- | ----------------------------------------- |
+| Entrar      | Abre la APK o `/academia` sin sesión      | Supabase Auth redirige a `/auth`                    | Acceso privado                            |
+| Descubrir   | Visita `/academia` con sesión             | Se cargan cursos y módulos                          | Catálogo con nivel, duración y resultados |
+| Inscribirse | El tutorado pulsa «Inscribirme»           | `enrollInCourse` crea la matrícula y sincroniza     | Curso abierto en el primer módulo         |
+| Leer        | Abre `/academia/:courseId/:lessonId`      | Se muestra lectura, pregunta y criterios            | Material del módulo                       |
+| Responder   | Escribe una respuesta                     | `evaluateLesson` calcula palabras, criterios y nota | Feedback, nota y módulos pendientes       |
+| Continuar   | Pulsa «Siguiente módulo»                  | `courseProgress` busca el primer módulo sin cerrar  | Siguiente lección o certificado           |
+| Certificar  | Completa los tres módulos                 | Se comprueba la matrícula y se genera el código     | Certificado imprimible                    |
+| Tutor       | El tutor abre `/admin` → «Progreso»       | `adminListAcademyProgress` lee las filas de todos   | Avance, media, cursos y última actividad  |
+| Asignar     | El tutor elige un curso y pulsa «Asignar» | `adminAssignAcademyCourse` inscribe al tutorado     | Curso disponible en su academia           |
+| Reiniciar   | El tutor pulsa «Reiniciar»                | `adminResetAcademyProgress` deja el estado vacío    | El tutorado empieza de cero               |
+| Borrar      | «Borrar mis datos» en `/account`          | Se vacía el estado local y la fila reservada        | Academia reiniciada                       |
 
 La evaluación es determinista y funciona sin proveedor de IA: exige una longitud mínima y comprueba
 que la respuesta conecte los criterios del módulo. El feedback nombra los criterios que faltan. Esto
@@ -40,23 +48,24 @@ evita cuotas, latencia y respuestas inventadas en el flujo principal.
 
 ## Rutas
 
-| Ruta                              | Acceso      | Función                                |
-| --------------------------------- | ----------- | -------------------------------------- |
-| `/academia`                       | Público     | Catálogo y presentación de la academia |
-| `/academia/:courseId`             | Público     | Itinerario, resultados y matrícula     |
-| `/academia/:courseId/:lessonId`   | Autenticado | Lectura, ejercicio y feedback          |
-| `/academia/progreso`              | Autenticado | Cursos, avance, media y certificados   |
-| `/academia/certificado/:courseId` | Autenticado | Certificado imprimible                 |
+| Ruta                              | Acceso      | Función                              |
+| --------------------------------- | ----------- | ------------------------------------ |
+| `/academia`                       | Autenticado | Catálogo privado de la academia      |
+| `/academia/:courseId`             | Autenticado | Itinerario, resultados y matrícula   |
+| `/academia/:courseId/:lessonId`   | Autenticado | Lectura, ejercicio y feedback        |
+| `/academia/progreso`              | Autenticado | Cursos, avance, media y certificados |
+| `/academia/certificado/:courseId` | Autenticado | Certificado imprimible               |
 
 ## Estructura de código
 
 - `src/lib/academia/catalog.ts`: construcción del catálogo y búsqueda de cursos/lecciones.
 - `src/lib/academia/progress.ts`: estado, matrícula, evaluación, progreso, fusión y certificado.
 - `src/lib/academia/sync.ts`: lectura/escritura local y remota.
+- `src/lib/academia/state.functions.ts`: API de estado, panel del tutor, asignación y reinicio.
+- `src/components/admin-academy.tsx`: panel de progreso de tutorados.
 - `src/lib/academia/use-academy.ts`: estado reactivo y acciones de la academia.
 - `src/lib/academia/use-academy-catalog.ts`: catálogo con contenido publicado y respaldo estático.
-- `src/routes/academia/`: catálogo y detalle público.
-- `src/routes/_authenticated/academia/`: lección, progreso y certificado.
+- `src/routes/_authenticated/academia/`: catálogo, detalle, lección, progreso y certificado.
 
 ## PaaS y despliegue
 
@@ -73,10 +82,13 @@ Variables necesarias:
 
 - `SUPABASE_URL` y `SUPABASE_PUBLISHABLE_KEY`: cliente público.
 - `LOVABLE_API_KEY`: solo en servidor, para el gateway de IA. Nunca en código de navegador.
+- APK: `CAPACITOR_SERVER_URL` (por defecto `/academia`), `CAPACITOR_APP_NAME` y
+  `CAPACITOR_APP_ID`.
 
 No hay migraciones nuevas en esta entrega: Lovable sigue siendo el propietario de
-`supabase/migrations/` y `drizzle/`. Cuando el volumen de datos lo exija, el estado puede migrarse
-a tablas propias sin cambiar las rutas ni la experiencia:
+`supabase/migrations/` y `drizzle/`. La fila reservada de `saved_dialogues` es una solución de MVP
+para no bloquear el flujo mientras el esquema lo gestiona Lovable. Cuando el volumen de datos lo
+exija, el estado puede migrarse a tablas propias sin cambiar las rutas ni la experiencia:
 
 ```text
 academy_courses
@@ -93,8 +105,13 @@ de la sincronización para permitir ese cambio sin reescribir las pantallas.
 
 ## Límites conocidos
 
-- `user_metadata` es adecuado para un MVP de progreso, no para analítica de cohortes ni contenido
-  autorado por instructores.
+- La fila reservada de `saved_dialogues` permite leer el progreso con RLS existente, pero mezcla
+  progreso y diálogos en la misma tabla. Es aceptable para el MVP; para cohortes grandes conviene
+  moverlo a `academy_*`.
+- Solo el rol `admin` actúa como tutor. Varios tutores con carteras separadas requieren un rol y una
+  tabla de asignaciones propios.
+- Un tutor solo puede asignar cursos a tutorados que ya hayan abierto la academia al menos una vez,
+  porque la política de inserción de `saved_dialogues` solo permite crear filas propias.
 - El certificado es una constancia de la app, no una credencial académica oficial.
 - La evaluación por criterios es deliberadamente simple; una evaluación con IA puede añadirse
   después como capa opcional, manteniendo la nota determinista como referencia.

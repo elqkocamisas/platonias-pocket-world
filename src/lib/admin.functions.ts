@@ -6,6 +6,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Database } from "@/integrations/supabase/types";
 import { permissionSchema, philosophySchema, questionSchema } from "./admin";
 import { idSchema } from "./content";
+import { ACADEMY_STATE_KEY } from "./academia/types";
 
 async function assertAdmin(supabase: SupabaseClient<Database>, userId: string) {
   const { data, error } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
@@ -18,7 +19,11 @@ export const adminListUsers = createServerFn({ method: "GET" })
     setResponseHeader("Cache-Control", "no-store");
     await assertAdmin(context.supabase, context.userId);
     const [profiles, roles] = await Promise.all([
-      context.supabase.from("profiles").select("id, email, display_name, preferred_philosophy, created_at").order("created_at", { ascending: false }).limit(100),
+      context.supabase
+        .from("profiles")
+        .select("id, email, display_name, preferred_philosophy, created_at")
+        .order("created_at", { ascending: false })
+        .limit(100),
       context.supabase.from("user_roles").select("user_id, role").eq("role", "admin").limit(1000),
     ]);
     if (profiles.error || roles.error) throw new Error("No se pudieron cargar los usuarios.");
@@ -33,9 +38,16 @@ export const adminSetPermission = createServerFn({ method: "POST" })
     setResponseHeader("Cache-Control", "no-store");
     await assertAdmin(context.supabase, context.userId);
     const result = data.make_admin
-      ? await context.supabase.from("user_roles").upsert({ user_id: data.user_id, role: "admin" }, { onConflict: "user_id,role" })
-      : await context.supabase.from("user_roles").delete().eq("user_id", data.user_id).eq("role", "admin");
-    if (result.error) throw new Error("No se pudo cambiar el permiso. Debe quedar al menos un administrador.");
+      ? await context.supabase
+          .from("user_roles")
+          .upsert({ user_id: data.user_id, role: "admin" }, { onConflict: "user_id,role" })
+      : await context.supabase
+          .from("user_roles")
+          .delete()
+          .eq("user_id", data.user_id)
+          .eq("role", "admin");
+    if (result.error)
+      throw new Error("No se pudo cambiar el permiso. Debe quedar al menos un administrador.");
     return { ok: true };
   });
 
@@ -44,7 +56,11 @@ export const adminListQuestions = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     setResponseHeader("Cache-Control", "no-store");
     await assertAdmin(context.supabase, context.userId);
-    const { data, error } = await context.supabase.from("oracle_questions").select("*").order("created_at", { ascending: false }).limit(100);
+    const { data, error } = await context.supabase
+      .from("oracle_questions")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(100);
     if (error) throw new Error("No se pudieron cargar las preguntas.");
     return data;
   });
@@ -79,7 +95,11 @@ export const adminListPhilosophies = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     setResponseHeader("Cache-Control", "no-store");
     await assertAdmin(context.supabase, context.userId);
-    const { data, error } = await context.supabase.from("philosophies").select("*").order("created_at", { ascending: false }).limit(100);
+    const { data, error } = await context.supabase
+      .from("philosophies")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(100);
     if (error) throw new Error("No se pudieron cargar las filosofías.");
     return data;
   });
@@ -90,7 +110,11 @@ export const adminSavePhilosophy = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     setResponseHeader("Cache-Control", "no-store");
     await assertAdmin(context.supabase, context.userId);
-    const existing = await context.supabase.from("philosophies").select("id").eq("id", data.id).maybeSingle();
+    const existing = await context.supabase
+      .from("philosophies")
+      .select("id")
+      .eq("id", data.id)
+      .maybeSingle();
     if (existing.error) throw new Error("No se pudo comprobar la filosofía.");
     const result = existing.data
       ? await context.supabase.from("philosophies").update(data).eq("id", data.id)
@@ -115,7 +139,12 @@ export const adminListDialogues = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     setResponseHeader("Cache-Control", "no-store");
     await assertAdmin(context.supabase, context.userId);
-    const { data, error } = await context.supabase.from("saved_dialogues").select("id, title, philosophy_id, turns, created_at, profiles(display_name, email)").order("created_at", { ascending: false }).limit(100);
+    const { data, error } = await context.supabase
+      .from("saved_dialogues")
+      .select("id, title, philosophy_id, turns, created_at, profiles(display_name, email)")
+      .neq("philosophy_id", ACADEMY_STATE_KEY)
+      .order("created_at", { ascending: false })
+      .limit(100);
     if (error) throw new Error("No se pudieron cargar los diálogos.");
     return data;
   });

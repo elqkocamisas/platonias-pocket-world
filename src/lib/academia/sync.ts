@@ -1,11 +1,10 @@
-import { supabase } from "@/integrations/supabase/client";
-
 import {
   EMPTY_ACADEMY_STATE,
   hasEnrollments,
   mergeAcademyStates,
   parseAcademyState,
 } from "./progress";
+import { deleteAcademyState, getAcademyState, saveAcademyState } from "./state.functions";
 import type { AcademyState } from "./types";
 
 const STORAGE_PREFIX = "lagrange-academy-state-v1";
@@ -33,16 +32,12 @@ export function writeLocalAcademyState(userId: string, state: AcademyState): voi
 }
 
 export async function readRemoteAcademyState(): Promise<AcademyState | null> {
-  const { data, error } = await supabase.auth.getUser();
-  if (error) throw new Error("No se pudo leer tu progreso de la academia.");
-  const raw = data.user?.user_metadata?.["academy"];
-  if (!raw) return null;
-  return parseAcademyState(raw);
+  const remote = await getAcademyState();
+  return remote.persisted ? remote.state : null;
 }
 
 export async function writeRemoteAcademyState(state: AcademyState): Promise<void> {
-  const { error } = await supabase.auth.updateUser({ data: { academy: state } });
-  if (error) throw new Error("No se pudo guardar tu progreso en la nube.");
+  await saveAcademyState({ data: { state } });
 }
 
 export async function loadAcademyState(
@@ -53,6 +48,10 @@ export async function loadAcademyState(
   if (!remote) {
     if (hasEnrollments(local)) await writeRemoteAcademyState(local);
     return { state: local, synced: true };
+  }
+  if (!hasEnrollments(remote)) {
+    writeLocalAcademyState(userId, remote);
+    return { state: remote, synced: true };
   }
   const merged = mergeAcademyStates(local, remote);
   writeLocalAcademyState(userId, merged);
@@ -70,5 +69,5 @@ export async function clearAcademyState(userId: string): Promise<void> {
       // Sin almacenamiento local no hay nada que borrar.
     }
   }
-  await writeRemoteAcademyState(EMPTY_ACADEMY_STATE);
+  await deleteAcademyState();
 }

@@ -64,3 +64,6 @@ export type CourseProgress = {
   nextLesson: AcademyLesson | null;
   completedAll: boolean;
 };
+
+export const ACADEMY_STATE_KEY = "__academia__";
+export const ACADEMY_STATE_TITLE = "Progreso de academia";

@@ -34,16 +34,16 @@ export const Route = createFileRoute("/")({
 
 const FEATURES = [
   {
+    Icon: GraduationCap,
+    title: "Academia",
+    text: "Cursos privados con lectura, ejercicio y certificado. Tu tutor sigue tu progreso.",
+    to: "/academia" as const,
+  },
+  {
     Icon: FileText,
     title: "Fuentes",
     text: "Sube PDF, texto, Markdown, CSV, HTML o JSON. El corpus se indexa en tu navegador.",
     to: "/sources" as const,
-  },
-  {
-    Icon: GraduationCap,
-    title: "Academia",
-    text: "Cursos breves con lectura, ejercicio y certificado. Aprende a nombrar los mecanismos.",
-    to: "/academia" as const,
   },
   {
     Icon: MessageCircle,
@@ -62,8 +62,8 @@ const FEATURES = [
 function Index() {
   const { session, loading } = useLlmSession();
   const authed = Boolean(session);
-  const primaryTo = authed ? "/sources" : "/auth";
-  const secondaryTo = authed ? "/dialogues" : "/auth";
+  const primaryTo = authed ? "/academia" : "/auth";
+  const secondaryTo = authed ? "/sources" : "/auth";
 
   return (
     <SiteShell>
@@ -87,22 +87,22 @@ function Index() {
         <div className="mt-9 flex w-full max-w-sm flex-col gap-3">
           <Link
             to={primaryTo}
-            {...(authed ? {} : { search: { redirect: "/sources" } })}
+            {...(authed ? {} : { search: { redirect: "/academia" } })}
             className="inline-flex items-center justify-center gap-2 rounded-md bg-primary px-5 py-3 font-serif text-lg text-primary-foreground transition-colors hover:bg-primary/90"
           >
             {loading
               ? "Comprobando sesión…"
               : authed
-                ? "Abrir mis fuentes"
-                : "Entrar en mi espacio"}
+                ? "Abrir mi academia"
+                : "Entrar en mi academia"}
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
           <Link
             to={secondaryTo}
-            {...(authed ? {} : { search: { redirect: "/dialogues" } })}
+            {...(authed ? {} : { search: { redirect: "/sources" } })}
             className="inline-flex items-center justify-center gap-2 rounded-md border border-line px-5 py-3 font-serif text-lg text-foreground transition-colors hover:bg-accent"
           >
-            {authed ? "Abrir diálogos" : "Crear una cuenta"}
+            {authed ? "Abrir mis fuentes" : "Crear una cuenta"}
           </Link>
         </div>
       </section>

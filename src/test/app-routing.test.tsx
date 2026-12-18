@@ -72,8 +72,10 @@ describe("App routing", () => {
   it("registra el catálogo y el flujo de la academia", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
 
-    expect(router.matchRoutes("/academia").at(-1)?.routeId).toBe("/academia/");
-    expect(router.matchRoutes("/academia/miedo").at(-1)?.routeId).toBe("/academia/$courseId");
+    expect(router.matchRoutes("/academia").at(-1)?.routeId).toBe("/_authenticated/academia/");
+    expect(router.matchRoutes("/academia/miedo").at(-1)?.routeId).toBe(
+      "/_authenticated/academia/$courseId",
+    );
     expect(router.matchRoutes("/academia/miedo/nombrar").at(-1)?.routeId).toBe(
       "/_authenticated/academia/$courseId/$lessonId",
     );
@@ -87,8 +89,8 @@ describe("App routing", () => {
 
   it("expone el frontend minimalista y conserva la PWA clásica", () => {
     expect(WORKSPACE_TABS.map((tab) => tab.to)).toEqual([
-      "/sources",
       "/academia",
+      "/sources",
       "/dialogues",
       "/podcast",
       "/account",

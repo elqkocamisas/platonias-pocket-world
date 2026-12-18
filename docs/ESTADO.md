@@ -11,16 +11,19 @@ completa, sin eliminar rutas ni funciones:
   (`/dialogues`), **Podcast** (`/podcast`) y **Cuenta** (`/account`); portada en `/`.
 - La PWA original está en `/clasico`: Oráculo, Mapa, Laboratorio, Estudio, Progreso y Semántica.
 - Las rutas `/map`, `/lab`, `/study`, `/progress` y `/semantics` siguen activas.
-- `/academia` ofrece catálogo público, matrícula, tres módulos por curso, progreso y certificado.
+- `/academia` es privada: exige sesión y ofrece catálogo, matrícula, tres módulos por curso,
+  progreso y certificado.
+- `/admin` incluye «Progreso de tutorados»: el tutor ve avance, media, cursos cerrados y última
+  actividad; puede asignar cursos y reiniciar recorridos.
 - `/inicio` redirige a `/`.
 - Los diálogos se pueden guardar en la cuenta desde `/dialogues`.
 - `/account` reúne perfil, filosofía preferida, seguridad, diálogos guardados y borrado de datos.
 - `/podcast` convierte los diálogos guardados en episodios resumidos por IA. El resumen se cachea
   en `localStorage` por cuenta y se puede escuchar con `speechSynthesis`. Si no hay proveedor de IA,
   se genera un resumen local extractivo.
-- El APK sigue siendo el cliente Android del SaaS.
-- La academia sincroniza el progreso en `user_metadata.academy`; la evaluación es determinista y el
-  certificado se emite al cerrar los tres módulos.
+- El APK es el cliente Android de la academia privada y abre `/academia`; el resto del SaaS queda en segundo plano.
+- La academia sincroniza el progreso en una fila reservada de `saved_dialogues`; la evaluación es
+  determinista y el certificado se emite al cerrar los tres módulos.
 
 > **Corrección de estado (A1–A3).** Las secciones que siguen conservan el histórico de los sprints.
 > El estado vigente es el de este bloque; donde haya contradicción, manda este bloque.
@@ -46,7 +49,7 @@ completa, sin eliminar rutas ni funciones:
 
 ### Evidencia
 
-- `npx vitest run`: **31 archivos, 173 tests, 0 fallos**.
+- `npx vitest run`: **31 archivos, 174 tests, 0 fallos**.
 - `npx tsc --noEmit`: 0 errores.
 - `npm run build`: correcto.
 - **Nivel 3** en pasarela, semántica, evals, worker, borrado y accesibilidad automatizada.

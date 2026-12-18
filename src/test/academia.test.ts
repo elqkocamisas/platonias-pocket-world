@@ -18,7 +18,7 @@ import {
   recordLessonResult,
   resultFromEvaluation,
 } from "@/lib/academia/progress";
-import type { AcademyState } from "@/lib/academia/types";
+import { ACADEMY_STATE_KEY, type AcademyState } from "@/lib/academia/types";
 import { BANCO_PREGUNTAS, FILOSOFIAS } from "@/lib/lagrange";
 
 const COURSE = ACADEMY_COURSES[0]!;
@@ -51,6 +51,10 @@ describe("academia: catálogo", () => {
       );
     }
     expect(totalLessons(ACADEMY_COURSES)).toBe(FILOSOFIAS.length * 3);
+  });
+
+  it("reserva el identificador de progreso fuera del catálogo", () => {
+    expect(ACADEMY_COURSES.some((course) => course.id === ACADEMY_STATE_KEY)).toBe(false);
   });
 
   it("usa las preguntas del eje y conserva ids estables", () => {

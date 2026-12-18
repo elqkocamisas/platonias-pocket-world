@@ -16,7 +16,7 @@ import { useAcademy } from "@/lib/academia/use-academy";
 import { useAcademyCatalog } from "@/lib/academia/use-academy-catalog";
 import { useAuth } from "@/lib/auth-context";
 
-export const Route = createFileRoute("/academia/$courseId")({
+export const Route = createFileRoute("/_authenticated/academia/$courseId")({
   head: ({ params }) => {
     const course = findCourse(ACADEMY_COURSES, params.courseId);
     const title = course ? `${course.title} · Academia Lagrange` : "Academia Lagrange";
