@@ -21,7 +21,7 @@ No incluye mapa, academia ni las funciones retiradas del oráculo.
 ## Descargar e instalar
 
 1. Abre la pestaña **Actions** del repositorio y entra en **Android APK**.
-2. Descarga el artefacto `sistema-lagrange-apk`.
+2. Descarga el APK adjunto al release o el artefacto más reciente de **Android APK**.
 3. Descomprime el ZIP y abre el `.apk` en el teléfono.
 4. Android pedirá permitir la instalación desde esa fuente. El APK está firmado y es instalable.
 
