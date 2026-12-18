@@ -1,5 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, FileText, MessageCircle, Podcast, ShieldCheck } from "lucide-react";
+import {
+  ArrowRight,
+  FileText,
+  GraduationCap,
+  MessageCircle,
+  Podcast,
+  ShieldCheck,
+} from "lucide-react";
 
 import { SiteShell } from "@/components/site-shell";
 import { useLlmSession } from "@/lib/llm/hooks";
@@ -7,16 +14,16 @@ import { useLlmSession } from "@/lib/llm/hooks";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Lagrange Workspace · Fuentes, diálogos y podcast" },
+      { title: "Lagrange Workspace · Fuentes, academia, diálogos y podcast" },
       {
         name: "description",
         content:
-          "Un espacio de trabajo para subir tus fuentes, conversar con ellas y escuchar tus diálogos resumidos por la IA.",
+          "Un espacio de trabajo para subir tus fuentes, aprender en la academia, conversar con ellas y escuchar tus diálogos resumidos por la IA.",
       },
-      { property: "og:title", content: "Lagrange Workspace" },
+      { property: "og:title", content: "Lagrange Workspace · Academia" },
       {
         property: "og:description",
-        content: "Tus fuentes, tus diálogos y tu podcast, en un solo espacio privado.",
+        content: "Tus fuentes, tu academia, tus diálogos y tu podcast, en un solo espacio privado.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -31,6 +38,12 @@ const FEATURES = [
     title: "Fuentes",
     text: "Sube PDF, texto, Markdown, CSV, HTML o JSON. El corpus se indexa en tu navegador.",
     to: "/sources" as const,
+  },
+  {
+    Icon: GraduationCap,
+    title: "Academia",
+    text: "Cursos breves con lectura, ejercicio y certificado. Aprende a nombrar los mecanismos.",
+    to: "/academia" as const,
   },
   {
     Icon: MessageCircle,
@@ -64,11 +77,11 @@ function Index() {
         </p>
         <h1 className="mt-3 max-w-2xl font-serif text-5xl leading-tight text-balance sm:text-6xl">
           <span className="text-foreground">Tus fuentes. </span>
-          <span className="text-gold">Tus diálogos. Tus podcast.</span>
+          <span className="text-gold">Tu academia. Tus diálogos.</span>
         </h1>
         <p className="mt-5 max-w-xl font-serif text-xl leading-relaxed text-muted-foreground text-balance">
-          Un espacio de trabajo sencillo para leer, preguntar y escuchar lo que has pensado. Nada
-          más.
+          Un espacio de trabajo sencillo para leer, aprender, preguntar y escuchar lo que has
+          pensado. Nada más.
         </p>
 
         <div className="mt-9 flex w-full max-w-sm flex-col gap-3">
@@ -94,7 +107,7 @@ function Index() {
         </div>
       </section>
 
-      <section className="mt-16 grid gap-3 sm:grid-cols-3">
+      <section className="mt-16 grid gap-3 sm:grid-cols-2">
         {FEATURES.map(({ Icon, title, text, to }) => (
           <Link
             key={title}

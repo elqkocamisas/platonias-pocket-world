@@ -16,20 +16,23 @@ dispositivo sin haberla ejecutado en un dispositivo real.
 1. Abrir la URL de producción.
 2. Entrar o crear una cuenta.
 3. Abrir **Fuentes**, subir un texto y comprobar que aparece en la lista.
-4. Abrir **Diálogos**, preguntar sobre el texto y comprobar que la respuesta cita el pasaje.
-5. Pulsar **Guardar en mi cuenta** y verificar que el diálogo aparece en `/account`.
-6. Abrir **Podcast**, generar un episodio desde un diálogo guardado y comprobar el resumen, las
+4. Abrir **Academia**, inscribirse en un curso, cerrar el primer módulo y comprobar la nota y el
+   siguiente módulo.
+5. Abrir **Diálogos**, preguntar sobre el texto y comprobar que la respuesta cita el pasaje.
+6. Pulsar **Guardar en mi cuenta** y verificar que el diálogo aparece en `/account`.
+7. Abrir **Podcast**, generar un episodio desde un diálogo guardado y comprobar el resumen, las
    ideas clave y la reproducción por voz.
-7. Comprobar que `/inicio` redirige a `/` y que la portada minimalista muestra Fuentes, Diálogos y
-   Podcast.
-8. Abrir `/clasico` y comprobar que la PWA original conserva Oráculo, Mapa, Laboratorio, Estudio,
-   Progreso y Semántica.
-9. Comprobar que `/map`, `/lab`, `/study`, `/progress` y `/semantics` siguen abriendo sus páginas
-   originales.
-10. Comprobar que la navegación principal muestra Fuentes, Diálogos, Podcast y Cuenta, y que el pie
-    enlaza a la PWA clásica.
-11. Abrir **Cuenta**, guardar el perfil y probar el enlace de cambio de contraseña.
-12. Activar **Reducir movimiento** en Ajustes de accesibilidad y verificar que las transiciones no
+8. Abrir `/academia/progreso`, comprobar el avance y abrir el certificado de un curso completado.
+9. Comprobar que `/inicio` redirige a `/` y que la portada minimalista muestra Fuentes, Academia,
+   Diálogos y Podcast.
+10. Abrir `/clasico` y comprobar que la PWA original conserva Oráculo, Mapa, Laboratorio, Estudio,
+    Progreso y Semántica.
+11. Comprobar que `/map`, `/lab`, `/study`, `/progress` y `/semantics` siguen abriendo sus páginas
+    originales.
+12. Comprobar que la navegación principal muestra Fuentes, Academia, Diálogos, Podcast y Cuenta, y
+    que el pie enlaza a la PWA clásica.
+13. Abrir **Cuenta**, guardar el perfil y probar el enlace de cambio de contraseña.
+14. Activar **Reducir movimiento** en Ajustes de accesibilidad y verificar que las transiciones no
     se animan.
 
 ## PWA en iPhone
@@ -37,7 +40,7 @@ dispositivo sin haberla ejecutado en un dispositivo real.
 1. Abrir la URL de producción en Safari.
 2. Tocar **Compartir** → **Añadir a la pantalla de inicio**.
 3. Abrir el icono instalado y comprobar que se abre a pantalla completa.
-4. Repetir el recorrido web de Fuentes, Diálogos, Podcast y Cuenta.
+4. Repetir el recorrido web de Fuentes, Academia, Diálogos, Podcast y Cuenta.
 
 ## PWA en Android
 
@@ -62,14 +65,15 @@ hasta tener la evidencia.
 
 | Paso           | Qué mirar                                                                       | Estado                                 |
 | -------------- | ------------------------------------------------------------------------------- | -------------------------------------- |
-| Sesión         | `/sources`, `/dialogues` y `/podcast` piden sesión                              | Pendiente de dispositivo               |
+| Sesión         | `/sources`, `/academia`, `/dialogues` y `/podcast` piden sesión                 | Pendiente de dispositivo               |
 | Subir fuente   | Texto, caracteres y fragmentos                                                  | Pendiente de dispositivo               |
+| Academia       | Matrícula, tres módulos, nota, progreso y certificado                           | Probado con tests de dominio           |
 | Diálogo        | Pregunta anclada y cita verificada                                              | Probado con tests locales              |
 | Guardado       | El diálogo aparece en `/account`                                                | Pendiente de proveedor real            |
 | Podcast        | Resumen IA, ideas clave y reproducción por voz                                  | Pendiente de proveedor real            |
-| Navegación     | Fuentes, Diálogos, Podcast y Cuenta; PWA clásica en `/clasico`                  | Probado en tests                       |
+| Navegación     | Fuentes, Academia, Diálogos, Podcast y Cuenta; PWA clásica en `/clasico`        | Probado en tests                       |
 | Rutas antiguas | `/clasico` y `/map`, `/lab`, `/study`, `/progress`, `/semantics` siguen activas | Pendiente de dispositivo               |
-| Borrado        | Fuente, datos de IA y resúmenes de podcast                                      | Probado con IndexedDB real             |
+| Borrado        | Fuente, academia, datos de IA y resúmenes de podcast                            | Probado con IndexedDB real             |
 | APK            | Icono, sesión y carga del SaaS                                                  | Pendiente de dispositivo               |
 | Accesibilidad  | Movimiento reducido                                                             | Implementado, pendiente de dispositivo |
 

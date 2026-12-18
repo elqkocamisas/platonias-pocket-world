@@ -1,5 +1,14 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { Download, Library, MessageCircle, Podcast, Share, User, X } from "lucide-react";
+import {
+  Download,
+  GraduationCap,
+  Library,
+  MessageCircle,
+  Podcast,
+  Share,
+  User,
+  X,
+} from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 import { Toaster } from "@/components/ui/sonner";
@@ -7,6 +16,7 @@ import { useInstallPrompt } from "@/lib/pwa";
 
 export const WORKSPACE_TABS = [
   { to: "/sources", label: "Fuentes", Icon: Library },
+  { to: "/academia", label: "Academia", Icon: GraduationCap },
   { to: "/dialogues", label: "Diálogos", Icon: MessageCircle },
   { to: "/podcast", label: "Podcast", Icon: Podcast },
   { to: "/account", label: "Cuenta", Icon: User },
@@ -82,7 +92,7 @@ function BottomNav() {
       aria-label="Navegación principal"
       className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-line bg-background/95 backdrop-blur"
     >
-      <ul className="mx-auto grid max-w-lg grid-cols-4">
+      <ul className="mx-auto grid max-w-lg grid-cols-5">
         {WORKSPACE_TABS.map(({ to, label, Icon }) => {
           const active = pathname.startsWith(to);
           return (
@@ -147,7 +157,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
 
       <footer className="border-t border-line px-4 pb-28 pt-8 text-center">
         <p className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
-          Lagrange Workspace · Fuentes, diálogos, podcast y cuenta
+          Lagrange Workspace · Fuentes, academia, diálogos, podcast y cuenta
         </p>
         <p className="mt-2 font-mono text-[11px] text-muted-foreground">
           Contacto:{" "}

@@ -4,6 +4,7 @@ import {
   ArrowRight,
   BookOpen,
   FileText,
+  GraduationCap,
   Lightbulb,
   MessageCircle,
   Podcast,
@@ -291,6 +292,12 @@ function Clasico() {
               title: "Fuentes",
               text: "Sube e indexa tus textos.",
               Icon: FileText,
+            },
+            {
+              to: "/academia" as const,
+              title: "Academia",
+              text: "Cursos con ejercicio y certificado.",
+              Icon: GraduationCap,
             },
             {
               to: "/dialogues" as const,

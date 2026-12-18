@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { DiagnosticPanel } from "@/components/llm/diagnostic-panel";
 import { SiteShell } from "@/components/site-shell";
+import { clearAcademyState } from "@/lib/academia/sync";
 import { clearAcademyData } from "@/lib/academy-store";
 import { useAuth } from "@/lib/auth-context";
 import { BUILD_INFO } from "@/lib/build-info";
@@ -106,7 +107,12 @@ function AccountPage() {
     setWiping(true);
     try {
       if (session?.user.id) clearPodcastSummaries(session.user.id);
-      await Promise.all([corpus.clear(), clearAcademyData(), clearSemanticData()]);
+      await Promise.all([
+        corpus.clear(),
+        clearAcademyData(),
+        clearSemanticData(),
+        session?.user.id ? clearAcademyState(session.user.id) : Promise.resolve(),
+      ]);
       await queryClient.removeQueries({ queryKey: ["llm-consent"] });
       try {
         await deleteLlmData();
@@ -286,9 +292,10 @@ function AccountPage() {
       <section className="mt-8 rounded-xl border border-destructive/40 bg-destructive/10 p-5">
         <h2 className="font-serif text-2xl text-foreground">Borrar mis datos</h2>
         <p className="mt-2 font-serif text-base leading-relaxed text-muted-foreground">
-          Borra de este dispositivo las fuentes, la academia, la semántica y los resúmenes de
-          podcast. También elimina tus consentimientos y tu cuota de IA en el servidor. Los diálogos
-          guardados se eliminan uno a uno desde la lista superior.
+          Borra de este dispositivo las fuentes, la academia clásica, la semántica y los resúmenes
+          de podcast. También elimina tu progreso de la academia online, tus consentimientos y tu
+          cuota de IA en el servidor. Los diálogos guardados se eliminan uno a uno desde la lista
+          superior.
         </p>
         <button
           type="button"
