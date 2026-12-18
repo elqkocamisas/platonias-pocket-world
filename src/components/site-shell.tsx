@@ -1,12 +1,30 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { Download, Library, MessageCircle, Podcast, Share, User, X } from "lucide-react";
+import {
+  Download,
+  FlaskConical,
+  GraduationCap,
+  Home,
+  Library,
+  Map as MapIcon,
+  MessageCircle,
+  Podcast,
+  Share,
+  TrendingUp,
+  User,
+  X,
+} from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 import { Toaster } from "@/components/ui/sonner";
 import { useInstallPrompt } from "@/lib/pwa";
 
 export const WORKSPACE_TABS = [
+  { to: "/", label: "Inicio", Icon: Home },
+  { to: "/map", label: "Mapa", Icon: MapIcon },
+  { to: "/lab", label: "Laboratorio", Icon: FlaskConical },
   { to: "/sources", label: "Fuentes", Icon: Library },
+  { to: "/study", label: "Estudio", Icon: GraduationCap },
+  { to: "/progress", label: "Progreso", Icon: TrendingUp },
   { to: "/dialogues", label: "Diálogos", Icon: MessageCircle },
   { to: "/podcast", label: "Podcast", Icon: Podcast },
   { to: "/account", label: "Cuenta", Icon: User },
@@ -33,7 +51,7 @@ function InstallBanner() {
   if (!showIosHint && !canInstall) return null;
 
   return (
-    <div className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 px-4">
+    <div className="fixed inset-x-0 bottom-[calc(7.5rem+env(safe-area-inset-bottom))] z-40 px-4">
       <div className="mx-auto flex max-w-md items-start gap-3 rounded-xl border border-gold/25 bg-surface-raised/95 p-4 shadow-2xl backdrop-blur">
         <Download className="mt-0.5 h-5 w-5 shrink-0 text-gold" aria-hidden="true" />
         <div className="min-w-0 flex-1">
@@ -82,7 +100,7 @@ function BottomNav() {
       aria-label="Navegación principal"
       className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-line bg-background/95 backdrop-blur"
     >
-      <ul className="mx-auto grid max-w-lg grid-cols-4">
+      <ul className="mx-auto grid max-w-lg grid-cols-5">
         {WORKSPACE_TABS.map(({ to, label, Icon }) => {
           const active = pathname.startsWith(to);
           return (
@@ -143,9 +161,9 @@ export function SiteShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-32">{children}</main>
+      <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-40">{children}</main>
 
-      <footer className="border-t border-line px-4 pb-28 pt-8 text-center">
+      <footer className="border-t border-line px-4 pb-36 pt-8 text-center">
         <p className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
           Lagrange Workspace · Fuentes, diálogos, podcast y cuenta
         </p>

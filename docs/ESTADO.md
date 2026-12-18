@@ -4,19 +4,20 @@
 
 ## Reestructuración SaaS — fuentes, diálogos y podcast
 
-La app pasa de una PWA con varias secciones a un **SaaS desplegado como PaaS**, con un espacio por
-cuenta:
+La app es ahora un **SaaS híbrido**: conserva la PWA original y añade el espacio de trabajo nuevo,
+sin eliminar rutas ni funciones:
 
-- Navegación principal: **Fuentes** (`/sources`), **Diálogos** (`/dialogues`), **Podcast** (`/podcast`) y **Cuenta** (`/account`).
-- `/lab` redirige a `/dialogues`.
-- `/map` redirige a Podcast; `/study`, `/progress` y `/semantics` redirigen a Fuentes o Diálogos.
-- El inicio deja de ser el Oráculo y pasa a ser la entrada del espacio de trabajo.
+- Navegación: **Inicio** (`/`), **Mapa** (`/map`), **Laboratorio** (`/lab`), **Fuentes**
+  (`/sources`), **Estudio** (`/study`), **Progreso** (`/progress`), **Diálogos** (`/dialogues`),
+  **Podcast** (`/podcast`) y **Cuenta** (`/account`).
+- `/inicio` es el portal del frontend nuevo; `/` mantiene el Oráculo y el mapa de tensiones.
+- Las rutas antiguas siguen activas; no redirigen ni se han eliminado.
 - Los diálogos se pueden guardar en la cuenta desde `/dialogues`.
 - `/account` reúne perfil, filosofía preferida, seguridad, diálogos guardados y borrado de datos.
 - `/podcast` convierte los diálogos guardados en episodios resumidos por IA. El resumen se cachea
   en `localStorage` por cuenta y se puede escuchar con `speechSynthesis`. Si no hay proveedor de IA,
   se genera un resumen local extractivo.
-- El APK deja de presentarse como contenedor de PWA y pasa a ser el cliente Android del SaaS.
+- El APK sigue siendo el cliente Android del SaaS.
 
 > **Corrección de estado (A1–A3).** Las secciones que siguen conservan el histórico de los sprints.
 > El estado vigente es el de este bloque; donde haya contradicción, manda este bloque.
@@ -42,7 +43,7 @@ cuenta:
 
 ### Evidencia
 
-- `npx vitest run`: **30 archivos, 160 tests, 0 fallos**.
+- `npx vitest run`: **30 archivos, 162 tests, 0 fallos**.
 - `npx tsc --noEmit`: 0 errores.
 - `npm run build`: correcto.
 - **Nivel 3** en pasarela, semántica, evals, worker, borrado y accesibilidad automatizada.

@@ -8,18 +8,22 @@ propio espacio.
 
 ## Producto
 
-La navegación reúne tres áreas de trabajo y la cuenta:
+La app conserva la PWA original y añade el espacio de trabajo nuevo:
 
+- **Inicio** (`/`): Oráculo, mapa de tensiones y acceso al espacio de trabajo.
+- **Mapa** (`/map`), **Laboratorio** (`/lab`), **Estudio** (`/study`) y **Progreso** (`/progress`):
+  las secciones originales de mayéutica, academia y repaso.
 - **Fuentes** (`/sources`): extracción, fragmentación e índice BM25 en el navegador.
 - **Diálogos** (`/dialogues`): conversación con citas de las fuentes y guardado en la cuenta.
 - **Podcast** (`/podcast`): resúmenes de los diálogos guardados generados con IA, con ideas clave,
   pregunta final y reproducción por voz del navegador.
 - **Cuenta** (`/account`): perfil, filosofía preferida, diálogos guardados, seguridad y borrado de
   datos.
+- **Portal** (`/inicio`): entrada del frontend nuevo con acceso directo a Fuentes, Diálogos,
+  Podcast y Cuenta.
 
-Las rutas antiguas `/map`, `/study`, `/progress`, `/semantics` y `/lab` redirigen a estas áreas;
-`/map` lleva a Podcast. El mapa y las funciones redundantes del oráculo ya no forman parte del
-producto.
+Las rutas antiguas siguen activas; no se han eliminado. El portal nuevo convive con ellas y añade
+las cuatro áreas nuevas.
 
 ## SaaS y APK
 

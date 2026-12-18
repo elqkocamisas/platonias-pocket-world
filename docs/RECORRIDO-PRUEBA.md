@@ -20,11 +20,13 @@ dispositivo sin haberla ejecutado en un dispositivo real.
 5. Pulsar **Guardar en mi cuenta** y verificar que el diálogo aparece en `/account`.
 6. Abrir **Podcast**, generar un episodio desde un diálogo guardado y comprobar el resumen, las
    ideas clave y la reproducción por voz.
-7. Comprobar que `/map` redirige a Podcast y que `/study`, `/progress`, `/semantics` y `/lab`
-   redirigen a Fuentes o Diálogos.
-8. Comprobar que la navegación muestra **Fuentes**, **Diálogos**, **Podcast** y **Cuenta**.
-9. Abrir **Cuenta**, guardar el perfil y probar el enlace de cambio de contraseña.
-10. Activar **Reducir movimiento** en Ajustes de accesibilidad y verificar que las transiciones no
+7. Comprobar que `/map`, `/lab`, `/study`, `/progress` y `/semantics` siguen abriendo sus páginas
+   originales.
+8. Abrir `/inicio` y comprobar el portal nuevo con Fuentes, Diálogos, Podcast y Cuenta.
+9. Comprobar que la navegación muestra Inicio, Mapa, Laboratorio, Fuentes, Estudio, Progreso,
+   Diálogos, Podcast y Cuenta.
+10. Abrir **Cuenta**, guardar el perfil y probar el enlace de cambio de contraseña.
+11. Activar **Reducir movimiento** en Ajustes de accesibilidad y verificar que las transiciones no
     se animan.
 
 ## PWA en iPhone
@@ -55,18 +57,18 @@ hasta tener la evidencia.
 
 ## Recorrido funcional mínimo
 
-| Paso          | Qué mirar                                           | Estado                                 |
-| ------------- | --------------------------------------------------- | -------------------------------------- |
-| Sesión        | `/sources`, `/dialogues` y `/podcast` piden sesión  | Pendiente de dispositivo               |
-| Subir fuente  | Texto, caracteres y fragmentos                      | Pendiente de dispositivo               |
-| Diálogo       | Pregunta anclada y cita verificada                  | Probado con tests locales              |
-| Guardado      | El diálogo aparece en `/account`                    | Pendiente de proveedor real            |
-| Podcast       | Resumen IA, ideas clave y reproducción por voz      | Pendiente de proveedor real            |
-| Navegación    | Fuentes, Diálogos, Podcast y Cuenta; sin Mapa       | Probado en tests                       |
-| Redirecciones | Rutas antiguas llevan a Fuentes, Diálogos o Podcast | Pendiente de dispositivo               |
-| Borrado       | Fuente, datos de IA y resúmenes de podcast          | Probado con IndexedDB real             |
-| APK           | Icono, sesión y carga del SaaS                      | Pendiente de dispositivo               |
-| Accesibilidad | Movimiento reducido                                 | Implementado, pendiente de dispositivo |
+| Paso           | Qué mirar                                                                         | Estado                                 |
+| -------------- | --------------------------------------------------------------------------------- | -------------------------------------- |
+| Sesión         | `/sources`, `/dialogues` y `/podcast` piden sesión                                | Pendiente de dispositivo               |
+| Subir fuente   | Texto, caracteres y fragmentos                                                    | Pendiente de dispositivo               |
+| Diálogo        | Pregunta anclada y cita verificada                                                | Probado con tests locales              |
+| Guardado       | El diálogo aparece en `/account`                                                  | Pendiente de proveedor real            |
+| Podcast        | Resumen IA, ideas clave y reproducción por voz                                    | Pendiente de proveedor real            |
+| Navegación     | Inicio, Mapa, Laboratorio, Fuentes, Estudio, Progreso, Diálogos, Podcast y Cuenta | Probado en tests                       |
+| Rutas antiguas | `/map`, `/lab`, `/study`, `/progress`, `/semantics` siguen activas                | Pendiente de dispositivo               |
+| Borrado        | Fuente, datos de IA y resúmenes de podcast                                        | Probado con IndexedDB real             |
+| APK            | Icono, sesión y carga del SaaS                                                    | Pendiente de dispositivo               |
+| Accesibilidad  | Movimiento reducido                                                               | Implementado, pendiente de dispositivo |
 
 ## Evidencia que hay que archivar
 
