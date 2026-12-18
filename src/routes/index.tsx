@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, FileText, MessageCircle, ShieldCheck } from "lucide-react";
+import { ArrowRight, FileText, MessageCircle, Podcast, ShieldCheck } from "lucide-react";
 
 import { SiteShell } from "@/components/site-shell";
 import { useLlmSession } from "@/lib/llm/hooks";
@@ -7,16 +7,16 @@ import { useLlmSession } from "@/lib/llm/hooks";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Lagrange Workspace · Fuentes y diálogos" },
+      { title: "Lagrange Workspace · Fuentes, diálogos y podcast" },
       {
         name: "description",
         content:
-          "Un espacio de trabajo para subir tus fuentes y conversar con ellas. Sin ruido, sin mapa, sin academia.",
+          "Un espacio de trabajo para subir tus fuentes, conversar con ellas y escuchar tus diálogos resumidos por la IA.",
       },
       { property: "og:title", content: "Lagrange Workspace" },
       {
         property: "og:description",
-        content: "Tus fuentes y tus diálogos, en un solo espacio privado.",
+        content: "Tus fuentes, tus diálogos y tu podcast, en un solo espacio privado.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -38,6 +38,12 @@ const FEATURES = [
     text: "Conversa con tus fuentes. Cada respuesta cita los pasajes que ha recuperado.",
     to: "/dialogues" as const,
   },
+  {
+    Icon: Podcast,
+    title: "Podcast",
+    text: "Convierte tus diálogos guardados en episodios breves resumidos por la IA.",
+    to: "/podcast" as const,
+  },
 ] as const;
 
 function Index() {
@@ -58,10 +64,10 @@ function Index() {
         </p>
         <h1 className="mt-3 max-w-2xl font-serif text-5xl leading-tight text-balance sm:text-6xl">
           <span className="text-foreground">Tus fuentes. </span>
-          <span className="text-gold">Tus diálogos.</span>
+          <span className="text-gold">Tus diálogos. Tus podcast.</span>
         </h1>
         <p className="mt-5 max-w-xl font-serif text-xl leading-relaxed text-muted-foreground text-balance">
-          Un espacio de trabajo sencillo para leer, preguntar y volver sobre lo que has subido. Nada
+          Un espacio de trabajo sencillo para leer, preguntar y escuchar lo que has pensado. Nada
           más.
         </p>
 
@@ -88,7 +94,7 @@ function Index() {
         </div>
       </section>
 
-      <section className="mt-16 grid gap-3 sm:grid-cols-2">
+      <section className="mt-16 grid gap-3 sm:grid-cols-3">
         {FEATURES.map(({ Icon, title, text, to }) => (
           <Link
             key={title}
@@ -112,6 +118,7 @@ function Index() {
             ["Entra", "Crea tu cuenta o inicia sesión. Cada cuenta tiene su propio espacio."],
             ["Sube", "Añade tus textos. Se extraen, fragmentan e indexan en tu navegador."],
             ["Conversa", "Pregunta y recibe diálogo con citas de tus fuentes."],
+            ["Escucha", "Resume tus diálogos con IA y conviértelos en episodios de podcast."],
           ].map(([title, text], index) => (
             <li key={title} className="flex gap-3">
               <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-gold/30 bg-gold/10 font-mono text-xs text-gold">
@@ -129,8 +136,9 @@ function Index() {
       <section className="mt-8 flex items-start gap-3 rounded-xl border border-gold/25 bg-gold/5 p-4">
         <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
         <p className="font-mono text-[11px] leading-relaxed text-gold">
-          SaaS con despliegue gestionado: tus diálogos se guardan en tu cuenta y tus fuentes se
-          procesan en el navegador. El APK es un cliente de este mismo espacio.
+          SaaS con despliegue gestionado: tus diálogos se guardan en tu cuenta, tus fuentes se
+          procesan en el navegador y tus resúmenes de podcast viven en este dispositivo. El APK es
+          un cliente de este mismo espacio.
         </p>
       </section>
     </SiteShell>

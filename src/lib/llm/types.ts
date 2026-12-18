@@ -3,6 +3,7 @@ export const LLM_TASKS = [
   "question-generation",
   "answer-evaluation",
   "explanation",
+  "dialogue-summary",
 ] as const;
 
 export type LlmTask = (typeof LLM_TASKS)[number];

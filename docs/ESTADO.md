@@ -2,16 +2,18 @@
 
 Última actualización: 2026-12-16
 
-## Reestructuración SaaS — fuentes y diálogos
+## Reestructuración SaaS — fuentes, diálogos y podcast
 
 La app pasa de una PWA con varias secciones a un **SaaS desplegado como PaaS**, con un espacio por
 cuenta:
 
-- Navegación principal: **Fuentes** (`/sources`) y **Diálogos** (`/dialogues`).
+- Navegación principal: **Fuentes** (`/sources`), **Diálogos** (`/dialogues`) y **Podcast** (`/podcast`).
 - `/lab` redirige a `/dialogues`.
-- `/map`, `/study`, `/progress` y `/semantics` redirigen a Fuentes o Diálogos.
+- `/map` redirige a Podcast; `/study`, `/progress` y `/semantics` redirigen a Fuentes o Diálogos.
 - El inicio deja de ser el Oráculo y pasa a ser la entrada del espacio de trabajo.
 - Los diálogos se pueden guardar en la cuenta desde `/dialogues`.
+- `/podcast` convierte los diálogos guardados en episodios resumidos por IA. El resumen se cachea
+  en `localStorage` por cuenta y se puede escuchar con `speechSynthesis`.
 - El APK deja de presentarse como contenedor de PWA y pasa a ser el cliente Android del SaaS.
 
 > **Corrección de estado (A1–A3).** Las secciones que siguen conservan el histórico de los sprints.
@@ -38,7 +40,7 @@ cuenta:
 
 ### Evidencia
 
-- `npx vitest run`: **27 archivos, 143 tests, 0 fallos**.
+- `npx vitest run`: **28 archivos, 154 tests, 0 fallos**.
 - `npx tsc --noEmit`: 0 errores.
 - `npm run build`: correcto.
 - **Nivel 3** en pasarela, semántica, evals, worker, borrado y accesibilidad automatizada.

@@ -37,8 +37,14 @@ describe("App routing", () => {
     expect(router.matchRoutes("/dialogues").at(-1)?.routeId).toBe("/dialogues");
   });
 
-  it("solo expone Fuentes y Diálogos en la navegación", () => {
-    expect(WORKSPACE_TABS.map((tab) => tab.to)).toEqual(["/sources", "/dialogues"]);
+  it("registra la ruta de podcast", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    expect(router.matchRoutes("/podcast").at(-1)?.routeId).toBe("/podcast");
+  });
+
+  it("expone Fuentes, Diálogos y Podcast en la navegación", () => {
+    expect(WORKSPACE_TABS.map((tab) => tab.to)).toEqual(["/sources", "/dialogues", "/podcast"]);
     expect(WORKSPACE_TABS.map((tab) => tab.to)).not.toContain("/map");
   });
 });

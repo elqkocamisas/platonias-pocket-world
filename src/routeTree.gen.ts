@@ -15,6 +15,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as DialoguesRouteImport } from './routes/dialogues'
 import { Route as LabRouteImport } from './routes/lab'
 import { Route as MapRouteImport } from './routes/map'
+import { Route as PodcastRouteImport } from './routes/podcast'
 import { Route as PrivacidadRouteImport } from './routes/privacidad'
 import { Route as ProgressRouteImport } from './routes/progress'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
@@ -53,6 +54,11 @@ const LabRoute = LabRouteImport.update({
 const MapRoute = MapRouteImport.update({
   id: '/map',
   path: '/map',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PodcastRoute = PodcastRouteImport.update({
+  id: '/podcast',
+  path: '/podcast',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacidadRoute = PrivacidadRouteImport.update({
@@ -112,6 +118,7 @@ export interface FileRoutesByFullPath {
   '/dialogues': typeof DialoguesRoute
   '/lab': typeof LabRoute
   '/map': typeof MapRoute
+  '/podcast': typeof PodcastRoute
   '/privacidad': typeof PrivacidadRoute
   '/progress': typeof ProgressRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -129,6 +136,7 @@ export interface FileRoutesByTo {
   '/dialogues': typeof DialoguesRoute
   '/lab': typeof LabRoute
   '/map': typeof MapRoute
+  '/podcast': typeof PodcastRoute
   '/privacidad': typeof PrivacidadRoute
   '/progress': typeof ProgressRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -148,6 +156,7 @@ export interface FileRoutesById {
   '/dialogues': typeof DialoguesRoute
   '/lab': typeof LabRoute
   '/map': typeof MapRoute
+  '/podcast': typeof PodcastRoute
   '/privacidad': typeof PrivacidadRoute
   '/progress': typeof ProgressRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -167,6 +176,7 @@ export interface FileRouteTypes {
     | '/dialogues'
     | '/lab'
     | '/map'
+    | '/podcast'
     | '/privacidad'
     | '/progress'
     | '/reset-password'
@@ -184,6 +194,7 @@ export interface FileRouteTypes {
     | '/dialogues'
     | '/lab'
     | '/map'
+    | '/podcast'
     | '/privacidad'
     | '/progress'
     | '/reset-password'
@@ -202,6 +213,7 @@ export interface FileRouteTypes {
     | '/dialogues'
     | '/lab'
     | '/map'
+    | '/podcast'
     | '/privacidad'
     | '/progress'
     | '/reset-password'
@@ -221,6 +233,7 @@ export interface RootRouteChildren {
   DialoguesRoute: typeof DialoguesRoute
   LabRoute: typeof LabRoute
   MapRoute: typeof MapRoute
+  PodcastRoute: typeof PodcastRoute
   PrivacidadRoute: typeof PrivacidadRoute
   ProgressRoute: typeof ProgressRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
@@ -272,6 +285,13 @@ declare module '@tanstack/react-router' {
       path: '/map'
       fullPath: '/map'
       preLoaderRoute: typeof MapRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/podcast': {
+      id: '/podcast'
+      path: '/podcast'
+      fullPath: '/podcast'
+      preLoaderRoute: typeof PodcastRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacidad': {
@@ -378,6 +398,7 @@ const rootRouteChildren: RootRouteChildren = {
   DialoguesRoute: DialoguesRoute,
   LabRoute: LabRoute,
   MapRoute: MapRoute,
+  PodcastRoute: PodcastRoute,
   PrivacidadRoute: PrivacidadRoute,
   ProgressRoute: ProgressRoute,
   ResetPasswordRoute: ResetPasswordRoute,

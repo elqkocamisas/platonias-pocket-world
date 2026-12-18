@@ -2,6 +2,6 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/map")({
   beforeLoad: () => {
-    throw redirect({ to: "/sources" });
+    throw redirect({ to: "/podcast" });
   },
 });

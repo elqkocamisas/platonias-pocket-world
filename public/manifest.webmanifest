@@ -1,7 +1,7 @@
 {
   "name": "Lagrange Workspace",
   "short_name": "Lagrange",
-  "description": "Un espacio de trabajo para tus fuentes y tus diálogos.",
+  "description": "Un espacio de trabajo para tus fuentes, tus diálogos y tu podcast.",
   "id": "/",
   "start_url": "/",
   "scope": "/",

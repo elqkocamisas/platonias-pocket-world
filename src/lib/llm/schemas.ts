@@ -78,6 +78,22 @@ function validateEvaluation(data: unknown): Validation {
   return { ok: true, data: data as JsonValue };
 }
 
+function validateDialogueSummary(data: unknown): Validation {
+  if (!isRecord(data)) return { ok: false, message: "El resumen no es un objeto." };
+  if (!isText(data["title"], 160)) return { ok: false, message: "Título inválido." };
+  if (!isText(data["summary"], 2_000)) return { ok: false, message: "Resumen inválido." };
+  if (
+    !Array.isArray(data["takeaways"]) ||
+    data["takeaways"].length < 1 ||
+    data["takeaways"].length > 6 ||
+    !data["takeaways"].every((item) => isText(item, 300))
+  ) {
+    return { ok: false, message: "Ideas clave inválidas." };
+  }
+  if (!isText(data["question"], 300)) return { ok: false, message: "Pregunta final inválida." };
+  return { ok: true, data: data as JsonValue };
+}
+
 function validateExplanation(data: unknown): Validation {
   if (!isRecord(data)) return { ok: false, message: "La explicación no es un objeto." };
   if (!isText(data["explanation"], 1_500)) return { ok: false, message: "Explicación inválida." };
@@ -95,5 +111,7 @@ export function validateTaskData(task: LlmTask, data: unknown): Validation {
       return validateEvaluation(data);
     case "explanation":
       return validateExplanation(data);
+    case "dialogue-summary":
+      return validateDialogueSummary(data);
   }
 }

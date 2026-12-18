@@ -32,6 +32,12 @@ describe("prompts: delimitadores no confiables", () => {
     expect(prompt.user.match(/<\/documento>/g)).toHaveLength(1);
   });
 
+  it("usa el prompt de podcast para resumir diálogos", () => {
+    const prompt = buildPrompt(request({ task: "dialogue-summary" }));
+    expect(prompt.system).toContain("podcast");
+    expect(prompt.user).toContain("transcripción del diálogo");
+  });
+
   it("neutraliza también el foco y la respuesta", () => {
     const prompt = buildPrompt(
       request({

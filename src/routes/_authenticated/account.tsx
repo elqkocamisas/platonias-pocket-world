@@ -20,17 +20,18 @@ import { clearSemanticData } from "@/lib/semantics/store";
 import { publicContentQuery } from "@/lib/content.functions";
 import { dialogueTurnSchema } from "@/lib/content";
 import { supabase } from "@/integrations/supabase/client";
+import { clearPodcastSummaries } from "@/lib/podcast";
 import { useRagCorpus } from "@/lib/rag-store";
 
 export const Route = createFileRoute("/_authenticated/account")({
   head: () => ({
     meta: [
-      { title: "Mi cuenta · Sistema Lagrange" },
+      { title: "Mi cuenta · Lagrange Workspace" },
       {
         name: "description",
         content: "Gestiona tu nombre, tu filosofía preferida y tus diálogos guardados.",
       },
-      { property: "og:title", content: "Mi cuenta · Sistema Lagrange" },
+      { property: "og:title", content: "Mi cuenta · Lagrange Workspace" },
       { property: "og:description", content: "Tu perfil y tus diálogos privados." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -103,6 +104,7 @@ function AccountPage() {
     }
     setWiping(true);
     try {
+      if (session?.user.id) clearPodcastSummaries(session.user.id);
       await Promise.all([corpus.clear(), clearAcademyData(), clearSemanticData()]);
       await queryClient.removeQueries({ queryKey: ["llm-consent"] });
       try {
@@ -240,9 +242,9 @@ function AccountPage() {
       <section className="mt-8 rounded-xl border border-destructive/40 bg-destructive/10 p-5">
         <h2 className="font-serif text-2xl text-foreground">Borrar mis datos</h2>
         <p className="mt-2 font-serif text-base leading-relaxed text-muted-foreground">
-          Borra de este dispositivo las fuentes, la academia y la semántica. También elimina tus
-          consentimientos y tu cuota de IA en el servidor. Los diálogos guardados se eliminan uno a
-          uno desde la lista superior.
+          Borra de este dispositivo las fuentes, la academia, la semántica y los resúmenes de
+          podcast. También elimina tus consentimientos y tu cuota de IA en el servidor. Los diálogos
+          guardados se eliminan uno a uno desde la lista superior.
         </p>
         <button
           type="button"

@@ -1,5 +1,5 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { Library, MessageCircle, User } from "lucide-react";
+import { Library, MessageCircle, Podcast, User } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Toaster } from "@/components/ui/sonner";
@@ -7,6 +7,7 @@ import { Toaster } from "@/components/ui/sonner";
 export const WORKSPACE_TABS = [
   { to: "/sources", label: "Fuentes", Icon: Library },
   { to: "/dialogues", label: "Diálogos", Icon: MessageCircle },
+  { to: "/podcast", label: "Podcast", Icon: Podcast },
 ] as const;
 
 function Lambda({ className = "" }: { className?: string }) {
@@ -28,7 +29,7 @@ function BottomNav() {
       aria-label="Navegación principal"
       className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-line bg-background/95 backdrop-blur"
     >
-      <ul className="mx-auto grid max-w-md grid-cols-2">
+      <ul className="mx-auto grid max-w-lg grid-cols-3">
         {WORKSPACE_TABS.map(({ to, label, Icon }) => {
           const active = pathname.startsWith(to);
           return (
@@ -62,7 +63,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
           </Link>
 
           <div className="flex items-center gap-5">
-            <nav aria-label="Secciones" className="flex items-center gap-5">
+            <nav aria-label="Secciones" className="hidden items-center gap-5 sm:flex">
               {WORKSPACE_TABS.map(({ to, label }) => (
                 <Link
                   key={to}
@@ -88,7 +89,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
 
       <footer className="border-t border-line px-4 pb-28 pt-8 text-center">
         <p className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
-          Lagrange Workspace · Fuentes y diálogos
+          Lagrange Workspace · Fuentes, diálogos y podcast
         </p>
         <p className="mt-2 font-mono text-[11px] text-muted-foreground">
           Contacto:{" "}

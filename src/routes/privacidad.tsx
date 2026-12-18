@@ -6,7 +6,10 @@ export const Route = createFileRoute("/privacidad")({
   head: () => ({
     meta: [
       { title: "Privacidad · Sistema Lagrange" },
-      { name: "description", content: "Borrador de la política de privacidad de Sistema Lagrange." },
+      {
+        name: "description",
+        content: "Borrador de la política de privacidad de Sistema Lagrange.",
+      },
     ],
   }),
   component: PrivacyPage,
@@ -27,9 +30,9 @@ function PrivacyPage() {
           <section>
             <h2 className="font-serif text-2xl">Qué se guarda en tu dispositivo</h2>
             <p className="mt-2 text-muted-foreground">
-              Tus fuentes, el índice local, los conceptos y las preguntas se guardan en el
-              almacenamiento del navegador. La aplicación puede seguir funcionando sin conexión para
-              leer y estudiar el material ya descargado.
+              Tus fuentes, el índice local, los conceptos, las preguntas y los resúmenes de podcast
+              se guardan en el almacenamiento del navegador. La aplicación puede seguir funcionando
+              sin conexión para leer y estudiar el material ya descargado.
             </p>
           </section>
           <section>
@@ -37,7 +40,9 @@ function PrivacyPage() {
             <p className="mt-2 text-muted-foreground">
               Solo cuando autorizas el envío para un documento concreto y ejecutas una tarea
               semántica o de mayéutica. Se envían los tramos necesarios y la pregunta, no el
-              documento completo. Sin tu consentimiento, la aplicación usa el modo local.
+              documento completo. Al generar un episodio de podcast, se envía la transcripción del
+              diálogo guardado que elijas para resumirlo. Sin tu consentimiento, la aplicación usa
+              el modo local.
             </p>
           </section>
           <section>

@@ -1,6 +1,7 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Database, Loader2, MessageCircle, RotateCcw, Save } from "lucide-react";
+import { Database, Loader2, MessageCircle, Podcast, RotateCcw, Save } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -57,7 +58,9 @@ function DialoguesPage() {
   const [turnos, setTurnos] = useState<Turno[]>([]);
   const [entrada, setEntrada] = useState("");
   const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
   const saveDialogue = useServerFn(saveMyDialogue);
+  const queryClient = useQueryClient();
 
   const filosofia = FILOSOFIAS[0];
   if (!filosofia) return null;
@@ -93,6 +96,7 @@ function DialoguesPage() {
       },
     ]);
     setEntrada("");
+    setSaved(false);
   };
 
   const guardar = async () => {
@@ -112,6 +116,8 @@ function DialoguesPage() {
           turns: turnos.map(({ autor, texto }) => ({ autor, texto })),
         },
       });
+      setSaved(true);
+      await queryClient.invalidateQueries({ queryKey: ["my-dialogues"] });
       toast.success("Diálogo guardado en tu cuenta.");
     } catch {
       toast.error("No se pudo guardar el diálogo.");
@@ -285,12 +291,24 @@ function DialoguesPage() {
           {turnos.length > 0 ? (
             <button
               type="button"
-              onClick={() => setTurnos([])}
+              onClick={() => {
+                setTurnos([]);
+                setSaved(false);
+              }}
               className="inline-flex items-center gap-1.5 rounded-md border border-line px-3 py-2 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               Nuevo diálogo
             </button>
+          ) : null}
+          {saved ? (
+            <Link
+              to="/podcast"
+              className="inline-flex items-center gap-1.5 rounded-md border border-gold/30 px-3 py-2 font-mono text-xs text-gold transition-colors hover:bg-gold/10"
+            >
+              <Podcast className="h-3.5 w-3.5" aria-hidden="true" />
+              Escuchar en Podcast
+            </Link>
           ) : null}
         </div>
 
