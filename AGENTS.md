@@ -34,7 +34,7 @@ use the editor.
 ## Reglas del proyecto
 
 - La app es un **SaaS** desplegado como servicio gestionado (PaaS) en Lovable. Cada cuenta tiene su propio espacio de fuentes y diálogos.
-- La app es híbrida: conserva la PWA original (**Inicio** `/`, **Mapa** `/map`, **Laboratorio** `/lab`, **Estudio** `/study`, **Progreso** `/progress`) y añade **Fuentes** `/sources`, **Diálogos** `/dialogues`, **Podcast** `/podcast`, **Cuenta** `/account` y el **Portal** `/inicio`. No se eliminan las rutas antiguas.
+- El frontend principal es el minimalista: **Fuentes** `/sources`, **Diálogos** `/dialogues`, **Podcast** `/podcast` y **Cuenta** `/account`, con portada en `/`. La PWA original se conserva en `/clasico` y sus rutas `/map`, `/lab`, `/study`, `/progress` y `/semantics` siguen activas. `/inicio` redirige a `/`.
 - El APK es el cliente Android del SaaS, no una app nativa independiente ni una copia del backend. Carga el despliegue remoto para compartir autenticación, diálogos y corpus.
 - El service worker solo se registra en build de producción. Dentro del APK no se registra: el WebView debe recibir siempre la última versión desplegada.
 
@@ -49,8 +49,9 @@ Todo el circuito de fuentes —extracción, fragmentación, índice, recuperaci�
 - `src/routes/dialogues.tsx` — página `/dialogues`: cada turno recupera pasajes de las fuentes activas, los cita y permite guardar el diálogo en la cuenta.
 - `src/routes/podcast.tsx` — página `/podcast`: lista los diálogos guardados, pide a la IA un resumen con formato de episodio y permite escucharlo con la voz del navegador. Si el proveedor no está disponible, genera un resumen local extractivo. El resumen se cachea en `localStorage` por cuenta y diálogo.
 - `src/lib/podcast.ts` — transcripción del diálogo, esquema del resumen, caché local y guion de audio.
-- `src/routes/index.tsx` — inicio original: Oráculo, mapa de tensiones y acceso al espacio nuevo.
-- `src/routes/inicio.tsx` — portal del frontend nuevo: explica Fuentes, Diálogos, Podcast y Cuenta.
+- `src/routes/index.tsx` — portada minimalista del frontend nuevo.
+- `src/routes/clasico.tsx` — PWA original completa: Oráculo, Mapa, Laboratorio, Estudio, Progreso y Semántica.
+- `src/routes/inicio.tsx` — redirección compatible a `/`.
 
 Los diálogos guardados viven en Supabase y se listan en `/account`, junto al perfil, la seguridad y el borrado de datos. Las fuentes permanecen en el navegador por privacidad.
 

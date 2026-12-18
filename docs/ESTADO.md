@@ -4,14 +4,14 @@
 
 ## Reestructuración SaaS — fuentes, diálogos y podcast
 
-La app es ahora un **SaaS híbrido**: conserva la PWA original y añade el espacio de trabajo nuevo,
-sin eliminar rutas ni funciones:
+La app usa como frontend principal el **minimalista** de la segunda PWA y conserva la PWA original
+completa, sin eliminar rutas ni funciones:
 
-- Navegación: **Inicio** (`/`), **Mapa** (`/map`), **Laboratorio** (`/lab`), **Fuentes**
-  (`/sources`), **Estudio** (`/study`), **Progreso** (`/progress`), **Diálogos** (`/dialogues`),
-  **Podcast** (`/podcast`) y **Cuenta** (`/account`).
-- `/inicio` es el portal del frontend nuevo; `/` mantiene el Oráculo y el mapa de tensiones.
-- Las rutas antiguas siguen activas; no redirigen ni se han eliminado.
+- Navegación principal: **Fuentes** (`/sources`), **Diálogos** (`/dialogues`), **Podcast**
+  (`/podcast`) y **Cuenta** (`/account`); portada en `/`.
+- La PWA original está en `/clasico`: Oráculo, Mapa, Laboratorio, Estudio, Progreso y Semántica.
+- Las rutas `/map`, `/lab`, `/study`, `/progress` y `/semantics` siguen activas.
+- `/inicio` redirige a `/`.
 - Los diálogos se pueden guardar en la cuenta desde `/dialogues`.
 - `/account` reúne perfil, filosofía preferida, seguridad, diálogos guardados y borrado de datos.
 - `/podcast` convierte los diálogos guardados en episodios resumidos por IA. El resumen se cachea
@@ -43,7 +43,7 @@ sin eliminar rutas ni funciones:
 
 ### Evidencia
 
-- `npx vitest run`: **30 archivos, 162 tests, 0 fallos**.
+- `npx vitest run`: **30 archivos, 163 tests, 0 fallos**.
 - `npx tsc --noEmit`: 0 errores.
 - `npm run build`: correcto.
 - **Nivel 3** en pasarela, semántica, evals, worker, borrado y accesibilidad automatizada.

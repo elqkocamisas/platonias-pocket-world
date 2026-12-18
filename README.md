@@ -8,22 +8,20 @@ propio espacio.
 
 ## Producto
 
-La app conserva la PWA original y añade el espacio de trabajo nuevo:
+El frontend principal es el minimalista de la segunda PWA:
 
-- **Inicio** (`/`): Oráculo, mapa de tensiones y acceso al espacio de trabajo.
-- **Mapa** (`/map`), **Laboratorio** (`/lab`), **Estudio** (`/study`) y **Progreso** (`/progress`):
-  las secciones originales de mayéutica, academia y repaso.
+- **Inicio** (`/`): portada minimalista con acceso a Fuentes, Diálogos, Podcast y Cuenta.
 - **Fuentes** (`/sources`): extracción, fragmentación e índice BM25 en el navegador.
 - **Diálogos** (`/dialogues`): conversación con citas de las fuentes y guardado en la cuenta.
 - **Podcast** (`/podcast`): resúmenes de los diálogos guardados generados con IA, con ideas clave,
   pregunta final y reproducción por voz del navegador.
 - **Cuenta** (`/account`): perfil, filosofía preferida, diálogos guardados, seguridad y borrado de
   datos.
-- **Portal** (`/inicio`): entrada del frontend nuevo con acceso directo a Fuentes, Diálogos,
-  Podcast y Cuenta.
 
-Las rutas antiguas siguen activas; no se han eliminado. El portal nuevo convive con ellas y añade
-las cuatro áreas nuevas.
+La PWA original se conserva completa en **`/clasico`**: Oráculo, Mapa, Laboratorio, Estudio,
+Progreso y Semántica. Sus rutas (`/map`, `/lab`, `/study`, `/progress`, `/semantics`) siguen activas
+y no se han eliminado. `/inicio` redirige al inicio minimalista. La navegación principal muestra las
+cuatro áreas nuevas; el enlace **PWA clásica** está en el pie.
 
 ## SaaS y APK
 

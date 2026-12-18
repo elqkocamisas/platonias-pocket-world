@@ -34,15 +34,21 @@ describe("App routing", () => {
   it("conserva las rutas originales de la PWA", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
 
-    for (const path of ["/map", "/lab", "/study", "/progress", "/semantics"]) {
+    for (const path of ["/clasico", "/map", "/lab", "/study", "/progress", "/semantics"]) {
       expect(router.matchRoutes(path).at(-1)?.routeId).toBe(path);
     }
   });
 
-  it("registra el portal del frontend nuevo", () => {
+  it("conserva /inicio como redirección al inicio minimalista", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
 
     expect(router.matchRoutes("/inicio").at(-1)?.routeId).toBe("/inicio");
+  });
+
+  it("registra la PWA clásica", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    expect(router.matchRoutes("/clasico").at(-1)?.routeId).toBe("/clasico");
   });
 
   it("registra la ruta de diálogos", () => {
@@ -63,19 +69,13 @@ describe("App routing", () => {
     expect(router.matchRoutes("/account").at(-1)?.routeId).toBe("/_authenticated/account");
   });
 
-  it("une la navegación antigua con las áreas nuevas", () => {
+  it("expone el frontend minimalista y conserva la PWA clásica", () => {
     expect(WORKSPACE_TABS.map((tab) => tab.to)).toEqual([
-      "/",
-      "/map",
-      "/lab",
       "/sources",
-      "/study",
-      "/progress",
       "/dialogues",
       "/podcast",
       "/account",
     ]);
-    expect(WORKSPACE_TABS.map((tab) => tab.to)).toContain("/map");
-    expect(WORKSPACE_TABS.map((tab) => tab.to)).toContain("/dialogues");
+    expect(WORKSPACE_TABS.map((tab) => tab.to)).not.toContain("/map");
   });
 });

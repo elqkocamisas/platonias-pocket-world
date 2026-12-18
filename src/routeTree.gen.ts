@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ClasicoRouteImport } from './routes/clasico'
 import { Route as DialoguesRouteImport } from './routes/dialogues'
 import { Route as InicioRouteImport } from './routes/inicio'
 import { Route as LabRouteImport } from './routes/lab'
@@ -40,6 +41,11 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ClasicoRoute = ClasicoRouteImport.update({
+  id: '/clasico',
+  path: '/clasico',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DialoguesRoute = DialoguesRouteImport.update({
@@ -121,6 +127,7 @@ const AuthenticatedAdminEvalsRoute = AuthenticatedAdminEvalsRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/clasico': typeof ClasicoRoute
   '/dialogues': typeof DialoguesRoute
   '/inicio': typeof InicioRoute
   '/lab': typeof LabRoute
@@ -140,6 +147,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/clasico': typeof ClasicoRoute
   '/dialogues': typeof DialoguesRoute
   '/inicio': typeof InicioRoute
   '/lab': typeof LabRoute
@@ -161,6 +169,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/clasico': typeof ClasicoRoute
   '/dialogues': typeof DialoguesRoute
   '/inicio': typeof InicioRoute
   '/lab': typeof LabRoute
@@ -182,6 +191,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/clasico'
     | '/dialogues'
     | '/inicio'
     | '/lab'
@@ -201,6 +211,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/clasico'
     | '/dialogues'
     | '/inicio'
     | '/lab'
@@ -221,6 +232,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/clasico'
     | '/dialogues'
     | '/inicio'
     | '/lab'
@@ -242,6 +254,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  ClasicoRoute: typeof ClasicoRoute
   DialoguesRoute: typeof DialoguesRoute
   InicioRoute: typeof InicioRoute
   LabRoute: typeof LabRoute
@@ -277,6 +290,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/clasico': {
+      id: '/clasico'
+      path: '/clasico'
+      fullPath: '/clasico'
+      preLoaderRoute: typeof ClasicoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dialogues': {
@@ -415,6 +435,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  ClasicoRoute: ClasicoRoute,
   DialoguesRoute: DialoguesRoute,
   InicioRoute: InicioRoute,
   LabRoute: LabRoute,
