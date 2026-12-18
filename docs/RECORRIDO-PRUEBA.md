@@ -16,8 +16,10 @@ dispositivo sin haberla ejecutado en un dispositivo real.
 1. Abrir la URL de producción.
 2. Entrar o crear una cuenta.
 3. Abrir **Fuentes**, subir un texto y comprobar que aparece en la lista.
-4. Abrir **Academia**, comprobar que exige sesión, inscribirse en un curso, cerrar el primer módulo
-   y comprobar la nota y el siguiente módulo.
+4. Abrir **Academia**, comprobar que exige sesión, inscribirse en un curso y abrir el primer módulo.
+   Con fuentes subidas, comprobar que el panel RAG muestra pasajes citados, que la pregunta los
+   incorpora y que una respuesta sin conectar con el pasaje queda en parcial. Cerrar el módulo y
+   comprobar la nota y el siguiente módulo.
 5. Abrir **Diálogos**, preguntar sobre el texto y comprobar que la respuesta cita el pasaje.
 6. Pulsar **Guardar en mi cuenta** y verificar que el diálogo aparece en `/account`.
 7. Abrir **Podcast**, generar un episodio desde un diálogo guardado y comprobar el resumen, las

@@ -193,16 +193,37 @@ export function normalizeAnswer(value: string): string {
     .toLowerCase();
 }
 
-export function evaluateLesson(lesson: AcademyLesson, answer: string): LessonEvaluation {
+export function evaluateLesson(
+  lesson: AcademyLesson,
+  answer: string,
+  grounding?: { terms: readonly string[]; source?: string | undefined },
+): LessonEvaluation {
   const clean = answer.trim().slice(0, 6000);
   const normalized = normalizeAnswer(clean);
   const words = clean ? clean.split(/\s+/).length : 0;
   const matched = lesson.rubric.filter((term) => normalized.includes(normalizeAnswer(term)));
   const missing = lesson.rubric.filter((term) => !matched.includes(term));
-  const lengthScore = Math.min(1, words / lesson.minWords) * 35;
+  const groundingTerms = [
+    ...new Set((grounding?.terms ?? []).filter((term) => term.trim().length > 0)),
+  ];
+  const groundingMatched = groundingTerms.filter((term) =>
+    normalized.includes(normalizeAnswer(term)),
+  );
+  const groundingMissing = groundingTerms.filter((term) => !groundingMatched.includes(term));
+  const grounded = groundingTerms.length > 0;
+  const lengthScore = Math.min(1, words / lesson.minWords) * (grounded ? 30 : 35);
   const coverage = lesson.rubric.length === 0 ? 0 : matched.length / lesson.rubric.length;
-  const score = Math.round(lengthScore + coverage * 65);
-  const verdict: LessonVerdict = score >= 75 ? "correct" : score >= 50 ? "partial" : "incorrect";
+  const groundingCoverage =
+    groundingTerms.length === 0 ? 0 : groundingMatched.length / groundingTerms.length;
+  const score = Math.round(
+    lengthScore + coverage * (grounded ? 50 : 65) + groundingCoverage * (grounded ? 20 : 0),
+  );
+  const verdict: LessonVerdict =
+    score >= 75 && (!grounded || groundingMatched.length > 0)
+      ? "correct"
+      : score >= 50
+        ? "partial"
+        : "incorrect";
 
   let feedback: string;
   if (words === 0) {
@@ -214,12 +235,26 @@ export function evaluateLesson(lesson: AcademyLesson, answer: string): LessonEva
       "La respuesta es extensa, pero todavía no conecta con los criterios del módulo. Nombra el mecanismo, quién se beneficia y qué coste tiene.";
   } else if (missing.length > 0) {
     feedback = `Has conectado ${matched.length} de ${lesson.rubric.length} criterios. Para completar el análisis, incorpora: ${missing.slice(0, 4).join(", ")}.`;
+  } else if (grounded && groundingMatched.length === 0) {
+    feedback = `Has cubierto los criterios, pero todavía no has conectado tu respuesta con el pasaje${
+      grounding?.source ? ` de «${grounding.source}»` : ""
+    }. Cita una idea del texto y explica qué cambia en tu lectura.`;
   } else {
     feedback =
       "Has cubierto los criterios del módulo. La respuesta ya no es una opinión suelta: describe un mecanismo, un beneficio y una consecuencia.";
   }
 
-  return { verdict, score, matched, missing, feedback, words };
+  return {
+    verdict,
+    score,
+    matched,
+    missing,
+    feedback,
+    words,
+    grounded,
+    groundingMatched,
+    groundingMissing,
+  };
 }
 
 export function resultFromEvaluation(

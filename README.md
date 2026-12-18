@@ -30,8 +30,9 @@ cinco áreas nuevas; el enlace **PWA clásica** está en el pie.
 - Web: React + TanStack Start + Supabase, desplegada en Lovable.
 - Cuenta: autenticación con correo o Google, perfil, diálogos guardados y seguridad en Supabase.
 - Academia: catálogo privado, matrícula por cuenta, progreso visible para el tutor y certificado
-  imprimible. La evaluación es determinista y no depende del proveedor de IA. El tutor (rol admin)
-  ve el avance de cada tutorado en `/admin` → «Progreso de tutorados».
+  imprimible. Cada módulo puede fundamentar la mayéutica en pasajes de las fuentes subidas (RAG
+  local, con citas y evaluación de fundamentación). El tutor (rol admin) ve el avance de cada
+  tutorado en `/admin` → «Progreso de tutorados».
 - Fuentes: corpus local en IndexedDB, separado por cuenta; no se suben al servidor.
 - Podcast: el resumen se genera con la IA y se cachea en el navegador por cuenta y diálogo. Si el proveedor no está disponible, se usa un resumen local extractivo.
 - APK: cliente Android de la academia privada; abre `/academia` y deja el resto del SaaS en

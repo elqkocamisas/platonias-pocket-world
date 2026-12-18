@@ -13,6 +13,8 @@ completa, sin eliminar rutas ni funciones:
 - Las rutas `/map`, `/lab`, `/study`, `/progress` y `/semantics` siguen activas.
 - `/academia` es privada: exige sesión y ofrece catálogo, matrícula, tres módulos por curso,
   progreso y certificado.
+- Los módulos pueden fundamentar la mayéutica en las fuentes subidas: recuperación BM25 local,
+  citas visibles y evaluación que exige conectar con el pasaje.
 - `/admin` incluye «Progreso de tutorados»: el tutor ve avance, media, cursos cerrados y última
   actividad; puede asignar cursos y reiniciar recorridos.
 - `/inicio` redirige a `/`.
@@ -49,7 +51,7 @@ completa, sin eliminar rutas ni funciones:
 
 ### Evidencia
 
-- `npx vitest run`: **31 archivos, 174 tests, 0 fallos**.
+- `npx vitest run`: **32 archivos, 178 tests, 0 fallos**.
 - `npx tsc --noEmit`: 0 errores.
 - `npm run build`: correcto.
 - **Nivel 3** en pasarela, semántica, evals, worker, borrado y accesibilidad automatizada.

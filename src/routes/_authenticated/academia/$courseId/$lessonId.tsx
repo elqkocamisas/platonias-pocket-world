@@ -1,13 +1,21 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, CheckCircle2, CircleAlert, Clock, RotateCcw } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
+import { RagLessonPanel } from "@/components/academy/rag-lesson-panel";
 import { SiteShell } from "@/components/site-shell";
 import { findCourse, findLesson } from "@/lib/academia/catalog";
 import { courseProgress } from "@/lib/academia/progress";
+import {
+  citationsFromHits,
+  groundingFromHits,
+  groundedLessonPrompt,
+  retrieveLessonContext,
+} from "@/lib/academia/rag";
 import type { CompleteLessonOutput } from "@/lib/academia/use-academy";
 import { useAcademy } from "@/lib/academia/use-academy";
 import { useAcademyCatalog } from "@/lib/academia/use-academy-catalog";
+import { useCorpusEnabled, useRagCorpus } from "@/lib/rag-store";
 
 export const Route = createFileRoute("/_authenticated/academia/$courseId/$lessonId")({
   head: () => ({
@@ -29,6 +37,20 @@ function LessonPage() {
   const { state, ready, syncing, error, enroll, completeLesson } = useAcademy();
   const [answer, setAnswer] = useState("");
   const [output, setOutput] = useState<CompleteLessonOutput | null>(null);
+  const corpus = useRagCorpus();
+  const [usarFuentes, setUsarFuentes] = useCorpusEnabled();
+  const hasSources = corpus.stats.activeDocuments > 0;
+  const sourcesEnabled = usarFuentes && hasSources;
+  const hits = useMemo(
+    () => (sourcesEnabled && lesson ? retrieveLessonContext(corpus.index, lesson) : []),
+    [corpus.index, lesson, sourcesEnabled],
+  );
+  const citations = useMemo(() => (lesson ? citationsFromHits(hits, lesson) : []), [hits, lesson]);
+  const grounding = useMemo(
+    () => (lesson ? groundingFromHits(hits, lesson) : { terms: [] }),
+    [hits, lesson],
+  );
+  const prompt = lesson ? groundedLessonPrompt(lesson, citations) : "";
 
   if (!course || !lesson) {
     return (
@@ -58,7 +80,14 @@ function LessonPage() {
 
   const submit = () => {
     if (!answer.trim()) return;
-    const next = completeLesson(course, lesson, answer);
+    const next = completeLesson(
+      course,
+      lesson,
+      answer,
+      sourcesEnabled && grounding.terms.length > 0
+        ? { terms: grounding.terms, source: grounding.source }
+        : undefined,
+    );
     setOutput(next);
   };
 
@@ -138,9 +167,25 @@ function LessonPage() {
           ))}
         </div>
 
+        <RagLessonPanel
+          corpus={corpus}
+          lesson={lesson}
+          enabled={sourcesEnabled}
+          onEnabledChange={setUsarFuentes}
+          hits={hits}
+          citations={citations}
+        />
+
         <section className="mt-8 rounded-xl border border-gold/25 bg-gold/5 p-5">
-          <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-gold">Ejercicio</p>
-          <h2 className="mt-2 font-serif text-2xl leading-snug text-foreground">{lesson.prompt}</h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-gold">Ejercicio</p>
+            {citations.length > 0 ? (
+              <span className="rounded-full border border-gold/30 bg-gold/10 px-2 py-0.5 font-mono text-[9px] uppercase tracking-widest text-gold">
+                RAG
+              </span>
+            ) : null}
+          </div>
+          <h2 className="mt-2 font-serif text-2xl leading-snug text-foreground">{prompt}</h2>
           <p className="mt-2 font-serif text-base text-muted-foreground">
             Mínimo {lesson.minWords} palabras. No busques la respuesta correcta: busca una respuesta
             situada.
@@ -204,6 +249,13 @@ function LessonPage() {
             <p className="mt-2 font-serif text-base leading-relaxed text-muted-foreground">
               {output.evaluation.feedback}
             </p>
+            {output.evaluation.grounded ? (
+              <p className="mt-2 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                {output.evaluation.groundingMatched.length > 0
+                  ? `Pasaje conectado · ${output.evaluation.groundingMatched.slice(0, 4).join(" · ")}`
+                  : "Todavía sin conexión explícita con el pasaje recuperado"}
+              </p>
+            ) : null}
             {output.evaluation.missing.length > 0 ? (
               <p className="mt-3 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
                 Falta conectar: {output.evaluation.missing.join(" · ")}

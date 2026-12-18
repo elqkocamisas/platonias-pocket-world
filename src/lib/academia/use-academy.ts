@@ -95,8 +95,13 @@ export function useAcademy() {
   );
 
   const completeLesson = useCallback(
-    (course: AcademyCourse, lesson: AcademyLesson, answer: string): CompleteLessonOutput => {
-      const evaluation = evaluateLesson(lesson, answer);
+    (
+      course: AcademyCourse,
+      lesson: AcademyLesson,
+      answer: string,
+      grounding?: { terms: readonly string[]; source?: string | undefined },
+    ): CompleteLessonOutput => {
+      const evaluation = evaluateLesson(lesson, answer, grounding);
       const result = resultFromEvaluation(evaluation, answer);
       const next = recordLessonResult(state, course.id, lesson.id, result);
       persist(next);

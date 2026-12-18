@@ -26,6 +26,24 @@ herramientas siguen disponibles en segundo plano.
 - **Certificado:** se emite en el cliente cuando los tres módulos están cerrados. Incluye nombre,
   curso, fecha, media y código `LGR-<curso>-<usuario>`.
 
+## RAG en los módulos
+
+La academia no obliga a usar fuentes, pero cuando hay corpus activo cada módulo puede fundamentarse
+en él:
+
+1. El módulo construye una consulta con su título, enfoque, pregunta y criterios.
+2. `retrieveLessonContext` recupera pasajes con el mismo índice BM25 local que usan Fuentes y
+   Diálogos.
+3. El panel de la lección muestra los pasajes y sus citas; la pregunta del ejercicio incorpora la
+   cita principal.
+4. `evaluateLesson` añade una capa de fundamentación: si el RAG está activo, la respuesta debe
+   conectar con al menos un término del pasaje recuperado. La nota reparte 30 % longitud, 50 %
+   criterios y 20 % fundamentación.
+5. Todo ocurre en el navegador. Las fuentes siguen en IndexedDB y no se envían a Supabase.
+
+El tutorado puede desactivar la fundamentación y responder en general. Si no hay fuentes, el módulo
+funciona como antes.
+
 ## Flujo de entrada / salida
 
 | Paso        | Entrada                                   | Proceso                                             | Salida                                    |

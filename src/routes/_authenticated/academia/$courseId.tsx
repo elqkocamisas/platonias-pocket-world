@@ -109,6 +109,10 @@ function CoursePage() {
         <p className="mt-5 max-w-2xl font-serif text-xl leading-relaxed text-muted-foreground">
           {course.description}
         </p>
+        <p className="mt-3 max-w-2xl font-mono text-[11px] leading-relaxed text-gold">
+          Cada módulo puede fundamentar la mayéutica en pasajes de las fuentes que hayas subido.
+          Actívalo dentro de la lección; las citas se calculan en tu dispositivo.
+        </p>
 
         <div className="mt-6 flex flex-wrap items-center gap-3 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-line px-2.5 py-1">

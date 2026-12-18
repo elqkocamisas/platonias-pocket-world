@@ -32,6 +32,9 @@ export type LessonEvaluation = {
   missing: string[];
   feedback: string;
   words: number;
+  grounded: boolean;
+  groundingMatched: string[];
+  groundingMissing: string[];
 };
 
 export type LessonResult = {

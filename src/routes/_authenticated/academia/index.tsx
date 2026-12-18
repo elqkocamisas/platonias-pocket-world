@@ -1,9 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Award, BookOpen, Clock, GraduationCap } from "lucide-react";
+import { ArrowRight, Award, BookOpen, Clock, Database, GraduationCap } from "lucide-react";
 
 import { SiteShell } from "@/components/site-shell";
 import { totalLessons } from "@/lib/academia/catalog";
+import { formatNumber } from "@/lib/format";
 import { useAcademyCatalog } from "@/lib/academia/use-academy-catalog";
+import { useRagCorpus } from "@/lib/rag-store";
 
 export const Route = createFileRoute("/_authenticated/academia/")({
   head: () => ({
@@ -29,6 +31,7 @@ export const Route = createFileRoute("/_authenticated/academia/")({
 function AcademyCatalog() {
   const courses = useAcademyCatalog();
   const lessons = totalLessons(courses);
+  const corpus = useRagCorpus();
 
   return (
     <SiteShell>
@@ -41,9 +44,9 @@ function AcademyCatalog() {
           Tu academia privada para <span className="text-gold">pensar en público</span>.
         </h1>
         <p className="mx-auto mt-5 max-w-xl font-serif text-xl leading-relaxed text-muted-foreground text-balance">
-          Cursos breves, ejercicios concretos y un certificado al final. Tu tutor puede seguir tu
-          progreso y acompañar cada recorrido. No hay respuestas tranquilizadoras: hay preguntas que
-          se pueden practicar.
+          Cursos breves, ejercicios concretos y un certificado al final. Sube tus fuentes y cada
+          módulo puede fundamentar la mayéutica en pasajes reales. Tu tutor sigue tu progreso y
+          acompaña cada recorrido.
         </p>
 
         <div className="mx-auto mt-8 grid max-w-xl grid-cols-3 gap-2">
@@ -133,9 +136,32 @@ function AcademyCatalog() {
         </div>
       </section>
 
-      <section className="mt-10 flex items-start gap-3 rounded-xl border border-gold/25 bg-gold/5 p-4">
+      <section className="mt-10 flex flex-col gap-3 rounded-xl border border-gold/25 bg-gold/5 p-4 sm:flex-row sm:items-start">
+        <Database className="mt-0.5 h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
+        <div className="min-w-0 flex-1">
+          <p className="font-mono text-[11px] uppercase tracking-widest text-gold">
+            RAG sobre tus fuentes
+          </p>
+          <p className="mt-1 font-serif text-sm leading-relaxed text-muted-foreground">
+            {corpus.stats.activeDocuments > 0
+              ? `${formatNumber(corpus.stats.activeDocuments)} ${
+                  corpus.stats.activeDocuments === 1 ? "fuente activa" : "fuentes activas"
+                } y ${formatNumber(corpus.stats.chunks)} fragmentos listos. Al abrir un módulo, la app recupera pasajes relacionados y te pide responder sobre ellos.`
+              : "Todavía no has subido fuentes. Añade un ensayo, un capítulo o tus notas para que los módulos recuperen pasajes y te pidan responder sobre ellos."}
+          </p>
+          <Link
+            to="/sources"
+            className="mt-2 inline-flex items-center gap-1.5 font-mono text-xs text-gold hover:underline"
+          >
+            {corpus.stats.activeDocuments > 0 ? "Gestionar fuentes" : "Subir la primera fuente"}
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </Link>
+        </div>
+      </section>
+
+      <section className="mt-3 flex items-start gap-3 rounded-xl border border-line bg-surface p-4">
         <Award className="mt-0.5 h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
-        <p className="font-mono text-[11px] leading-relaxed text-gold">
+        <p className="font-mono text-[11px] leading-relaxed text-muted-foreground">
           Al completar los tres módulos de un curso obtienes un certificado con tu nombre, la fecha
           y un código de verificación. El progreso se guarda en tu cuenta y se sincroniza entre
           dispositivos.
