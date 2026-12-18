@@ -34,7 +34,7 @@ use the editor.
 ## Reglas del proyecto
 
 - La app es un **SaaS** desplegado como servicio gestionado (PaaS) en Lovable. Cada cuenta tiene su propio espacio de fuentes y diálogos.
-- La navegación de producto se limita a **Fuentes** (`/sources`), **Diálogos** (`/dialogues`) y **Podcast** (`/podcast`). Las rutas antiguas `/map`, `/study`, `/progress`, `/semantics` y `/lab` redirigen a esas áreas; `/map` lleva a Podcast.
+- La navegación de producto reúne **Fuentes** (`/sources`), **Diálogos** (`/dialogues`), **Podcast** (`/podcast`) y **Cuenta** (`/account`). Las rutas antiguas `/map`, `/study`, `/progress`, `/semantics` y `/lab` redirigen a esas áreas; `/map` lleva a Podcast.
 - El APK es el cliente Android del SaaS, no una app nativa independiente ni una copia del backend. Carga el despliegue remoto para compartir autenticación, diálogos y corpus.
 - El service worker solo se registra en build de producción. Dentro del APK no se registra: el WebView debe recibir siempre la última versión desplegada.
 
@@ -49,9 +49,9 @@ Todo el circuito de fuentes —extracción, fragmentación, índice, recuperaci�
 - `src/routes/dialogues.tsx` — página `/dialogues`: cada turno recupera pasajes de las fuentes activas, los cita y permite guardar el diálogo en la cuenta.
 - `src/routes/podcast.tsx` — página `/podcast`: lista los diálogos guardados, pide a la IA un resumen con formato de episodio y permite escucharlo con la voz del navegador. Si el proveedor no está disponible, genera un resumen local extractivo. El resumen se cachea en `localStorage` por cuenta y diálogo.
 - `src/lib/podcast.ts` — transcripción del diálogo, esquema del resumen, caché local y guion de audio.
-- `src/routes/index.tsx` — entrada SaaS: explica Fuentes, Diálogos y Podcast y enlaza al espacio autenticado.
+- `src/routes/index.tsx` — entrada SaaS: explica Fuentes, Diálogos, Podcast y Cuenta y enlaza al espacio autenticado.
 
-Los diálogos guardados viven en Supabase y se listan en `/account`. Las fuentes permanecen en el navegador por privacidad.
+Los diálogos guardados viven en Supabase y se listan en `/account`, junto al perfil, la seguridad y el borrado de datos. Las fuentes permanecen en el navegador por privacidad.
 
 ## APK Android
 

@@ -11,7 +11,7 @@ APK (Capacitor) ──> Lagrange Workspace (SaaS) ──> Supabase (cuenta y di�
                          └──> IndexedDB (fuentes locales del navegador)
 ```
 
-El propósito del APK es dar acceso directo a las tres áreas del producto:
+El propósito del APK es dar acceso directo a las áreas del producto y a la cuenta:
 
 - **Fuentes**: subir y gestionar el corpus personal.
 - **Diálogos**: conversar con las fuentes y guardar el diálogo en la cuenta.

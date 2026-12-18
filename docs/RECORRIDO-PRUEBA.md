@@ -22,16 +22,17 @@ dispositivo sin haberla ejecutado en un dispositivo real.
    ideas clave y la reproducción por voz.
 7. Comprobar que `/map` redirige a Podcast y que `/study`, `/progress`, `/semantics` y `/lab`
    redirigen a Fuentes o Diálogos.
-8. Comprobar que la navegación muestra **Fuentes**, **Diálogos** y **Podcast**.
-9. Activar **Reducir movimiento** en Ajustes de accesibilidad y verificar que las transiciones no
-   se animan.
+8. Comprobar que la navegación muestra **Fuentes**, **Diálogos**, **Podcast** y **Cuenta**.
+9. Abrir **Cuenta**, guardar el perfil y probar el enlace de cambio de contraseña.
+10. Activar **Reducir movimiento** en Ajustes de accesibilidad y verificar que las transiciones no
+    se animan.
 
 ## PWA en iPhone
 
 1. Abrir la URL de producción en Safari.
 2. Tocar **Compartir** → **Añadir a la pantalla de inicio**.
 3. Abrir el icono instalado y comprobar que se abre a pantalla completa.
-4. Repetir el recorrido web de Fuentes, Diálogos y Podcast.
+4. Repetir el recorrido web de Fuentes, Diálogos, Podcast y Cuenta.
 
 ## PWA en Android
 
@@ -61,7 +62,7 @@ hasta tener la evidencia.
 | Diálogo       | Pregunta anclada y cita verificada                  | Probado con tests locales              |
 | Guardado      | El diálogo aparece en `/account`                    | Pendiente de proveedor real            |
 | Podcast       | Resumen IA, ideas clave y reproducción por voz      | Pendiente de proveedor real            |
-| Navegación    | Fuentes, Diálogos y Podcast; sin Mapa               | Probado en tests                       |
+| Navegación    | Fuentes, Diálogos, Podcast y Cuenta; sin Mapa       | Probado en tests                       |
 | Redirecciones | Rutas antiguas llevan a Fuentes, Diálogos o Podcast | Pendiente de dispositivo               |
 | Borrado       | Fuente, datos de IA y resúmenes de podcast          | Probado con IndexedDB real             |
 | APK           | Icono, sesión y carga del SaaS                      | Pendiente de dispositivo               |

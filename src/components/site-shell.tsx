@@ -8,6 +8,7 @@ export const WORKSPACE_TABS = [
   { to: "/sources", label: "Fuentes", Icon: Library },
   { to: "/dialogues", label: "Diálogos", Icon: MessageCircle },
   { to: "/podcast", label: "Podcast", Icon: Podcast },
+  { to: "/account", label: "Cuenta", Icon: User },
 ] as const;
 
 function Lambda({ className = "" }: { className?: string }) {
@@ -29,7 +30,7 @@ function BottomNav() {
       aria-label="Navegación principal"
       className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-line bg-background/95 backdrop-blur"
     >
-      <ul className="mx-auto grid max-w-lg grid-cols-3">
+      <ul className="mx-auto grid max-w-lg grid-cols-4">
         {WORKSPACE_TABS.map(({ to, label, Icon }) => {
           const active = pathname.startsWith(to);
           return (
@@ -74,13 +75,6 @@ export function SiteShell({ children }: { children: ReactNode }) {
                 </Link>
               ))}
             </nav>
-            <Link
-              to="/account"
-              aria-label="Mi cuenta"
-              className="text-muted-foreground transition-colors hover:text-gold"
-            >
-              <User className="h-4 w-4" aria-hidden="true" />
-            </Link>
           </div>
         </div>
       </header>
@@ -89,7 +83,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
 
       <footer className="border-t border-line px-4 pb-28 pt-8 text-center">
         <p className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
-          Lagrange Workspace · Fuentes, diálogos y podcast
+          Lagrange Workspace · Fuentes, diálogos, podcast y cuenta
         </p>
         <p className="mt-2 font-mono text-[11px] text-muted-foreground">
           Contacto:{" "}

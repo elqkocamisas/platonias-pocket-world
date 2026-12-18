@@ -7,11 +7,12 @@
 La app pasa de una PWA con varias secciones a un **SaaS desplegado como PaaS**, con un espacio por
 cuenta:
 
-- Navegación principal: **Fuentes** (`/sources`), **Diálogos** (`/dialogues`) y **Podcast** (`/podcast`).
+- Navegación principal: **Fuentes** (`/sources`), **Diálogos** (`/dialogues`), **Podcast** (`/podcast`) y **Cuenta** (`/account`).
 - `/lab` redirige a `/dialogues`.
 - `/map` redirige a Podcast; `/study`, `/progress` y `/semantics` redirigen a Fuentes o Diálogos.
 - El inicio deja de ser el Oráculo y pasa a ser la entrada del espacio de trabajo.
 - Los diálogos se pueden guardar en la cuenta desde `/dialogues`.
+- `/account` reúne perfil, filosofía preferida, seguridad, diálogos guardados y borrado de datos.
 - `/podcast` convierte los diálogos guardados en episodios resumidos por IA. El resumen se cachea
   en `localStorage` por cuenta y se puede escuchar con `speechSynthesis`. Si no hay proveedor de IA,
   se genera un resumen local extractivo.
@@ -41,7 +42,7 @@ cuenta:
 
 ### Evidencia
 
-- `npx vitest run`: **28 archivos, 155 tests, 0 fallos**.
+- `npx vitest run`: **29 archivos, 157 tests, 0 fallos**.
 - `npx tsc --noEmit`: 0 errores.
 - `npm run build`: correcto.
 - **Nivel 3** en pasarela, semántica, evals, worker, borrado y accesibilidad automatizada.

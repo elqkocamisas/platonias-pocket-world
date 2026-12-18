@@ -8,16 +8,43 @@ export const getAccount = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     setResponseHeader("Cache-Control", "no-store");
-    const [profile, role] = await Promise.all([
+    const [profileResult, role] = await Promise.all([
       context.supabase
         .from("profiles")
         .select("display_name, email, preferred_philosophy")
         .eq("id", context.userId)
-        .single(),
+        .maybeSingle(),
       context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" }),
     ]);
-    if (profile.error || role.error) throw new Error("No se pudo cargar tu cuenta.");
-    return { profile: profile.data, isAdmin: role.data === true };
+    if (profileResult.error || role.error) throw new Error("No se pudo cargar tu cuenta.");
+
+    let profile = profileResult.data;
+    if (!profile) {
+      const claims = context.claims as {
+        email?: string;
+        user_metadata?: { display_name?: string };
+      };
+      const email = claims.email ?? "";
+      const displayName =
+        claims.user_metadata?.display_name?.trim() || email.split("@")[0] || "Lector";
+      const { error: createError } = await context.supabase.from("profiles").upsert(
+        {
+          id: context.userId,
+          email,
+          display_name: displayName.slice(0, 80),
+          preferred_philosophy: "miedo",
+        },
+        { onConflict: "id" },
+      );
+      if (createError) throw new Error("No se pudo crear tu perfil.");
+      profile = {
+        display_name: displayName.slice(0, 80),
+        email,
+        preferred_philosophy: "miedo",
+      };
+    }
+
+    return { profile, isAdmin: role.data === true };
   });
 
 export const updateProfile = createServerFn({ method: "POST" })
@@ -32,10 +59,7 @@ export const updateProfile = createServerFn({ method: "POST" })
       .eq("active", true)
       .single();
     if (philosophy.error) throw new Error("Elige una filosofía disponible.");
-    const { error } = await context.supabase
-      .from("profiles")
-      .update(data)
-      .eq("id", context.userId);
+    const { error } = await context.supabase.from("profiles").update(data).eq("id", context.userId);
     if (error) throw new Error("No se pudo guardar tu perfil.");
     return { ok: true };
   });

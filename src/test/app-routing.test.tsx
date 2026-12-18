@@ -43,8 +43,19 @@ describe("App routing", () => {
     expect(router.matchRoutes("/podcast").at(-1)?.routeId).toBe("/podcast");
   });
 
-  it("expone Fuentes, Diálogos y Podcast en la navegación", () => {
-    expect(WORKSPACE_TABS.map((tab) => tab.to)).toEqual(["/sources", "/dialogues", "/podcast"]);
+  it("registra la ruta protegida de cuenta", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    expect(router.matchRoutes("/account").at(-1)?.routeId).toBe("/_authenticated/account");
+  });
+
+  it("expone Fuentes, Diálogos, Podcast y Cuenta en la navegación", () => {
+    expect(WORKSPACE_TABS.map((tab) => tab.to)).toEqual([
+      "/sources",
+      "/dialogues",
+      "/podcast",
+      "/account",
+    ]);
     expect(WORKSPACE_TABS.map((tab) => tab.to)).not.toContain("/map");
   });
 });

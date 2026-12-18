@@ -54,6 +54,7 @@ function AccountPage() {
   const [philosophy, setPhilosophy] = useState("miedo");
   const [confirmWipe, setConfirmWipe] = useState(false);
   const [wiping, setWiping] = useState(false);
+  const [resettingPassword, setResettingPassword] = useState(false);
 
   const account = useQuery({
     queryKey: ["account"],
@@ -121,11 +122,26 @@ function AccountPage() {
     }
   };
 
-  const signOut = async () => {
+  const signOut = async (scope: "local" | "global" = "local") => {
     await queryClient.cancelQueries();
     queryClient.clear();
-    await supabase.auth.signOut();
+    await supabase.auth.signOut({ scope });
     await navigate({ to: "/auth", search: { redirect: "/account" }, replace: true });
+  };
+
+  const sendPasswordReset = async () => {
+    const email = account.data?.profile.email ?? session?.user.email;
+    if (!email) {
+      toast.error("No se pudo leer el correo de tu cuenta.");
+      return;
+    }
+    setResettingPassword(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+    setResettingPassword(false);
+    if (error) toast.error("No se pudo enviar el enlace de cambio de contraseña.");
+    else toast.success("Revisa tu correo para cambiar la contraseña.");
   };
 
   return (
@@ -189,6 +205,34 @@ function AccountPage() {
           {profileMutation.isPending ? "Guardando…" : "Guardar cambios"}
         </button>
       </form>
+
+      <section className="mt-8 rounded-xl border border-line bg-surface p-5">
+        <h2 className="font-serif text-2xl text-foreground">Seguridad</h2>
+        <p className="mt-2 font-serif text-base leading-relaxed text-muted-foreground">
+          Tu cuenta usa el correo{" "}
+          <strong className="text-foreground">
+            {account.data?.profile.email ?? session?.user.email}
+          </strong>
+          . Puedes cambiar la contraseña desde el enlace que te enviaremos.
+        </p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => void sendPasswordReset()}
+            disabled={resettingPassword}
+            className="rounded-md border border-gold/30 px-4 py-2 font-mono text-xs text-gold transition-colors hover:bg-gold/10 disabled:opacity-60"
+          >
+            {resettingPassword ? "Enviando…" : "Cambiar contraseña"}
+          </button>
+          <button
+            type="button"
+            onClick={() => void signOut("global")}
+            className="rounded-md border border-line px-4 py-2 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
+          >
+            Cerrar sesión en todos los dispositivos
+          </button>
+        </div>
+      </section>
 
       <section className="mt-8">
         <h2 className="font-serif text-2xl text-foreground">Diálogos guardados</h2>

@@ -1,9 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useMemo, useState } from "react";
-import type { Session } from "@supabase/supabase-js";
 
-import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/lib/auth-context";
 import {
   grantLlmConsent,
   llmConsentStatus,
@@ -12,27 +11,8 @@ import {
 } from "@/lib/llm-gateway.functions";
 import type { LlmHealth } from "./types";
 
-export function useLlmSession(): { session: Session | null; loading: boolean } {
-  const [state, setState] = useState<{ session: Session | null; loading: boolean }>({
-    session: null,
-    loading: true,
-  });
-
-  useEffect(() => {
-    let active = true;
-    void supabase.auth.getSession().then(({ data }) => {
-      if (active) setState({ session: data.session, loading: false });
-    });
-    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (active) setState({ session, loading: false });
-    });
-    return () => {
-      active = false;
-      data.subscription.unsubscribe();
-    };
-  }, []);
-
-  return state;
+export function useLlmSession() {
+  return useAuth();
 }
 
 export function useOnlineStatus(): boolean {

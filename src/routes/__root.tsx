@@ -11,6 +11,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import { AuthProvider } from "../lib/auth-provider";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { configureNativeShell } from "../lib/native";
 import { registerServiceWorker } from "../lib/pwa";
@@ -83,7 +84,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "Lagrange Workspace" },
       {
         name: "description",
-        content: "Un espacio de trabajo para tus fuentes y tus diálogos.",
+        content: "Un espacio de trabajo para tus fuentes, tus diálogos, tu podcast y tu cuenta.",
       },
       { name: "author", content: "Lagrange Workspace" },
       { name: "theme-color", content: "#121218" },
@@ -94,7 +95,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:title", content: "Lagrange Workspace" },
       {
         property: "og:description",
-        content: "Un espacio de trabajo para tus fuentes y tus diálogos.",
+        content: "Un espacio de trabajo para tus fuentes, tus diálogos, tu podcast y tu cuenta.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -159,8 +160,10 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <AuthProvider>
+        {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+        <Outlet />
+      </AuthProvider>
     </QueryClientProvider>
   );
 }

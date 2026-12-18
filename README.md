@@ -8,12 +8,14 @@ propio espacio.
 
 ## Producto
 
-La navegación se reduce a tres áreas:
+La navegación reúne tres áreas de trabajo y la cuenta:
 
 - **Fuentes** (`/sources`): extracción, fragmentación e índice BM25 en el navegador.
 - **Diálogos** (`/dialogues`): conversación con citas de las fuentes y guardado en la cuenta.
 - **Podcast** (`/podcast`): resúmenes de los diálogos guardados generados con IA, con ideas clave,
   pregunta final y reproducción por voz del navegador.
+- **Cuenta** (`/account`): perfil, filosofía preferida, diálogos guardados, seguridad y borrado de
+  datos.
 
 Las rutas antiguas `/map`, `/study`, `/progress`, `/semantics` y `/lab` redirigen a estas áreas;
 `/map` lleva a Podcast. El mapa y las funciones redundantes del oráculo ya no forman parte del
@@ -22,7 +24,7 @@ producto.
 ## SaaS y APK
 
 - Web: React + TanStack Start + Supabase, desplegada en Lovable.
-- Cuenta: autenticación y diálogos guardados por usuario en Supabase.
+- Cuenta: autenticación con correo o Google, perfil, diálogos guardados y seguridad en Supabase.
 - Fuentes: corpus local en IndexedDB, separado por cuenta; no se suben al servidor.
 - Podcast: el resumen se genera con la IA y se cachea en el navegador por cuenta y diálogo. Si el proveedor no está disponible, se usa un resumen local extractivo.
 - APK: cliente Android del mismo SaaS, no una copia independiente.
