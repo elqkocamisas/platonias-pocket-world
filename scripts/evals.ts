@@ -6,8 +6,9 @@ import { runEvals } from "../src/lib/evals/runner";
 import { callProvider, providerStatus } from "../src/lib/llm/provider.server";
 
 async function main(): Promise<void> {
-  if (!providerStatus().configured) {
-    console.error("Faltan LLM_API_KEY, LLM_BASE_URL y LLM_MODEL (o LLM_MODELS) en el servidor.");
+  const status = providerStatus();
+  if (!status.configured) {
+    console.error("La configuración externa LLM_* está incompleta.");
     process.exitCode = 1;
     return;
   }
@@ -16,7 +17,7 @@ async function main(): Promise<void> {
     provider: { complete: callProvider },
     documents: EVAL_DOCUMENTS,
     cases: EVAL_CASES,
-    providerLabel: process.env["LLM_MODEL"] ?? "proveedor-real",
+    providerLabel: status.model ?? "proveedor-real",
   });
 
   const directory = join(process.cwd(), "docs", "evals");

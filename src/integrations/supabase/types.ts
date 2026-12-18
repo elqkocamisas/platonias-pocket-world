@@ -14,6 +14,56 @@ export type Database = {
   }
   public: {
     Tables: {
+      llm_daily_usage: {
+        Row: {
+          input_chars: number
+          requests: number
+          updated_at: string
+          usage_date: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          input_chars?: number
+          requests?: number
+          updated_at?: string
+          usage_date?: string
+          user_id: string
+        }
+        Update: {
+          input_chars?: number
+          requests?: number
+          updated_at?: string
+          usage_date?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      llm_document_consent: {
+        Row: {
+          consent_version: string
+          document_id: string
+          granted_at: string
+          revoked_at: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          consent_version: string
+          document_id: string
+          granted_at?: string
+          revoked_at?: string | null
+          user_id: string
+        }
+        Update: {
+          consent_version?: string
+          document_id?: string
+          granted_at?: string
+          revoked_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       oracle_questions: {
         Row: {
           active: boolean
@@ -170,12 +220,36 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      consume_llm_quota: {
+        Args: {
+          p_chars: number
+          p_max_chars?: number
+          p_max_requests?: number
+          p_requests: number
+        }
+        Returns: {
+          allowed: boolean
+          input_chars: number
+          requests: number
+          reset_at: string
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
         }
         Returns: boolean
+      }
+      llm_schema_status: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          consent_table: boolean
+          delete_policies: boolean
+          quota_function: boolean
+          select_policies: boolean
+          usage_table: boolean
+        }[]
       }
     }
     Enums: {

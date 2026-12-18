@@ -1,3 +1,5 @@
+import { GatewayError, streamResponse } from "@lovable.dev/ai-gateway";
+
 import { LlmProviderError } from "./errors";
 import { buildPrompt } from "./prompts";
 import { DEFAULT_MAX_MODELS, DEFAULT_TIMEOUT_MS, clampPositiveInt } from "./limits";
@@ -8,12 +10,19 @@ import {
   type LlmGatewayResponse,
 } from "./types";
 
-type ProviderConfig = {
+const LOVABLE_MODEL = "openai/gpt-6-astra";
+
+type ExternalProviderConfig = {
+  kind: "external";
   apiKey: string;
   baseUrl: string;
   models: string[];
   timeoutMs: number;
 };
+
+type ProviderConfig =
+  | ExternalProviderConfig
+  | { kind: "lovable"; models: [typeof LOVABLE_MODEL] };
 
 function env(name: string): string | undefined {
   const value = process.env[name];
@@ -23,13 +32,16 @@ function env(name: string): string | undefined {
 export function readProviderConfig(): ProviderConfig | null {
   const apiKey = env("LLM_API_KEY");
   const baseUrl = env("LLM_BASE_URL");
-  if (!apiKey || !baseUrl) return null;
-
   const primary = env("LLM_MODEL");
   const rotating = (env("LLM_MODELS") ?? "")
     .split(",")
     .map((model) => model.trim())
     .filter(Boolean);
+  const hasExternalConfig = Boolean(apiKey || baseUrl || primary || rotating.length > 0);
+
+  if (!hasExternalConfig) return { kind: "lovable", models: [LOVABLE_MODEL] };
+  if (!apiKey || !baseUrl) return null;
+
   const models = [...new Set([...(primary ? [primary] : []), ...rotating])].slice(
     0,
     DEFAULT_MAX_MODELS,
@@ -37,6 +49,7 @@ export function readProviderConfig(): ProviderConfig | null {
   if (models.length === 0) return null;
 
   return {
+    kind: "external",
     apiKey,
     baseUrl: baseUrl.replace(/\/+$/, ""),
     models,
@@ -44,9 +57,17 @@ export function readProviderConfig(): ProviderConfig | null {
   };
 }
 
-export function providerStatus(): { configured: boolean; modelCount: number } {
+export function providerStatus(): {
+  configured: boolean;
+  modelCount: number;
+  model: string | null;
+} {
   const config = readProviderConfig();
-  return { configured: config !== null, modelCount: config?.models.length ?? 0 };
+  return {
+    configured: config !== null,
+    modelCount: config?.models.length ?? 0,
+    model: config?.models[0] ?? null,
+  };
 }
 
 function retryAfterMs(value: string | null): number | undefined {
@@ -93,7 +114,7 @@ function isRetiredModel(status: number, body: string): boolean {
 }
 
 async function requestModel(
-  config: ProviderConfig,
+  config: ExternalProviderConfig,
   model: string,
   request: LlmGatewayRequest,
 ): Promise<LlmGatewayResponse> {
@@ -170,10 +191,74 @@ async function requestModel(
   }
 }
 
+function mapIntegratedError(error: unknown): LlmProviderError {
+  if (error instanceof LlmProviderError) return error;
+  if (error instanceof GatewayError) {
+    const details = {
+      ...(error.httpStatus === undefined ? {} : { status: error.httpStatus }),
+    };
+    if (error.code === "rate_limited" || error.code === "payment_required") {
+      return new LlmProviderError("cuota-proveedor", "La IA integrada ha alcanzado su límite.", details);
+    }
+    if (
+      error.code === "configuration_error" ||
+      error.code === "authentication_error" ||
+      error.code === "permission_denied" ||
+      error.code === "request_rejected"
+    ) {
+      return new LlmProviderError("proveedor-ausente", "La IA integrada no está disponible.", details);
+    }
+    if (error.code === "invalid_response") {
+      return new LlmProviderError("respuesta-invalida", "La IA integrada devolvió una respuesta inválida.", details);
+    }
+    return new LlmProviderError("sin-conexion", "No se pudo completar la respuesta de IA integrada.", details);
+  }
+  return new LlmProviderError("sin-conexion", "No se pudo conectar con la IA integrada.");
+}
+
+async function requestIntegratedModel(request: LlmGatewayRequest): Promise<LlmGatewayResponse> {
+  const prompt = buildPrompt(request);
+  const startedAt = Date.now();
+  try {
+    const stream = await streamResponse({
+      model: LOVABLE_MODEL,
+      instructions: prompt.system,
+      input: [
+        {
+          role: "user",
+          content: `${prompt.user}\n\nDevuelve exclusivamente un objeto JSON válido.`,
+        },
+      ],
+      text: { format: { type: "json_object" } },
+      max_output_tokens: 1_200,
+    });
+    let content = "";
+    let refused = false;
+    for await (const event of stream) {
+      if (event.type === "response.output_text.delta") content += event.delta;
+      if (event.type === "response.refusal.delta") refused = true;
+    }
+    if (refused) {
+      throw new LlmProviderError("respuesta-invalida", "La IA integrada rechazó la solicitud.");
+    }
+    if (!content) throw new LlmProviderError("respuesta-invalida", "La respuesta está vacía.");
+    return {
+      ok: true,
+      data: parseJsonContent(content) as JsonValue,
+      model: LOVABLE_MODEL,
+      latencyMs: Math.max(0, Date.now() - startedAt),
+      promptVersion: PROMPT_VERSION,
+    };
+  } catch (error) {
+    throw mapIntegratedError(error);
+  }
+}
+
 export async function callProvider(request: LlmGatewayRequest): Promise<LlmGatewayResponse> {
   const config = readProviderConfig();
   if (!config)
     throw new LlmProviderError("proveedor-ausente", "La IA semántica no está configurada.");
+  if (config.kind === "lovable") return requestIntegratedModel(request);
 
   let lastQuota: LlmProviderError | undefined;
   let lastRetired: LlmProviderError | undefined;

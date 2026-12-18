@@ -1,6 +1,9 @@
-# Trabajo pendiente
-- [x] Crear perfiles privados y permisos administrativos seguros.
-- [ ] Añadir acceso con Google y correo, y cuenta personal.
-- [ ] Añadir administración de usuarios, permisos, preguntas, filosofías y diálogos.
-- [x] Preparar sampayo@gmail.com como primer administrador cuando su correo esté verificado.
-- [ ] Comprobar acceso, privacidad, administración y navegación móvil.
+# Cierre operativo del Sistema Lagrange
+
+- [ ] Convertir `/account` en el espacio personal con perfil, documentos, diálogos, actividad y acceso desde la navegación.
+- [ ] Aplicar sin editar `supabase/migrations/20261216233000_llm_gateway.sql` y verificar objetos y RLS con dos usuarios.
+- [ ] Configurar y verificar la IA integrada de Lovable como proveedor real, conservando `LLM_*` como configuración externa opcional.
+- [ ] Desplegar `main` en `4a0ed97` y comprobar versión, acceso de administración y borradores legales.
+- [ ] Ejecutar pruebas, comprobación de tipos, build y evals reales; archivar el JSON solo si es real y no contiene datos sensibles.
+- [ ] Ejecutar el recorrido funcional con una fuente sintética real de 10–20 páginas, incluidos consentimiento, citas, revocación y respaldo local.
+- [ ] Actualizar ESTADO, DICTAMEN y AUDITORIA-FINAL únicamente con evidencia obtenida; mantener NO-GO si quedan bloqueos.

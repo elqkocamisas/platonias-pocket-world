@@ -22,6 +22,20 @@
       "when": 1797379953537,
       "tag": "0002_assign_verified_initial_admin",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797465773974,
+      "tag": "0003_apply_existing_llm_gateway",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797466263459,
+      "tag": "0004_fix_llm_quota_ambiguity",
+      "breakpoints": true
     }
   ]
 }
