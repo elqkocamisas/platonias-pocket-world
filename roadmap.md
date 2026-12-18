@@ -1,5 +1,6 @@
 # Cierre operativo del Sistema Lagrange
 
+- [ ] Convertir `/account` en el espacio personal con perfil, documentos, diálogos, actividad y acceso desde la navegación.
 - [ ] Aplicar sin editar `supabase/migrations/20261216233000_llm_gateway.sql` y verificar objetos y RLS con dos usuarios.
 - [ ] Configurar y verificar la IA integrada de Lovable como proveedor real, conservando `LLM_*` como configuración externa opcional.
 - [ ] Desplegar `main` en `4a0ed97` y comprobar versión, acceso de administración y borradores legales.
