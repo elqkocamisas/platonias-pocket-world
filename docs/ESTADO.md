@@ -15,6 +15,8 @@ completa, sin eliminar rutas ni funciones:
   progreso y certificado.
 - Los módulos pueden fundamentar la mayéutica en las fuentes subidas: recuperación BM25 local,
   citas visibles y evaluación que exige conectar con el pasaje.
+- Las rutas de academia usan `AcademyShell`, una cáscara mínima sin navegación global; `/admin`
+  conserva `SiteShell` completo.
 - `/admin` incluye «Progreso de tutorados»: el tutor ve avance, media, cursos cerrados y última
   actividad; puede asignar cursos y reiniciar recorridos.
 - `/inicio` redirige a `/`.

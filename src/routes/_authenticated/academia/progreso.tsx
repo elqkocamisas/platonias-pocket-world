@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Award, BookOpen, GraduationCap } from "lucide-react";
+import { ArrowRight, Award, ChevronRight } from "lucide-react";
 
-import { SiteShell } from "@/components/site-shell";
+import { AcademyShell } from "@/components/academy/academy-shell";
 import { courseProgress } from "@/lib/academia/progress";
 import { useAcademy } from "@/lib/academia/use-academy";
 import { useAcademyCatalog } from "@/lib/academia/use-academy-catalog";
@@ -35,31 +35,24 @@ function AcademyProgress() {
         );
 
   return (
-    <SiteShell>
-      <section className="pt-12 sm:pt-16">
-        <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-gold">Academia</p>
-        <h1 className="mt-3 font-serif text-4xl leading-tight sm:text-5xl">Mi progreso</h1>
-        <p className="mt-3 max-w-xl font-serif text-lg text-muted-foreground">
-          Tus cursos se guardan en tu cuenta. Puedes continuar donde lo dejaste o repetir un módulo
-          para mejorar la nota.
-        </p>
+    <AcademyShell backTo="/academia" backLabel="Academia">
+      <section className="pt-8 sm:pt-10">
+        <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-gold">Academia</p>
+        <h1 className="mt-2 font-serif text-3xl leading-tight sm:text-4xl">Tu progreso</h1>
 
-        <div className="mt-7 grid grid-cols-3 gap-2">
-          {[
-            [enrolled.length, "cursos"],
-            [totalLessons, "módulos"],
-            [`${average}/100`, "media"],
-          ].map(([value, label]) => (
-            <div
-              key={label}
-              className="rounded-xl border border-line bg-surface px-3 py-4 text-center"
-            >
-              <p className="font-serif text-3xl text-gold">{value}</p>
-              <p className="mt-1 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-                {label}
-              </p>
-            </div>
-          ))}
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+          <span>
+            <span className="font-serif text-2xl text-gold">{enrolled.length}</span> cursos
+          </span>
+          <span aria-hidden="true">·</span>
+          <span>
+            <span className="font-serif text-2xl text-gold">{totalLessons}</span> módulos
+          </span>
+          <span aria-hidden="true">·</span>
+          <span>
+            <span className="font-serif text-2xl text-gold">{average}</span> media
+          </span>
+          {syncing ? <span className="text-gold">Guardando…</span> : null}
         </div>
 
         {error ? (
@@ -67,104 +60,78 @@ function AcademyProgress() {
             {error}
           </p>
         ) : null}
-        {syncing ? (
-          <p className="mt-4 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-            Sincronizando…
-          </p>
-        ) : null}
       </section>
 
       {!ready ? (
-        <p className="mt-12 text-center font-mono text-xs uppercase tracking-widest text-muted-foreground">
-          Cargando tu academia…
+        <p className="mt-12 text-center font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+          Cargando…
         </p>
       ) : enrolled.length === 0 ? (
-        <section className="mt-12 rounded-xl border border-line bg-surface p-6 text-center">
-          <GraduationCap className="mx-auto h-8 w-8 text-gold" aria-hidden="true" />
-          <h2 className="mt-3 font-serif text-2xl text-foreground">Todavía no hay cursos</h2>
-          <p className="mx-auto mt-2 max-w-md font-serif text-base text-muted-foreground">
-            Elige un itinerario, inscríbete y empieza por el módulo que más te interese.
+        <section className="mt-8 rounded-xl border border-line bg-surface p-6 text-center">
+          <p className="font-serif text-lg text-foreground">Todavía no hay cursos.</p>
+          <p className="mt-1 font-serif text-sm text-muted-foreground">
+            Elige un itinerario y empieza por el primer módulo.
           </p>
           <Link
             to="/academia"
-            className="mt-5 inline-flex items-center gap-2 rounded-md bg-primary px-5 py-3 font-serif text-lg text-primary-foreground"
+            className="mt-4 inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-2.5 font-mono text-[11px] text-primary-foreground"
           >
-            Explorar la academia
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            Ver cursos
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
         </section>
       ) : (
-        <section className="mt-10 space-y-3">
-          {enrolled.map(({ course, progress }) => (
-            <article key={course.id} className="rounded-xl border border-line bg-surface p-5">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <Link
-                    to="/academia/$courseId"
-                    params={{ courseId: course.id }}
-                    className="font-serif text-2xl text-foreground hover:text-gold"
-                  >
-                    {course.title}
-                  </Link>
-                  <p className="mt-1 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-                    {progress.completed}/{progress.total} módulos · media {progress.averageScore}
-                    /100
-                  </p>
-                </div>
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-gold/30 bg-gold/10 text-gold">
-                  {progress.completedAll ? (
-                    <Award className="h-4 w-4" aria-hidden="true" />
-                  ) : (
-                    <BookOpen className="h-4 w-4" aria-hidden="true" />
-                  )}
-                </span>
-              </div>
+        <section className="mt-6">
+          <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
+            {enrolled.map(({ course, progress }) => (
+              <li key={course.id}>
+                <Link
+                  to="/academia/$courseId"
+                  params={{ courseId: course.id }}
+                  className="flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-accent/60"
+                >
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-line text-gold">
+                    {progress.completedAll ? (
+                      <Award className="h-4 w-4" aria-hidden="true" />
+                    ) : (
+                      <span className="font-mono text-[10px]">{progress.percent}%</span>
+                    )}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-serif text-lg text-foreground">
+                      {course.title}
+                    </span>
+                    <span className="mt-0.5 block font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                      {progress.completed}/{progress.total} módulos · media {progress.averageScore}
+                      /100
+                    </span>
+                    <span className="mt-2 block h-1 overflow-hidden rounded-full bg-line">
+                      <span
+                        className="block h-full rounded-full bg-gold"
+                        style={{ width: `${progress.percent}%` }}
+                      />
+                    </span>
+                  </span>
+                  <ChevronRight
+                    className="h-4 w-4 shrink-0 text-muted-foreground"
+                    aria-hidden="true"
+                  />
+                </Link>
+              </li>
+            ))}
+          </ul>
 
-              <div className="mt-4 h-2 overflow-hidden rounded-full bg-line">
-                <div
-                  className="h-full rounded-full bg-gold transition-[width]"
-                  style={{ width: `${progress.percent}%` }}
-                />
-              </div>
-
-              <div className="mt-4 flex flex-wrap items-center gap-3">
-                {progress.nextLesson ? (
-                  <Link
-                    to="/academia/$courseId/$lessonId"
-                    params={{ courseId: course.id, lessonId: progress.nextLesson.id }}
-                    className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2.5 font-serif text-base text-primary-foreground"
-                  >
-                    Continuar: {progress.nextLesson.title}
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
-                ) : null}
-                {progress.completedAll ? (
-                  <Link
-                    to="/academia/certificado/$courseId"
-                    params={{ courseId: course.id }}
-                    className="inline-flex items-center gap-2 rounded-md border border-gold/30 px-4 py-2.5 font-serif text-base text-gold"
-                  >
-                    Ver certificado
-                  </Link>
-                ) : null}
-              </div>
-            </article>
-          ))}
-
-          {completedCourses.length > 0 ? (
-            <p className="pt-2 text-center font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+            <span>
               {completedCourses.length} curso{completedCourses.length === 1 ? "" : "s"} completado
               {completedCourses.length === 1 ? "" : "s"}
-            </p>
-          ) : null}
+            </span>
+            <Link to="/academia" className="text-gold hover:underline">
+              Ver todos
+            </Link>
+          </div>
         </section>
       )}
-
-      <div className="mt-8 text-center">
-        <Link to="/academia" className="font-mono text-xs text-gold hover:underline">
-          Ver todos los cursos
-        </Link>
-      </div>
-    </SiteShell>
+    </AcademyShell>
   );
 }

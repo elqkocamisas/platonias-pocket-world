@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Award, Printer } from "lucide-react";
 
-import { SiteShell } from "@/components/site-shell";
+import { AcademyShell } from "@/components/academy/academy-shell";
 import { findCourse } from "@/lib/academia/catalog";
 import { certificateCode, courseProgress } from "@/lib/academia/progress";
 import { useAcademy } from "@/lib/academia/use-academy";
@@ -29,11 +29,11 @@ function CertificatePage() {
 
   if (!course || !ready) {
     return (
-      <SiteShell>
+      <AcademyShell backTo="/academia/progreso" backLabel="Progreso">
         <p className="pt-20 text-center font-mono text-xs uppercase tracking-widest text-muted-foreground">
           {course ? "Cargando tu certificado…" : "Curso no encontrado."}
         </p>
-      </SiteShell>
+      </AcademyShell>
     );
   }
 
@@ -41,7 +41,7 @@ function CertificatePage() {
   const enrollment = state.enrollments[course.id];
   if (!progress.completedAll || !enrollment || !session) {
     return (
-      <SiteShell>
+      <AcademyShell backTo="/academia/progreso" backLabel="Progreso">
         <section className="pt-16 text-center">
           <Award className="mx-auto h-10 w-10 text-gold" aria-hidden="true" />
           <h1 className="mt-4 font-serif text-4xl text-foreground">Certificado pendiente</h1>
@@ -57,7 +57,7 @@ function CertificatePage() {
             Volver al curso
           </Link>
         </section>
-      </SiteShell>
+      </AcademyShell>
     );
   }
 
@@ -77,7 +77,7 @@ function CertificatePage() {
   const code = certificateCode(course.id, session.user.id);
 
   return (
-    <SiteShell>
+    <AcademyShell backTo="/academia/progreso" backLabel="Progreso">
       <section className="pt-10 sm:pt-14">
         <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
           <Link
@@ -153,6 +153,6 @@ function CertificatePage() {
           </Link>
         </div>
       </section>
-    </SiteShell>
+    </AcademyShell>
   );
 }

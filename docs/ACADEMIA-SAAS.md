@@ -26,6 +26,16 @@ herramientas siguen disponibles en segundo plano.
 - **Certificado:** se emite en el cliente cuando los tres módulos están cerrados. Incluye nombre,
   curso, fecha, media y código `LGR-<curso>-<usuario>`.
 
+## UI mínima de la academia
+
+Las rutas `/academia`, el detalle de curso, la lección, el progreso y el certificado usan
+`AcademyShell`: una cabecera de una línea, sin la navegación global de cinco pestañas, y un pie
+discreto con Fuentes, Diálogos y Cuenta. El objetivo es que el tutorado vea una sola tarea: el
+módulo que tiene delante.
+
+El panel de administración (`/admin`) queda fuera de esta cáscara y conserva `SiteShell` con todas
+sus pestañas, porque el tutor necesita la vista completa de usuarios, progreso y contenido.
+
 ## RAG en los módulos
 
 La academia no obliga a usar fuentes, pero cuando hay corpus activo cada módulo puede fundamentarse

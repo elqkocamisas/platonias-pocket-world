@@ -3,7 +3,7 @@ import { ArrowRight, CheckCircle2, CircleAlert, Clock, RotateCcw } from "lucide-
 import { useMemo, useState } from "react";
 
 import { RagLessonPanel } from "@/components/academy/rag-lesson-panel";
-import { SiteShell } from "@/components/site-shell";
+import { AcademyShell } from "@/components/academy/academy-shell";
 import { findCourse, findLesson } from "@/lib/academia/catalog";
 import { courseProgress } from "@/lib/academia/progress";
 import {
@@ -54,7 +54,7 @@ function LessonPage() {
 
   if (!course || !lesson) {
     return (
-      <SiteShell>
+      <AcademyShell backTo="/academia" backLabel="Academia">
         <section className="pt-20 text-center">
           <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-gold">Academia</p>
           <h1 className="mt-4 font-serif text-4xl text-foreground">Módulo no encontrado</h1>
@@ -65,7 +65,7 @@ function LessonPage() {
             Volver al catálogo
           </Link>
         </section>
-      </SiteShell>
+      </AcademyShell>
     );
   }
 
@@ -93,17 +93,17 @@ function LessonPage() {
 
   if (!ready) {
     return (
-      <SiteShell>
+      <AcademyShell backTo="/academia" backLabel="Academia">
         <p className="pt-20 text-center font-mono text-xs uppercase tracking-widest text-muted-foreground">
           Cargando tu progreso…
         </p>
-      </SiteShell>
+      </AcademyShell>
     );
   }
 
   if (!progress.enrolled) {
     return (
-      <SiteShell>
+      <AcademyShell backTo="/academia" backLabel="Academia">
         <section className="pt-16 text-center">
           <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-gold">Módulo</p>
           <h1 className="mt-4 font-serif text-4xl text-foreground">{lesson.title}</h1>
@@ -128,12 +128,12 @@ function LessonPage() {
             </Link>
           </div>
         </section>
-      </SiteShell>
+      </AcademyShell>
     );
   }
 
   return (
-    <SiteShell>
+    <AcademyShell backTo="/academia" backLabel="Academia">
       <section className="pt-10 sm:pt-14">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
@@ -156,7 +156,7 @@ function LessonPage() {
         </h1>
         <p className="mt-3 font-serif text-xl text-muted-foreground">{lesson.summary}</p>
 
-        <div className="mt-8 space-y-4 rounded-xl border border-line bg-surface p-5">
+        <div className="mt-6 space-y-3">
           {lesson.reading.map((paragraph, index) => (
             <p
               key={index}
@@ -176,7 +176,7 @@ function LessonPage() {
           citations={citations}
         />
 
-        <section className="mt-8 rounded-xl border border-gold/25 bg-gold/5 p-5">
+        <section className="mt-6 rounded-xl border border-gold/25 bg-gold/5 p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-gold">Ejercicio</p>
             {citations.length > 0 ? (
@@ -313,6 +313,6 @@ function LessonPage() {
           </Link>
         </div>
       </section>
-    </SiteShell>
+    </AcademyShell>
   );
 }
