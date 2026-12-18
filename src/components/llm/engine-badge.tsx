@@ -32,7 +32,7 @@ export function EngineBadge({ documentId }: EngineBadgeProps) {
     reason = "Sin conexión: todo se queda en tu dispositivo.";
   } else if (!session) {
     reason = "Inicia sesión para poder autorizar la IA semántica.";
-    action = { label: "Iniciar sesión", to: "/auth", search: { redirect: "/study" } };
+    action = { label: "Iniciar sesión", to: "/auth", search: { redirect: "/dialogues" } };
   } else if (health.isError) {
     reason = "No se pudo comprobar el servidor; el motor local sigue disponible.";
     action = { label: "Ver diagnóstico", to: "/account" };

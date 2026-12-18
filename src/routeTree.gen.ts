@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as DialoguesRouteImport } from './routes/dialogues'
 import { Route as LabRouteImport } from './routes/lab'
 import { Route as MapRouteImport } from './routes/map'
 import { Route as PrivacidadRouteImport } from './routes/privacidad'
@@ -37,6 +38,11 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DialoguesRoute = DialoguesRouteImport.update({
+  id: '/dialogues',
+  path: '/dialogues',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LabRoute = LabRouteImport.update({
@@ -103,6 +109,7 @@ const AuthenticatedAdminEvalsRoute = AuthenticatedAdminEvalsRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/dialogues': typeof DialoguesRoute
   '/lab': typeof LabRoute
   '/map': typeof MapRoute
   '/privacidad': typeof PrivacidadRoute
@@ -119,6 +126,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/dialogues': typeof DialoguesRoute
   '/lab': typeof LabRoute
   '/map': typeof MapRoute
   '/privacidad': typeof PrivacidadRoute
@@ -137,6 +145,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/dialogues': typeof DialoguesRoute
   '/lab': typeof LabRoute
   '/map': typeof MapRoute
   '/privacidad': typeof PrivacidadRoute
@@ -155,6 +164,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/dialogues'
     | '/lab'
     | '/map'
     | '/privacidad'
@@ -171,6 +181,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/dialogues'
     | '/lab'
     | '/map'
     | '/privacidad'
@@ -188,6 +199,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/dialogues'
     | '/lab'
     | '/map'
     | '/privacidad'
@@ -206,6 +218,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  DialoguesRoute: typeof DialoguesRoute
   LabRoute: typeof LabRoute
   MapRoute: typeof MapRoute
   PrivacidadRoute: typeof PrivacidadRoute
@@ -238,6 +251,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dialogues': {
+      id: '/dialogues'
+      path: '/dialogues'
+      fullPath: '/dialogues'
+      preLoaderRoute: typeof DialoguesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/lab': {
@@ -355,6 +375,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  DialoguesRoute: DialoguesRoute,
   LabRoute: LabRoute,
   MapRoute: MapRoute,
   PrivacidadRoute: PrivacidadRoute,

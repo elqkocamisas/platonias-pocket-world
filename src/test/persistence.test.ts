@@ -20,6 +20,7 @@ import {
   type RagDocument,
 } from "@/lib/rag";
 import {
+  clearDocuments,
   listDocuments,
   removeDocumentWithData,
   resetRagStoreForTests,
@@ -184,6 +185,21 @@ describe("persistencia real con IndexedDB", () => {
     expect((await loadAcademyData()).concepts).toHaveLength(0);
     expect((await loadSemanticData(document.id)).sections).toHaveLength(0);
     expect((await loadSemanticData(document.id)).jobs).toHaveLength(0);
+  });
+
+  it("separa el corpus local por espacio de usuario", async () => {
+    const first = makeDocument("doc-usuario-a");
+    const second = { ...makeDocument("doc-usuario-b"), name: "Otra fuente" };
+
+    await saveDocument(first, "user-a");
+    await saveDocument(second, "user-b");
+
+    expect((await listDocuments("user-a")).map((item) => item.id)).toEqual(["doc-usuario-a"]);
+    expect((await listDocuments("user-b")).map((item) => item.id)).toEqual(["doc-usuario-b"]);
+
+    await clearDocuments("user-a");
+    expect(await listDocuments("user-a")).toHaveLength(0);
+    expect(await listDocuments("user-b")).toHaveLength(1);
   });
 
   it("elimina la semántica al eliminar la fuente", async () => {

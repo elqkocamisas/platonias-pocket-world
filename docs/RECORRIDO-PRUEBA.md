@@ -1,4 +1,4 @@
-# Recorrido de prueba: PWA y APK
+# Recorrido de prueba: SaaS, PWA y APK
 
 Este documento separa lo comprobado de lo que sigue pendiente. No se debe marcar una casilla de
 dispositivo sin haberla ejecutado en un dispositivo real.
@@ -7,32 +7,40 @@ dispositivo sin haberla ejecutado en un dispositivo real.
 
 - Build de producción: `npm run build`.
 - Anotar la versión y el commit que aparecen en `/account`.
-- Tener una fuente de prueba y una cuenta con permisos de administración.
+- Tener una fuente de prueba y una cuenta de usuario.
 - Para el recorrido con IA, tener proveedor real y migración aplicada. Sin eso, probar solo el
-  modo local.
+  diálogo local.
+
+## Web SaaS
+
+1. Abrir la URL de producción.
+2. Entrar o crear una cuenta.
+3. Abrir **Fuentes**, subir un texto y comprobar que aparece en la lista.
+4. Abrir **Diálogos**, preguntar sobre el texto y comprobar que la respuesta cita el pasaje.
+5. Pulsar **Guardar en mi cuenta** y verificar que el diálogo aparece en `/account`.
+6. Comprobar que `/map`, `/study`, `/progress`, `/semantics` y `/lab` redirigen a Fuentes o
+   Diálogos.
+7. Comprobar que la navegación solo muestra **Fuentes** y **Diálogos**.
+8. Activar **Reducir movimiento** en Ajustes de accesibilidad y verificar que las transiciones no
+   se animan.
 
 ## PWA en iPhone
 
 1. Abrir la URL de producción en Safari.
 2. Tocar **Compartir** → **Añadir a la pantalla de inicio**.
 3. Abrir el icono instalado y comprobar que se abre a pantalla completa.
-4. Entrar en **Fuentes**, subir un texto y comprobar que aparece en la lista.
-5. Poner el dispositivo en modo avión y abrir **Estudio**; el material ya cargado debe seguir
-   disponible.
-6. Volver a conectar, abrir **Cuenta** y comprobar versión y commit.
-7. Activar **Reducir movimiento** en Ajustes de accesibilidad y verificar que las transiciones no
-   se animan.
+4. Repetir el recorrido web de Fuentes y Diálogos.
 
 ## PWA en Android
 
 1. Abrir la URL en Chrome.
-2. Usar el aviso de instalación o el menú **Instalar aplicación**.
-3. Repetir los pasos 3–7 del recorrido de iPhone.
+2. Usar el menú **Instalar aplicación**.
+3. Repetir el recorrido de iPhone.
 4. Comprobar que el icono aparece en la pantalla de inicio y que no abre una pestaña normal.
 
 ## APK
 
-El APK es una vía alternativa, no la entrega principal.
+El APK es el cliente Android del SaaS, no la entrega principal.
 
 ```bash
 npm run android:apk
@@ -44,20 +52,22 @@ hasta tener la evidencia.
 
 ## Recorrido funcional mínimo
 
-| Paso | Qué mirar | Estado |
-|---|---|---|
-| Subir fuente | Texto, caracteres y fragmentos | Pendiente de dispositivo |
-| Consentimiento | Se puede revocar y el modo local sigue | Pendiente de dispositivo |
-| Semántica | Tramos, progreso, pausa y reanudación | Probado con proveedor falso |
-| Mayéutica | Pregunta anclada y cita verificada | Probado con proveedor falso |
-| Evals | `/admin/evals` solo para administrador | Probado en tests |
-| Borrado | Fuente, semántica y datos de IA | Probado con IndexedDB real |
-| Instalación | Icono y modo standalone | Pendiente de dispositivo |
-| Accesibilidad | Movimiento reducido | Implementado, pendiente de dispositivo |
+| Paso          | Qué mirar                                                | Estado                                 |
+| ------------- | -------------------------------------------------------- | -------------------------------------- |
+| Sesión        | `/sources` y `/dialogues` redirigen a `/auth` sin sesión | Pendiente de dispositivo               |
+| Subir fuente  | Texto, caracteres y fragmentos                           | Pendiente de dispositivo               |
+| Diálogo       | Pregunta anclada y cita verificada                       | Probado con tests locales              |
+| Guardado      | El diálogo aparece en `/account`                         | Pendiente de proveedor real            |
+| Navegación    | Solo Fuentes y Diálogos; sin Mapa                        | Probado en tests                       |
+| Redirecciones | Rutas antiguas llevan a Fuentes o Diálogos               | Pendiente de dispositivo               |
+| Borrado       | Fuente y datos de IA                                     | Probado con IndexedDB real             |
+| APK           | Icono, sesión y carga del SaaS                           | Pendiente de dispositivo               |
+| Accesibilidad | Movimiento reducido                                      | Implementado, pendiente de dispositivo |
 
 ## Evidencia que hay que archivar
 
 - Captura de `/account` con versión y commit.
 - Captura del icono instalado en iPhone y Android.
+- Captura de un diálogo guardado en la cuenta.
 - Resultado de `npm run eval` con proveedor real.
 - Nota con modelo, fecha y límites usados.

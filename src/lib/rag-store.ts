@@ -11,15 +11,25 @@ import {
 } from "./rag";
 import { MAX_DOC_CHARS, detectKind, extractTextFromFile, isSupportedFile } from "./rag-files";
 import { deleteDocumentSemantics } from "./semantics/store";
+import { useLlmSession } from "./llm/hooks";
 
-const DB_NAME = "lagrange-corpus";
+const DB_PREFIX = "lagrange-corpus";
+const DEFAULT_SCOPE = "local";
 const STORE_NAME = "documents";
 const DB_VERSION = 1;
 const ENABLED_KEY = "lagrange-corpus-enabled";
 export const MAX_DOCUMENTS = 12;
 
-let memoryDocuments: RagDocument[] = [];
-let databasePromise: Promise<IDBDatabase> | null = null;
+const memoryDocuments = new Map<string, RagDocument[]>();
+const databasePromises = new Map<string, Promise<IDBDatabase>>();
+
+function databaseName(scope: string): string {
+  return scope === DEFAULT_SCOPE ? DB_PREFIX : `${DB_PREFIX}-${scope}`;
+}
+
+function memoryFor(scope: string): RagDocument[] {
+  return memoryDocuments.get(scope) ?? [];
+}
 
 export type UploadStage = "leyendo" | "indexando";
 
@@ -38,36 +48,38 @@ function hasIndexedDb(): boolean {
   return typeof indexedDB !== "undefined";
 }
 
-function openDatabase(): Promise<IDBDatabase> {
+function openDatabase(scope: string): Promise<IDBDatabase> {
   if (!hasIndexedDb()) {
     return Promise.reject(new Error("Este navegador no permite guardar las fuentes."));
   }
 
-  if (!databasePromise) {
-    databasePromise = new Promise((resolve, reject) => {
-      const request = indexedDB.open(DB_NAME, DB_VERSION);
-      request.onupgradeneeded = () => {
-        const database = request.result;
-        if (!database.objectStoreNames.contains(STORE_NAME)) {
-          database.createObjectStore(STORE_NAME, { keyPath: "id" });
-        }
-      };
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => {
-        databasePromise = null;
-        reject(request.error ?? new Error("No se pudo abrir el almacén local del corpus."));
-      };
-    });
-  }
+  const existing = databasePromises.get(scope);
+  if (existing) return existing;
 
-  return databasePromise;
+  const promise = new Promise<IDBDatabase>((resolve, reject) => {
+    const request = indexedDB.open(databaseName(scope), DB_VERSION);
+    request.onupgradeneeded = () => {
+      const database = request.result;
+      if (!database.objectStoreNames.contains(STORE_NAME)) {
+        database.createObjectStore(STORE_NAME, { keyPath: "id" });
+      }
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => {
+      databasePromises.delete(scope);
+      reject(request.error ?? new Error("No se pudo abrir el almacén local del corpus."));
+    };
+  });
+  databasePromises.set(scope, promise);
+  return promise;
 }
 
 async function withStore<T>(
+  scope: string,
   mode: IDBTransactionMode,
   run: (store: IDBObjectStore) => IDBRequest<T>,
 ): Promise<T> {
-  const database = await openDatabase();
+  const database = await openDatabase(scope);
 
   return new Promise<T>((resolve, reject) => {
     const transaction = database.transaction(STORE_NAME, mode);
@@ -103,49 +115,57 @@ function sortDocuments(documents: readonly RagDocument[]): RagDocument[] {
   return [...documents].sort((left, right) => left.addedAt.localeCompare(right.addedAt));
 }
 
-export async function listDocuments(): Promise<RagDocument[]> {
-  if (!hasIndexedDb()) return sortDocuments(memoryDocuments);
+export async function listDocuments(scope = DEFAULT_SCOPE): Promise<RagDocument[]> {
+  if (!hasIndexedDb()) return sortDocuments(memoryFor(scope));
 
   try {
-    const documents = (await withStore("readonly", (store) => store.getAll())) as RagDocument[];
+    const documents = (await withStore(scope, "readonly", (store) =>
+      store.getAll(),
+    )) as RagDocument[];
     return sortDocuments(documents);
   } catch {
-    return sortDocuments(memoryDocuments);
+    return sortDocuments(memoryFor(scope));
   }
 }
 
-export async function saveDocument(document: RagDocument): Promise<void> {
+export async function saveDocument(document: RagDocument, scope = DEFAULT_SCOPE): Promise<void> {
   if (!hasIndexedDb()) {
-    memoryDocuments = [...memoryDocuments.filter((item) => item.id !== document.id), document];
+    memoryDocuments.set(scope, [
+      ...memoryFor(scope).filter((item) => item.id !== document.id),
+      document,
+    ]);
     return;
   }
-  await withStore("readwrite", (store) => store.put(document));
+  await withStore(scope, "readwrite", (store) => store.put(document));
 }
 
-export async function deleteDocument(id: string): Promise<void> {
+export async function deleteDocument(id: string, scope = DEFAULT_SCOPE): Promise<void> {
   if (!hasIndexedDb()) {
-    memoryDocuments = memoryDocuments.filter((document) => document.id !== id);
+    memoryDocuments.set(
+      scope,
+      memoryFor(scope).filter((document) => document.id !== id),
+    );
     return;
   }
-  await withStore("readwrite", (store) => store.delete(id));
+  await withStore(scope, "readwrite", (store) => store.delete(id));
 }
 
-export async function clearDocuments(): Promise<void> {
+export async function clearDocuments(scope = DEFAULT_SCOPE): Promise<void> {
   if (!hasIndexedDb()) {
-    memoryDocuments = [];
+    memoryDocuments.set(scope, []);
     return;
   }
-  await withStore("readwrite", (store) => store.clear());
+  await withStore(scope, "readwrite", (store) => store.clear());
 }
 
-export async function removeDocumentWithData(id: string): Promise<void> {
-  await deleteDocument(id);
+export async function removeDocumentWithData(id: string, scope = DEFAULT_SCOPE): Promise<void> {
+  await deleteDocument(id, scope);
   await deleteDocumentSemantics(id).catch(() => undefined);
 }
 
 export function resetRagStoreForTests(): void {
-  memoryDocuments = [];
-  databasePromise = null;
+  memoryDocuments.clear();
+  databasePromises.clear();
 }
 
 function newId(): string {
@@ -172,14 +192,18 @@ export type RagCorpus = {
 };
 
 export function useRagCorpus(): RagCorpus {
+  const { session, loading: sessionLoading } = useLlmSession();
+  const scope = session?.user.id ?? DEFAULT_SCOPE;
   const [documents, setDocuments] = useState<RagDocument[]>([]);
   const [loading, setLoading] = useState(true);
   const [upload, setUpload] = useState<UploadState | null>(null);
 
   useEffect(() => {
+    if (sessionLoading) return;
     let cancelled = false;
+    setLoading(true);
 
-    listDocuments()
+    listDocuments(scope)
       .then((stored) => {
         if (!cancelled) setDocuments(stored);
       })
@@ -190,7 +214,7 @@ export function useRagCorpus(): RagCorpus {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [scope, sessionLoading]);
 
   const addFiles = useCallback(
     async (files: readonly File[]): Promise<AddFilesResult> => {
@@ -258,7 +282,7 @@ export function useRagCorpus(): RagCorpus {
             })),
           };
 
-          await saveDocument(document);
+          await saveDocument(document, scope);
           known.add(key);
           added.push(document);
         } catch (error) {
@@ -273,30 +297,33 @@ export function useRagCorpus(): RagCorpus {
 
       return { added: added.length, errors, warnings };
     },
-    [documents],
+    [documents, scope],
   );
 
-  const remove = useCallback(async (id: string) => {
-    await removeDocumentWithData(id);
-    setDocuments((current) => current.filter((document) => document.id !== id));
-  }, []);
+  const remove = useCallback(
+    async (id: string) => {
+      await removeDocumentWithData(id, scope);
+      setDocuments((current) => current.filter((document) => document.id !== id));
+    },
+    [scope],
+  );
 
   const clear = useCallback(async () => {
     const ids = documents.map((document) => document.id);
-    await clearDocuments();
+    await clearDocuments(scope);
     setDocuments([]);
     await Promise.all(ids.map((id) => deleteDocumentSemantics(id).catch(() => undefined)));
-  }, [documents]);
+  }, [documents, scope]);
 
   const toggle = useCallback(
     async (id: string) => {
       const current = documents.find((document) => document.id === id);
       if (!current) return;
       const updated = { ...current, active: !current.active };
-      await saveDocument(updated);
+      await saveDocument(updated, scope);
       setDocuments((items) => items.map((document) => (document.id === id ? updated : document)));
     },
-    [documents],
+    [documents, scope],
   );
 
   const index = useMemo(() => buildIndex(documents), [documents]);

@@ -2,6 +2,7 @@ import { QueryClient } from "@tanstack/react-query";
 import { createRouter, rootRouteId } from "@tanstack/react-router";
 import { describe, expect, it } from "vitest";
 
+import { WORKSPACE_TABS } from "@/components/site-shell";
 import { routeTree } from "@/routeTree.gen";
 
 // Match routes without running loaders or rendering: loaders may need a server or
@@ -28,5 +29,16 @@ describe("App routing", () => {
 
     expect(router.matchRoutes("/privacidad").at(-1)?.routeId).toBe("/privacidad");
     expect(router.matchRoutes("/terminos").at(-1)?.routeId).toBe("/terminos");
+  });
+
+  it("registra la ruta de diálogos", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    expect(router.matchRoutes("/dialogues").at(-1)?.routeId).toBe("/dialogues");
+  });
+
+  it("solo expone Fuentes y Diálogos en la navegación", () => {
+    expect(WORKSPACE_TABS.map((tab) => tab.to)).toEqual(["/sources", "/dialogues"]);
+    expect(WORKSPACE_TABS.map((tab) => tab.to)).not.toContain("/map");
   });
 });

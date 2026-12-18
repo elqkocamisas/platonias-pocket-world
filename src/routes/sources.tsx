@@ -1,10 +1,11 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowRight, Database, FileSearch, Lock, Sparkles } from "lucide-react";
+import { ArrowRight, BookOpen, Database, FileSearch, Lock } from "lucide-react";
 import { toast } from "sonner";
 
+import { supabase } from "@/integrations/supabase/client";
+
 import { CorpusList } from "@/components/corpus-list";
-import { CorpusProbe } from "@/components/corpus-probe";
 import { SiteShell } from "@/components/site-shell";
 import { SourceUploader } from "@/components/source-uploader";
 import { formatNumber } from "@/lib/format";
@@ -13,19 +14,24 @@ import { useLlmSession } from "@/lib/llm/hooks";
 import { useRagCorpus } from "@/lib/rag-store";
 
 export const Route = createFileRoute("/sources")({
+  ssr: false,
+  beforeLoad: async ({ location }) => {
+    const { data, error } = await supabase.auth.getUser();
+    if (error || !data.user) {
+      throw redirect({ to: "/auth", search: { redirect: location.href } });
+    }
+  },
   head: () => ({
     meta: [
-      { title: "Fuentes · Sistema Lagrange" },
+      { title: "Fuentes · Lagrange Workspace" },
       {
         name: "description",
-        content:
-          "Sube tus textos y haz que la mayéutica se apoye en ellos: fragmentación, recuperación y citas locales.",
+        content: "Sube tus textos y prepara el corpus que usarán tus diálogos.",
       },
-      { property: "og:title", content: "Fuentes · Sistema Lagrange" },
+      { property: "og:title", content: "Fuentes · Lagrange Workspace" },
       {
         property: "og:description",
-        content:
-          "Un corpus privado para que el Oráculo formule preguntas sobre tus propios textos.",
+        content: "Un corpus privado para conversar sobre tus propios textos.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -33,22 +39,6 @@ export const Route = createFileRoute("/sources")({
   }),
   component: Fuentes,
 });
-
-const PASOS = [
-  {
-    titulo: "Sube",
-    texto: "PDF, texto, Markdown, CSV, JSON o HTML. El archivo no sale de tu dispositivo.",
-  },
-  {
-    titulo: "Fragmenta",
-    texto: "El texto se divide en pasajes con solapamiento y se indexa con BM25 en el navegador.",
-  },
-  {
-    titulo: "Pregunta",
-    texto:
-      "El Laboratorio recupera los pasajes más relevantes y construye la pregunta sobre ellos.",
-  },
-] as const;
 
 function Fuentes() {
   const corpus = useRagCorpus();
@@ -79,12 +69,12 @@ function Fuentes() {
     <SiteShell>
       <section className="pt-10 text-center">
         <span className="inline-block rounded-full border border-gold/30 bg-gold/10 px-3 py-1 font-mono text-[11px] uppercase tracking-widest text-gold">
-          Corpus local
+          Espacio de trabajo
         </span>
-        <h1 className="mt-4 font-serif text-4xl text-foreground sm:text-5xl">Tus fuentes</h1>
+        <h1 className="mt-4 font-serif text-4xl text-foreground sm:text-5xl">Fuentes</h1>
         <p className="mx-auto mt-4 max-w-xl font-serif text-lg leading-relaxed text-muted-foreground">
-          La mayéutica deja de ser un espejo genérico. Sube los textos que te interpelan y el
-          Oráculo formulará sus preguntas sobre pasajes concretos de ellos.
+          Sube los textos que quieres trabajar. Se extraen, fragmentan e indexan en tu navegador.
+          Después podrás conversar con ellos en Diálogos.
         </p>
       </section>
 
@@ -92,8 +82,8 @@ function Fuentes() {
         <p className="flex items-start gap-2 font-mono text-[11px] leading-relaxed text-gold">
           <Lock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span>
-            RAG local y privado: la extracción, el índice y la recuperación ocurren en este
-            navegador. Tus archivos no se envían a ningún servidor ni se guardan en tu cuenta.
+            El corpus es local: la extracción, el índice y la recuperación ocurren en este
+            navegador. Tus archivos no se envían a ningún servidor.
           </span>
         </p>
       </section>
@@ -148,49 +138,42 @@ function Fuentes() {
         </div>
       </section>
 
-      <CorpusProbe index={corpus.index} />
-
       <div className="mt-8 text-center">
         <Link
-          to="/semantics"
-          className="inline-flex items-center gap-2 rounded-md border border-gold/30 px-5 py-3 font-serif text-lg text-gold transition-colors hover:bg-gold/10"
+          to="/dialogues"
+          className="inline-flex items-center gap-2 rounded-md bg-primary px-5 py-3 font-serif text-lg text-primary-foreground transition-colors hover:bg-primary/90"
         >
-          Procesar con IA semántica
+          Abrir diálogos
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Link>
       </div>
 
       <section className="mt-8 rounded-xl border border-line bg-surface p-5">
         <h2 className="flex items-center gap-2 font-serif text-2xl text-foreground">
-          <Sparkles className="h-5 w-5 text-gold" aria-hidden="true" />
+          <BookOpen className="h-5 w-5 text-gold" aria-hidden="true" />
           Cómo funciona
         </h2>
         <ol className="mt-4 space-y-3">
-          {PASOS.map((paso, index) => (
-            <li key={paso.titulo} className="flex gap-3">
+          {[
+            [
+              "Sube",
+              "PDF, texto, Markdown, CSV, JSON o HTML. El archivo no sale de tu dispositivo.",
+            ],
+            ["Fragmenta", "El texto se divide en pasajes y se indexa con BM25 en el navegador."],
+            ["Conversa", "Diálogos recupera los pasajes más relevantes y cita lo que ha leído."],
+          ].map(([title, text], index) => (
+            <li key={title} className="flex gap-3">
               <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-gold/30 bg-gold/10 font-mono text-xs text-gold">
                 {index + 1}
               </span>
               <div>
-                <h3 className="font-serif text-lg text-foreground">{paso.titulo}</h3>
-                <p className="font-serif text-base leading-snug text-muted-foreground">
-                  {paso.texto}
-                </p>
+                <h3 className="font-serif text-lg text-foreground">{title}</h3>
+                <p className="font-serif text-base leading-snug text-muted-foreground">{text}</p>
               </div>
             </li>
           ))}
         </ol>
       </section>
-
-      <div className="mt-8 text-center">
-        <Link
-          to="/lab"
-          className="inline-flex items-center gap-2 rounded-md bg-primary px-5 py-3 font-serif text-lg text-primary-foreground transition-colors hover:bg-primary/90"
-        >
-          Llevar el corpus al Laboratorio
-          <ArrowRight className="h-4 w-4" aria-hidden="true" />
-        </Link>
-      </div>
     </SiteShell>
   );
 }

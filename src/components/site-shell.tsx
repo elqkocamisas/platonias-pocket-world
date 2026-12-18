@@ -1,27 +1,12 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import {
-  Download,
-  FlaskConical,
-  GraduationCap,
-  Home,
-  Library,
-  Map as MapIcon,
-  Share,
-  TrendingUp,
-  X,
-} from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { Library, MessageCircle, User } from "lucide-react";
+import type { ReactNode } from "react";
 
 import { Toaster } from "@/components/ui/sonner";
-import { useInstallPrompt } from "@/lib/pwa";
 
-const TABS = [
-  { to: "/", label: "Inicio", Icon: Home },
-  { to: "/map", label: "Mapa", Icon: MapIcon },
-  { to: "/lab", label: "Laboratorio", Icon: FlaskConical },
+export const WORKSPACE_TABS = [
   { to: "/sources", label: "Fuentes", Icon: Library },
-  { to: "/study", label: "Estudio", Icon: GraduationCap },
-  { to: "/progress", label: "Progreso", Icon: TrendingUp },
+  { to: "/dialogues", label: "Diálogos", Icon: MessageCircle },
 ] as const;
 
 function Lambda({ className = "" }: { className?: string }) {
@@ -35,57 +20,6 @@ function Lambda({ className = "" }: { className?: string }) {
   );
 }
 
-function InstallBanner() {
-  const { canInstall, installed, platform, install } = useInstallPrompt();
-  const [dismissed, setDismissed] = useState(false);
-
-  if (installed || dismissed) return null;
-
-  const showIosHint = platform === "ios";
-  if (!showIosHint && !canInstall) return null;
-
-  return (
-    <div className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 px-4">
-      <div className="mx-auto flex max-w-md items-start gap-3 rounded-xl border border-gold/25 bg-surface-raised/95 p-4 shadow-2xl backdrop-blur">
-        <Download className="mt-0.5 h-5 w-5 shrink-0 text-gold" aria-hidden="true" />
-        <div className="min-w-0 flex-1">
-          <p className="font-serif text-base leading-snug text-foreground">
-            {showIosHint
-              ? "Añade Lagrange a tu pantalla de inicio"
-              : "Instala Sistema Lagrange en tu teléfono"}
-          </p>
-          <p className="mt-1 font-mono text-xs leading-relaxed text-muted-foreground">
-            {showIosHint
-              ? "Toca Compartir y elige «Añadir a la pantalla de inicio»."
-              : "Se abre a pantalla completa, sin pasar por la tienda."}
-          </p>
-          {showIosHint ? (
-            <p className="mt-2 flex items-center gap-1.5 font-mono text-xs text-gold">
-              <Share className="h-3.5 w-3.5" aria-hidden="true" /> Compartir
-            </p>
-          ) : (
-            <button
-              type="button"
-              onClick={() => void install()}
-              className="mt-3 inline-flex items-center rounded-md bg-primary px-3 py-1.5 font-mono text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-            >
-              Instalar
-            </button>
-          )}
-        </div>
-        <button
-          type="button"
-          onClick={() => setDismissed(true)}
-          aria-label="Cerrar aviso de instalación"
-          className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-        >
-          <X className="h-4 w-4" aria-hidden="true" />
-        </button>
-      </div>
-    </div>
-  );
-}
-
 function BottomNav() {
   const { pathname } = useLocation();
 
@@ -94,9 +28,9 @@ function BottomNav() {
       aria-label="Navegación principal"
       className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-line bg-background/95 backdrop-blur"
     >
-      <ul className="mx-auto grid max-w-md grid-cols-3 sm:grid-cols-6">
-        {TABS.map(({ to, label, Icon }) => {
-          const active = to === "/" ? pathname === "/" : pathname.startsWith(to);
+      <ul className="mx-auto grid max-w-md grid-cols-2">
+        {WORKSPACE_TABS.map(({ to, label, Icon }) => {
+          const active = pathname.startsWith(to);
           return (
             <li key={to} className="min-w-0">
               <Link
@@ -118,8 +52,6 @@ function BottomNav() {
 }
 
 export function SiteShell({ children }: { children: ReactNode }) {
-  const { canInstall, installed, platform, install } = useInstallPrompt();
-
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <header className="safe-top sticky top-0 z-30 border-b border-line bg-background/90 backdrop-blur">
@@ -129,28 +61,26 @@ export function SiteShell({ children }: { children: ReactNode }) {
             <span className="font-serif text-xl tracking-wide text-foreground">Lagrange</span>
           </Link>
 
-          <nav aria-label="Secciones" className="hidden items-center gap-6 sm:flex">
-            {TABS.map(({ to, label }) => (
-              <Link
-                key={to}
-                to={to}
-                className="font-mono text-xs uppercase tracking-widest text-muted-foreground transition-colors hover:text-gold"
-              >
-                {label}
-              </Link>
-            ))}
-          </nav>
-
-          {!installed && (canInstall || platform === "android") ? (
-            <button
-              type="button"
-              onClick={() => void install()}
-              className="hidden items-center gap-1.5 rounded-md border border-gold/30 px-3 py-1.5 font-mono text-xs text-gold transition-colors hover:bg-gold/10 sm:inline-flex"
+          <div className="flex items-center gap-5">
+            <nav aria-label="Secciones" className="flex items-center gap-5">
+              {WORKSPACE_TABS.map(({ to, label }) => (
+                <Link
+                  key={to}
+                  to={to}
+                  className="font-mono text-xs uppercase tracking-widest text-muted-foreground transition-colors hover:text-gold"
+                >
+                  {label}
+                </Link>
+              ))}
+            </nav>
+            <Link
+              to="/account"
+              aria-label="Mi cuenta"
+              className="text-muted-foreground transition-colors hover:text-gold"
             >
-              <Download className="h-3.5 w-3.5" aria-hidden="true" />
-              Instalar
-            </button>
-          ) : null}
+              <User className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
         </div>
       </header>
 
@@ -158,7 +88,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
 
       <footer className="border-t border-line px-4 pb-28 pt-8 text-center">
         <p className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
-          Sistema Lagrange · Un artefacto de resistencia cognitiva
+          Lagrange Workspace · Fuentes y diálogos
         </p>
         <p className="mt-2 font-mono text-[11px] text-muted-foreground">
           Contacto:{" "}
@@ -179,7 +109,6 @@ export function SiteShell({ children }: { children: ReactNode }) {
         </nav>
       </footer>
 
-      <InstallBanner />
       <BottomNav />
       <Toaster position="top-center" />
     </div>

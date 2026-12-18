@@ -33,8 +33,8 @@ export function SourceUploader({ corpus, compact = false }: Props) {
       if (result.added > 0) {
         setLastAdded(
           result.added === 1
-            ? "Fuente indexada. El Laboratorio ya puede citarla."
-            : `${formatNumber(result.added)} fuentes indexadas. El Laboratorio ya puede citarlas.`,
+            ? "Fuente indexada. Diálogos ya puede citarla."
+            : `${formatNumber(result.added)} fuentes indexadas. Diálogos ya puede citarlas.`,
         );
       }
     } catch {

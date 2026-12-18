@@ -36,7 +36,7 @@ export function CorpusList({ documents, onToggle, onRemove, onClear }: Props) {
   if (documents.length === 0) {
     return (
       <p className="rounded-xl border border-line bg-surface p-5 font-serif text-base leading-relaxed text-muted-foreground">
-        Todavía no hay fuentes. Sube un ensayo, un capítulo o tus propias notas para que el Oráculo
+        Todavía no hay fuentes. Sube un ensayo, un capítulo o tus propias notas para que Diálogos
         formule preguntas sobre ese material en lugar de hacerlo en abstracto.
       </p>
     );

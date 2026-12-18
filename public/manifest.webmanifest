@@ -1,7 +1,7 @@
 {
-  "name": "Sistema Lagrange",
+  "name": "Lagrange Workspace",
   "short_name": "Lagrange",
-  "description": "Un espejo crítico para examinar las contradicciones que sostienen estructuras de poder y control.",
+  "description": "Un espacio de trabajo para tus fuentes y tus diálogos.",
   "id": "/",
   "start_url": "/",
   "scope": "/",

@@ -2,6 +2,18 @@
 
 Última actualización: 2026-12-16
 
+## Reestructuración SaaS — fuentes y diálogos
+
+La app pasa de una PWA con varias secciones a un **SaaS desplegado como PaaS**, con un espacio por
+cuenta:
+
+- Navegación principal: **Fuentes** (`/sources`) y **Diálogos** (`/dialogues`).
+- `/lab` redirige a `/dialogues`.
+- `/map`, `/study`, `/progress` y `/semantics` redirigen a Fuentes o Diálogos.
+- El inicio deja de ser el Oráculo y pasa a ser la entrada del espacio de trabajo.
+- Los diálogos se pueden guardar en la cuenta desde `/dialogues`.
+- El APK deja de presentarse como contenedor de PWA y pasa a ser el cliente Android del SaaS.
+
 > **Corrección de estado (A1–A3).** Las secciones que siguen conservan el histórico de los sprints.
 > El estado vigente es el de este bloque; donde haya contradicción, manda este bloque.
 
@@ -174,7 +186,6 @@ Lovable Cloud no garantiza coste cero absoluto: la subvención Free es de 20 Clo
 - Documento sintético de 60 páginas seccionado en tramos de 8.000–10.000 caracteres.
 - Las citas almacenadas son fragmentos originales de la fuente; las inventadas se descartan y las diferencias solo de formato se mapean al original.
 - Probados 429 con `Retry-After`, caída de red, pausa por cuota, tope diario, cancelación y reanudación.
-
 
 ## Sprint 1 — Fiabilidad del núcleo
 

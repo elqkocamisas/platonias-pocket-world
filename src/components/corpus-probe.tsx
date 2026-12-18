@@ -32,7 +32,7 @@ export function CorpusProbe({ index }: Props) {
         Probar la recuperación
       </h2>
       <p className="mt-2 font-serif text-base leading-relaxed text-muted-foreground">
-        Escribe una idea y comprueba qué fragmentos recuperaría el Oráculo antes de formular la
+        Escribe una idea y comprueba qué fragmentos recuperaría Diálogos antes de formular la
         pregunta. Así ves el RAG por dentro: primero se busca, después se pregunta.
       </p>
 

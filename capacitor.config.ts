@@ -1,15 +1,15 @@
 import type { CapacitorConfig } from "@capacitor/cli";
 
-// The APK is a native shell around the deployed PWA. Keeping the remote URL as
-// the WebView origin means the app uses the same SSR, Supabase and Oracle
-// backend as the web build, instead of a second copy of the logic.
+// The APK is the Android client for the hosted Lagrange Workspace. It loads the
+// same SaaS deployment, so authentication, Supabase dialogues and the local
+// source corpus stay in one place instead of a second copy of the logic.
 const DEFAULT_SERVER_URL = "https://platonias-pocket-world.lovable.app";
 const serverUrl = (process.env["CAPACITOR_SERVER_URL"] || DEFAULT_SERVER_URL).replace(/\/+$/, "");
 const isLocal = serverUrl.startsWith("http://");
 
 const config: CapacitorConfig = {
   appId: "com.platonias.lagrange",
-  appName: "Sistema Lagrange",
+  appName: "Lagrange Workspace",
   webDir: ".output/public",
   server: {
     url: serverUrl,

@@ -80,23 +80,21 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
-      { title: "Sistema Lagrange" },
+      { title: "Lagrange Workspace" },
       {
         name: "description",
-        content:
-          "Un espejo crítico para examinar las contradicciones que sostienen estructuras de poder y control.",
+        content: "Un espacio de trabajo para tus fuentes y tus diálogos.",
       },
-      { name: "author", content: "Sistema Lagrange" },
+      { name: "author", content: "Lagrange Workspace" },
       { name: "theme-color", content: "#121218" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
       { name: "apple-mobile-web-app-title", content: "Lagrange" },
-      { property: "og:title", content: "Sistema Lagrange" },
+      { property: "og:title", content: "Lagrange Workspace" },
       {
         property: "og:description",
-        content:
-          "Un espejo crítico para examinar las contradicciones que sostienen estructuras de poder y control.",
+        content: "Un espacio de trabajo para tus fuentes y tus diálogos.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
