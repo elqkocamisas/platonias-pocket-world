@@ -23,3 +23,14 @@ export function formatDate(iso: string): string {
   if (Number.isNaN(date.getTime())) return "";
   return date.toLocaleDateString("es", { day: "2-digit", month: "short", year: "numeric" });
 }
+
+export function formatDateTime(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleString("es", {
+    day: "2-digit",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
