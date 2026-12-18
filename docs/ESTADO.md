@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Última actualización: 2026-12-16
+Última actualización: 2026-12-16 · versión 1.1.0
 
 ## Reestructuración SaaS — fuentes, diálogos y podcast
 
