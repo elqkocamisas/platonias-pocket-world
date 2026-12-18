@@ -1,8 +1,9 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { Library, MessageCircle, Podcast, User } from "lucide-react";
-import type { ReactNode } from "react";
+import { Download, Library, MessageCircle, Podcast, Share, User, X } from "lucide-react";
+import { useState, type ReactNode } from "react";
 
 import { Toaster } from "@/components/ui/sonner";
+import { useInstallPrompt } from "@/lib/pwa";
 
 export const WORKSPACE_TABS = [
   { to: "/sources", label: "Fuentes", Icon: Library },
@@ -19,6 +20,57 @@ function Lambda({ className = "" }: { className?: string }) {
     >
       λ
     </span>
+  );
+}
+
+function InstallBanner() {
+  const { canInstall, installed, platform, install } = useInstallPrompt();
+  const [dismissed, setDismissed] = useState(false);
+
+  if (installed || dismissed) return null;
+
+  const showIosHint = platform === "ios";
+  if (!showIosHint && !canInstall) return null;
+
+  return (
+    <div className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 px-4">
+      <div className="mx-auto flex max-w-md items-start gap-3 rounded-xl border border-gold/25 bg-surface-raised/95 p-4 shadow-2xl backdrop-blur">
+        <Download className="mt-0.5 h-5 w-5 shrink-0 text-gold" aria-hidden="true" />
+        <div className="min-w-0 flex-1">
+          <p className="font-serif text-base leading-snug text-foreground">
+            {showIosHint
+              ? "Añade Lagrange a tu pantalla de inicio"
+              : "Instala Lagrange Workspace en tu teléfono"}
+          </p>
+          <p className="mt-1 font-mono text-xs leading-relaxed text-muted-foreground">
+            {showIosHint
+              ? "Toca Compartir y elige «Añadir a la pantalla de inicio»."
+              : "Se abre a pantalla completa, sin pasar por la tienda."}
+          </p>
+          {showIosHint ? (
+            <p className="mt-2 flex items-center gap-1.5 font-mono text-xs text-gold">
+              <Share className="h-3.5 w-3.5" aria-hidden="true" /> Compartir
+            </p>
+          ) : (
+            <button
+              type="button"
+              onClick={() => void install()}
+              className="mt-3 inline-flex items-center rounded-md bg-primary px-3 py-1.5 font-mono text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            >
+              Instalar
+            </button>
+          )}
+        </div>
+        <button
+          type="button"
+          onClick={() => setDismissed(true)}
+          aria-label="Cerrar aviso de instalación"
+          className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+        >
+          <X className="h-4 w-4" aria-hidden="true" />
+        </button>
+      </div>
+    </div>
   );
 }
 
@@ -54,6 +106,8 @@ function BottomNav() {
 }
 
 export function SiteShell({ children }: { children: ReactNode }) {
+  const { canInstall, installed, platform, install } = useInstallPrompt();
+
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <header className="safe-top sticky top-0 z-30 border-b border-line bg-background/90 backdrop-blur">
@@ -75,6 +129,16 @@ export function SiteShell({ children }: { children: ReactNode }) {
                 </Link>
               ))}
             </nav>
+            {!installed && (canInstall || platform === "android") ? (
+              <button
+                type="button"
+                onClick={() => void install()}
+                className="hidden items-center gap-1.5 rounded-md border border-gold/30 px-3 py-1.5 font-mono text-xs text-gold transition-colors hover:bg-gold/10 sm:inline-flex"
+              >
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                Instalar
+              </button>
+            ) : null}
           </div>
         </div>
       </header>
@@ -104,6 +168,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
         </nav>
       </footer>
 
+      <InstallBanner />
       <BottomNav />
       <Toaster position="top-center" />
     </div>

@@ -42,7 +42,7 @@ cuenta:
 
 ### Evidencia
 
-- `npx vitest run`: **29 archivos, 157 tests, 0 fallos**.
+- `npx vitest run`: **30 archivos, 160 tests, 0 fallos**.
 - `npx tsc --noEmit`: 0 errores.
 - `npm run build`: correcto.
 - **Nivel 3** en pasarela, semántica, evals, worker, borrado y accesibilidad automatizada.
