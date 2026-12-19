@@ -1,6 +1,6 @@
 # Academia privada: SaaS servido como PaaS
 
-La Academia Lagrange es una academia privada con tutor. Se sirve como SaaS multiinquilino sobre una
+La Academia multidisciplinar es una academia privada con tutor. Se sirve como SaaS multiinquilino sobre una
 plataforma gestionada (PaaS): Lovable construye y publica el frontend, Supabase aporta identidad y
 persistencia, y no hay servidores que mantener. El APK abre directamente `/academia`; las demás
 herramientas siguen disponibles en segundo plano.
@@ -14,6 +14,8 @@ herramientas siguen disponibles en segundo plano.
 - **Tutorado:** cuenta normal. Solo ve su propio progreso y sus certificados.
 - **Identidad:** correo o Google mediante Supabase Auth. Todas las rutas de academia están dentro de
   `_authenticated`.
+- **Itinerarios:** el catálogo combina tres recorridos —PAU, cursos y oposiciones— con seis
+disciplinas transversales. Cada curso tiene tres módulos y certificado.
 - **Contenido:** los cursos se construyen a partir de las disciplinas y preguntas publicadas en
   la tabla histórica `philosophies` y `oracle_questions`. Si la consulta falla, se usa el catálogo estático de
   `src/lib/academia/catalog.ts`.

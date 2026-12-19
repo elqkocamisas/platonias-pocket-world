@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { CheckCircle2, ChevronRight, Clock, GraduationCap, Lock, PlayCircle } from "lucide-react";
 
 import { AcademyShell } from "@/components/academy/academy-shell";
-import { ACADEMY_COURSES, findCourse } from "@/lib/academia/catalog";
+import { ACADEMY_CATALOG, findCourse } from "@/lib/academia/catalog";
 import { courseProgress } from "@/lib/academia/progress";
 import { useAcademy } from "@/lib/academia/use-academy";
 import { useAcademyCatalog } from "@/lib/academia/use-academy-catalog";
@@ -10,7 +10,7 @@ import { useAuth } from "@/lib/auth-context";
 
 export const Route = createFileRoute("/_authenticated/academia/$courseId")({
   head: ({ params }) => {
-    const course = findCourse(ACADEMY_COURSES, params.courseId);
+    const course = findCourse(ACADEMY_CATALOG, params.courseId);
     const title = course
       ? `${course.title} · Academia multidisciplinar`
       : "Academia multidisciplinar";

@@ -3,15 +3,15 @@ import { useMemo } from "react";
 
 import { publicContentQuery } from "@/lib/content.functions";
 
-import { ACADEMY_COURSES, buildAcademyCourses } from "./catalog";
+import { ACADEMY_CATALOG, buildTeachingCatalog } from "./catalog";
 
 export function useAcademyCatalog() {
   const { data } = useQuery(publicContentQuery);
 
   return useMemo(() => {
     if (data?.disciplines.length) {
-      return buildAcademyCourses(data.disciplines, data.questions);
+      return buildTeachingCatalog(data.disciplines, data.questions);
     }
-    return ACADEMY_COURSES;
+    return ACADEMY_CATALOG;
   }, [data]);
 }

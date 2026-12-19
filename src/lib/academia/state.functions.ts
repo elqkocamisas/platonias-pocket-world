@@ -5,7 +5,7 @@ import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Database } from "@/integrations/supabase/types";
-import { ACADEMY_COURSES } from "./catalog";
+import { ACADEMY_CATALOG } from "./catalog";
 import {
   EMPTY_ACADEMY_STATE,
   courseProgress,
@@ -150,7 +150,7 @@ export const adminListAcademyProgress = createServerFn({ method: "GET" })
     return profiles.data.map((profile) => {
       const row = byUser.get(profile.id);
       const state = row ? (stateFromTurns(row.turns) ?? EMPTY_ACADEMY_STATE) : EMPTY_ACADEMY_STATE;
-      const courses = ACADEMY_COURSES.map((course) => {
+      const courses = ACADEMY_CATALOG.map((course) => {
         const progress = courseProgress(course, state);
         return progress.enrolled
           ? {
@@ -187,7 +187,7 @@ export const adminAssignAcademyCourse = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     setResponseHeader("Cache-Control", "no-store");
     await assertAdmin(context.supabase, context.userId);
-    const course = ACADEMY_COURSES.find((item) => item.id === data.course_id);
+    const course = ACADEMY_CATALOG.find((item) => item.id === data.course_id);
     if (!course) throw new Error("El curso no existe.");
 
     const existing = await findRow(context.supabase, data.user_id);

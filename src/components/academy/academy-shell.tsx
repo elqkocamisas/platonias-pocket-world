@@ -1,16 +1,21 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { ChevronLeft, User } from "lucide-react";
+import { BookOpen, ChartNoAxesColumnIncreasing, ChevronLeft, CircleUserRound } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Toaster } from "@/components/ui/sonner";
 
-function Lambda() {
+function Brand() {
   return (
-    <span
-      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-gold/40 bg-gold/10 font-serif text-sm leading-none text-gold"
-      aria-hidden="true"
-    >
-      λ
+    <span className="flex items-center gap-2">
+      <span
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary font-serif text-xl leading-none text-primary-foreground"
+        aria-hidden="true"
+      >
+        λ
+      </span>
+      <span className="hidden font-serif text-2xl font-semibold text-foreground sm:inline">
+        lagrange
+      </span>
     </span>
   );
 }
@@ -21,63 +26,68 @@ type Props = {
   backLabel?: string;
 };
 
-export function AcademyShell({ children, backTo = "/academia", backLabel = "Academia" }: Props) {
+export function AcademyShell({ children, backTo = "/academia", backLabel = "Cursos" }: Props) {
   const { pathname } = useLocation();
   const onProgress = pathname === "/academia/progreso";
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      <header className="safe-top sticky top-0 z-30 border-b border-line/80 bg-background/95 backdrop-blur print:hidden">
-        <div className="mx-auto flex max-w-2xl items-center justify-between gap-3 px-4 py-2.5">
-          <Link to={backTo} className="flex min-w-0 items-center gap-2">
-            <ChevronLeft className="h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
-            <Lambda />
-            <span className="truncate font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
-              {backLabel}
-            </span>
-          </Link>
+      <header className="safe-top sticky top-0 z-30 border-b border-line bg-background/95 backdrop-blur print:hidden">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-5 py-3 sm:px-8">
+          <div className="flex min-w-0 items-center gap-4">
+            <Link to="/" aria-label="Lagrange Academia, inicio" className="shrink-0">
+              <Brand />
+            </Link>
+            <span className="hidden h-6 w-px bg-line sm:block" aria-hidden="true" />
+            <Link
+              to={backTo}
+              className="flex min-w-0 items-center gap-1 rounded-lg px-1 py-2 font-sans text-xs font-bold text-muted-foreground transition-colors hover:text-primary"
+            >
+              <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span className="truncate">{backLabel}</span>
+            </Link>
+          </div>
 
-          <nav className="flex shrink-0 items-center gap-3" aria-label="Academia">
-            {!onProgress ? (
-              <Link
-                to="/academia/progreso"
-                className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground transition-colors hover:text-gold"
-              >
-                Progreso
-              </Link>
-            ) : (
-              <Link
-                to="/academia"
-                className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground transition-colors hover:text-gold"
-              >
-                Cursos
-              </Link>
-            )}
+          <nav className="flex shrink-0 items-center gap-1" aria-label="Academia">
+            <Link
+              to={onProgress ? "/academia" : "/academia/progreso"}
+              className="inline-flex items-center gap-2 rounded-lg px-2.5 py-2 font-sans text-xs font-bold text-muted-foreground transition-colors hover:bg-accent hover:text-primary sm:px-3"
+            >
+              {onProgress ? (
+                <BookOpen className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <ChartNoAxesColumnIncreasing className="h-4 w-4" aria-hidden="true" />
+              )}
+              <span className="hidden sm:inline">{onProgress ? "Cursos" : "Mi progreso"}</span>
+            </Link>
             <Link
               to="/account"
-              aria-label="Cuenta"
-              className="rounded-full p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-gold"
+              aria-label="Mi espacio"
+              className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-accent hover:text-primary"
             >
-              <User className="h-4 w-4" aria-hidden="true" />
+              <CircleUserRound className="h-5 w-5" aria-hidden="true" />
             </Link>
           </nav>
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-2xl flex-1 px-4 pb-16">{children}</main>
+      <main className="mx-auto w-full max-w-7xl flex-1 px-5 pb-16 sm:px-8">{children}</main>
 
-      <footer className="mx-auto flex w-full max-w-2xl items-center justify-center gap-4 px-4 pb-8 font-mono text-[10px] uppercase tracking-widest text-muted-foreground print:hidden">
-        <Link to="/sources" className="transition-colors hover:text-gold">
-          Fuentes
-        </Link>
-        <span aria-hidden="true">·</span>
-        <Link to="/dialogues" className="transition-colors hover:text-gold">
-          Diálogos
-        </Link>
-        <span aria-hidden="true">·</span>
-        <Link to="/account" className="transition-colors hover:text-gold">
-          Cuenta
-        </Link>
+      <footer className="border-t border-line bg-surface px-5 py-7 sm:px-8 print:hidden">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 font-sans text-xs font-semibold text-muted-foreground">
+          <p>Lagrange Academia · Tu aprendizaje, bien acompañado</p>
+          <nav aria-label="Herramientas de estudio" className="flex flex-wrap gap-4">
+            <Link to="/sources" className="transition-colors hover:text-primary">
+              Biblioteca
+            </Link>
+            <Link to="/dialogues" className="transition-colors hover:text-primary">
+              Tutor
+            </Link>
+            <Link to="/account" className="transition-colors hover:text-primary">
+              Mi espacio
+            </Link>
+          </nav>
+        </div>
       </footer>
 
       <Toaster position="top-center" />

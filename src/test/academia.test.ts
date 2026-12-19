@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  ACADEMY_CATALOG,
   ACADEMY_COURSES,
   buildAcademyCourses,
   findCourse,
@@ -67,6 +68,13 @@ describe("academia: catálogo", () => {
     });
     expect(normalized.name).toBe("Miedo y poder");
     expect(normalized.description).not.toContain("socrático");
+  });
+
+  it("incluye los itinerarios PAU y oposiciones sin vocabulario de filosofía", () => {
+    for (const id of ["pau-comentario", "pau-lengua", "oposiciones-metodo", "oposiciones-test"]) {
+      expect(findCourse(ACADEMY_CATALOG, id)).toBeDefined();
+    }
+    expect(JSON.stringify(ACADEMY_CATALOG).toLowerCase()).not.toContain("filosof");
   });
 
   it("reserva el identificador de progreso fuera del catálogo", () => {

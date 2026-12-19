@@ -1,16 +1,17 @@
-# Lagrange Workspace
+# Lagrange Academia
 
-Espacio de trabajo SaaS para subir fuentes, aprender en una academia online, conversar con ellas y
-escuchar tus diálogos resumidos por la IA. La app se despliega como servicio gestionado (PaaS) y cada cuenta tiene su
+Academia multidisciplinar para preparar la PAU, seguir cursos y organizar oposiciones. Incluye
+fuentes propias, diálogos guiados y podcast. Es un SaaS gestionado (PaaS) y cada cuenta tiene su
+propio espacio. La app se despliega como servicio gestionado (PaaS) y cada cuenta tiene su
 propio espacio.
 
 **Live app**: https://platonias-pocket-world.lovable.app
 
 ## Producto
 
-El frontend principal es el minimalista de la segunda PWA:
+El frontend principal organiza el estudio en tres itinerarios: **PAU**, **Cursos** y **Oposiciones**.
 
-- **Inicio** (`/`): portada minimalista con acceso a Fuentes, Academia, Diálogos, Podcast y Cuenta.
+- **Inicio** (`/`): portada con itinerarios, cursos destacados y acceso a Biblioteca, Tutor y Podcast.
 - **Fuentes** (`/sources`): extracción, fragmentación e índice BM25 en el navegador.
 - **Academia privada** (`/academia`): cursos con lectura, ejercicio evaluado, progreso, certificado y
   panel del tutor para seguir a cada tutorado.

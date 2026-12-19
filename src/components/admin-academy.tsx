@@ -4,7 +4,7 @@ import { GraduationCap, RotateCcw, UserRound } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
-import { ACADEMY_COURSES } from "@/lib/academia/catalog";
+import { ACADEMY_CATALOG } from "@/lib/academia/catalog";
 import {
   adminAssignAcademyCourse,
   adminListAcademyProgress,
@@ -33,7 +33,7 @@ function TutorCard({
   onReset: (userId: string) => void;
   busy: boolean;
 }) {
-  const [courseId, setCourseId] = useState(ACADEMY_COURSES[0]?.id ?? "");
+  const [courseId, setCourseId] = useState(ACADEMY_CATALOG[0]?.id ?? "");
 
   return (
     <article className="rounded-xl border border-line bg-surface p-4">
@@ -103,7 +103,7 @@ function TutorCard({
           className="min-w-0 flex-1 rounded-md border border-input bg-background px-2.5 py-2 font-serif text-sm text-foreground disabled:opacity-50"
           aria-label={`Curso para ${tutorado.name || tutorado.email}`}
         >
-          {ACADEMY_COURSES.map((course) => (
+          {ACADEMY_CATALOG.map((course) => (
             <option key={course.id} value={course.id}>
               {course.title}
             </option>
