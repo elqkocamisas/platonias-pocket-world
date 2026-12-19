@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { profileSchema } from "@/lib/account";
 
 describe("Perfiles personales", () => {
-  it("guarda nombre y preferencia de filosofía", () => {
+  it("guarda nombre y área preferida", () => {
     expect(
       profileSchema.parse({ display_name: " Alberto ", preferred_philosophy: "miedo" }),
     ).toEqual({ display_name: "Alberto", preferred_philosophy: "miedo" });
@@ -16,7 +16,7 @@ describe("Perfiles personales", () => {
     expect(
       profileSchema.safeParse({
         display_name: "Alberto",
-        preferred_philosophy: "Filosofía Inexistente",
+        preferred_philosophy: "Área Inexistente",
       }).success,
     ).toBe(false);
   });

@@ -41,8 +41,7 @@ const THEMES = [
       {
         label: "Miedo y obediencia",
         quote: "El miedo a la autoridad convierte la obediencia en una respuesta automática.",
-        paraphrase:
-          "Cuando alguien teme a la autoridad, obedece casi sin pensar, como un reflejo.",
+        paraphrase: "Cuando alguien teme a la autoridad, obedece casi sin pensar, como un reflejo.",
         partial: "El miedo tiene alguna relación con la obediencia.",
         misconception: "El miedo a la autoridad demuestra que la obediencia es siempre libre.",
       },
@@ -81,24 +80,21 @@ const THEMES = [
       {
         label: "Poder y responsabilidad",
         quote: "Quien ejerce poder responde por los efectos que su posición hace posibles.",
-        paraphrase:
-          "Las personas con poder deben responder por lo que su posición permite causar.",
+        paraphrase: "Las personas con poder deben responder por lo que su posición permite causar.",
         partial: "El poder implica algún tipo de responsabilidad.",
         misconception: "Quien tiene poder no responde por los efectos de sus decisiones.",
       },
       {
         label: "Silencio cómplice",
         quote: "El silencio ante una injusticia también participa de esa injusticia.",
-        paraphrase:
-          "No decir nada frente a una injusticia es una manera de tomar parte en ella.",
+        paraphrase: "No decir nada frente a una injusticia es una manera de tomar parte en ella.",
         partial: "El silencio puede tener consecuencias en una injusticia.",
         misconception: "El silencio es siempre neutral y nunca tiene efectos políticos.",
       },
       {
         label: "Miedo y seguridad",
         quote: "Confundir seguridad con sumisión empobrece la vida política.",
-        paraphrase:
-          "Pensar que estar seguro es obedecer empobrece la convivencia política.",
+        paraphrase: "Pensar que estar seguro es obedecer empobrece la convivencia política.",
         partial: "Seguridad y sumisión pueden confundirse en política.",
         misconception: "La seguridad política exige obedecer sin discutir nunca.",
       },
@@ -150,7 +146,8 @@ const THEMES = [
       },
       {
         label: "Testimonio",
-        quote: "El testimonio transmite conocimiento, pero exige evaluar la credibilidad de quien habla.",
+        quote:
+          "El testimonio transmite conocimiento, pero exige evaluar la credibilidad de quien habla.",
         paraphrase:
           "Podemos aprender de lo que otros dicen, aunque debemos valorar si son fiables.",
         partial: "El testimonio es una fuente de conocimiento que requiere alguna evaluación.",
@@ -167,8 +164,7 @@ const THEMES = [
       {
         label: "Consenso y verdad",
         quote: "Que muchas personas crean algo no demuestra por sí mismo que sea verdadero.",
-        paraphrase:
-          "La cantidad de gente que cree una cosa no basta para probar que es cierta.",
+        paraphrase: "La cantidad de gente que cree una cosa no basta para probar que es cierta.",
         partial: "El consenso no es una prueba suficiente de verdad.",
         misconception: "Si la mayoría lo cree, entonces es necesariamente verdadero.",
       },
@@ -183,8 +179,7 @@ const THEMES = [
       {
         label: "Inferencia y probabilidad",
         quote: "Una inferencia probable no es una demostración deductiva.",
-        paraphrase:
-          "Deducir algo como probable no equivale a demostrarlo con certeza lógica.",
+        paraphrase: "Deducir algo como probable no equivale a demostrarlo con certeza lógica.",
         partial: "Probabilidad y demostración no son lo mismo.",
         misconception: "Toda inferencia probable es una demostración deductiva completa.",
       },
@@ -199,8 +194,7 @@ const THEMES = [
       {
         label: "Corrección pública",
         quote: "La discusión pública permite corregir errores que la mirada individual no ve.",
-        paraphrase:
-          "Hablar en público ayuda a descubrir errores que uno solo no habría notado.",
+        paraphrase: "Hablar en público ayuda a descubrir errores que uno solo no habría notado.",
         partial: "La discusión pública puede ayudar a corregir errores.",
         misconception: "La discusión pública solo sirve para confirmar lo que ya pensamos.",
       },
@@ -220,7 +214,8 @@ const THEMES = [
       },
       {
         label: "Responsabilidad relacional",
-        quote: "La responsabilidad no recae solo en individuos aislados, sino en relaciones concretas.",
+        quote:
+          "La responsabilidad no recae solo en individuos aislados, sino en relaciones concretas.",
         paraphrase:
           "No somos responsables únicamente como individuos sueltos: también lo somos en nuestras relaciones.",
         partial: "La responsabilidad tiene una dimensión relacional.",
@@ -253,16 +248,14 @@ const THEMES = [
       {
         label: "Autonomía y apoyo",
         quote: "La autonomía se cultiva con apoyos, no en ausencia de toda ayuda.",
-        paraphrase:
-          "Para ser autónomos necesitamos apoyos; no llegamos a ello sin ninguna ayuda.",
+        paraphrase: "Para ser autónomos necesitamos apoyos; no llegamos a ello sin ninguna ayuda.",
         partial: "La autonomía puede necesitar algún apoyo.",
         misconception: "La autonomía exige rechazar toda ayuda de otras personas.",
       },
       {
         label: "Confianza",
         quote: "La confianza reduce la necesidad de vigilar cada movimiento ajeno.",
-        paraphrase:
-          "Cuando confiamos, no tenemos que controlar cada paso que dan los demás.",
+        paraphrase: "Cuando confiamos, no tenemos que controlar cada paso que dan los demás.",
         partial: "La confianza tiene que ver con no vigilar todo el tiempo.",
         misconception: "Confiar exige vigilar permanentemente a la otra persona.",
       },
@@ -344,7 +337,7 @@ const GENERIC_TOPICS = [
   "la confianza reparadora",
   "la comunidad conflictiva",
   "la solidaridad cotidiana",
-  "la filosofía como práctica",
+  "el pensamiento crítico como práctica",
 ] as const;
 
 function lessonText(n: number, topic: string, extra = ""): string {

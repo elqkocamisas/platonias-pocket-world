@@ -19,7 +19,7 @@ import {
   resultFromEvaluation,
 } from "@/lib/academia/progress";
 import { ACADEMY_STATE_KEY, type AcademyState } from "@/lib/academia/types";
-import { BANCO_PREGUNTAS, FILOSOFIAS } from "@/lib/lagrange";
+import { BANCO_PREGUNTAS, DISCIPLINAS, normalizeDisciplineRow } from "@/lib/lagrange";
 
 const COURSE = ACADEMY_COURSES[0]!;
 const LESSON = COURSE.lessons[0]!;
@@ -41,8 +41,8 @@ function completeCourse(state: AcademyState, courseId = COURSE.id): AcademyState
 }
 
 describe("academia: catálogo", () => {
-  it("construye un curso por filosofía con tres módulos", () => {
-    expect(ACADEMY_COURSES).toHaveLength(FILOSOFIAS.length);
+  it("construye un curso por disciplina con tres módulos", () => {
+    expect(ACADEMY_COURSES).toHaveLength(DISCIPLINAS.length);
     for (const course of ACADEMY_COURSES) {
       expect(course.lessons).toHaveLength(3);
       expect(new Set(course.lessons.map((lesson) => lesson.id)).size).toBe(3);
@@ -50,7 +50,23 @@ describe("academia: catálogo", () => {
         course.lessons.reduce((total, lesson) => total + lesson.minutes, 0),
       );
     }
-    expect(totalLessons(ACADEMY_COURSES)).toBe(FILOSOFIAS.length * 3);
+    expect(totalLessons(ACADEMY_COURSES)).toBe(DISCIPLINAS.length * 3);
+  });
+
+  it("presenta disciplinas sin referencias a filosofía", () => {
+    for (const disciplina of DISCIPLINAS) {
+      expect(disciplina.nombre.toLowerCase()).not.toContain("filosof");
+      expect(disciplina.descripcion.toLowerCase()).not.toContain("socrátic");
+    }
+
+    const normalized = normalizeDisciplineRow({
+      id: "miedo",
+      name: "Filosofía Crítica del Miedo",
+      scope: "general",
+      description: "Análisis socrático de los mecanismos de control.",
+    });
+    expect(normalized.name).toBe("Miedo y poder");
+    expect(normalized.description).not.toContain("socrático");
   });
 
   it("reserva el identificador de progreso fuera del catálogo", () => {
@@ -58,8 +74,8 @@ describe("academia: catálogo", () => {
   });
 
   it("usa las preguntas del eje y conserva ids estables", () => {
-    const courses = buildAcademyCourses(FILOSOFIAS, BANCO_PREGUNTAS);
-    expect(courses[0]?.id).toBe(FILOSOFIAS[0]?.id);
+    const courses = buildAcademyCourses(DISCIPLINAS, BANCO_PREGUNTAS);
+    expect(courses[0]?.id).toBe(DISCIPLINAS[0]?.id);
     expect(courses[0]?.lessons[0]?.id).toBe("nombrar");
     expect(findCourse(courses, courses[0]!.id)).toBe(courses[0]);
     expect(findLesson(courses[0]!, "nombrar")).toBe(courses[0]!.lessons[0]);

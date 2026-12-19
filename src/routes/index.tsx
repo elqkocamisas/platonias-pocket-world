@@ -36,7 +36,7 @@ const FEATURES = [
   {
     Icon: GraduationCap,
     title: "Academia",
-    text: "Cursos privados con lectura, ejercicio y certificado. Tu tutor sigue tu progreso.",
+    text: "Itinerarios multidisciplinares con lectura, ejercicio y certificado. Tu tutor sigue tu progreso.",
     to: "/academia" as const,
   },
   {

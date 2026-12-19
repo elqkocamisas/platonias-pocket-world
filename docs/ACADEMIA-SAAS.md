@@ -14,8 +14,8 @@ herramientas siguen disponibles en segundo plano.
 - **Tutorado:** cuenta normal. Solo ve su propio progreso y sus certificados.
 - **Identidad:** correo o Google mediante Supabase Auth. Todas las rutas de academia están dentro de
   `_authenticated`.
-- **Contenido:** los cursos se construyen a partir de las filosofías y preguntas publicadas en
-  `philosophies` y `oracle_questions`. Si la consulta falla, se usa el catálogo estático de
+- **Contenido:** los cursos se construyen a partir de las disciplinas y preguntas publicadas en
+  la tabla histórica `philosophies` y `oracle_questions`. Si la consulta falla, se usa el catálogo estático de
   `src/lib/academia/catalog.ts`.
 - **Persistencia:** inscripción, módulos cerrados y notas se guardan en una fila reservada de
   `saved_dialogues` (`philosophy_id = "__academia__"`). Así el tutor puede leer el progreso con las

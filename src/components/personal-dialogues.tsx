@@ -1,3 +1,4 @@
+import { disciplineLabel } from "@/lib/lagrange";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, MessagesSquare, Trash2 } from "lucide-react";
 import { useState } from "react";
@@ -57,7 +58,10 @@ export function PersonalDialogues({
             const parsedTurns = dialogueTurnSchema.array().safeParse(dialogue.turns);
             const deleting = deletingId === dialogue.id;
             return (
-              <details key={dialogue.id} className="group rounded-xl border border-line bg-surface p-4">
+              <details
+                key={dialogue.id}
+                className="group rounded-xl border border-line bg-surface p-4"
+              >
                 <summary className="cursor-pointer list-none">
                   <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
                     <div className="min-w-0">
@@ -65,7 +69,8 @@ export function PersonalDialogues({
                         {dialogue.title}
                       </h3>
                       <p className="mt-1 font-mono text-[10px] text-muted-foreground">
-                        {dialogue.philosophy_id} · {formatDateTime(dialogue.created_at)}
+                        {disciplineLabel(dialogue.philosophy_id)} ·{" "}
+                        {formatDateTime(dialogue.created_at)}
                       </p>
                     </div>
                     <span className="font-mono text-[10px] uppercase tracking-widest text-gold group-open:hidden">
@@ -88,7 +93,7 @@ export function PersonalDialogues({
                         }`}
                       >
                         <span className="mb-1 block font-mono text-[9px] uppercase tracking-widest opacity-70">
-                          {turn.autor === "tu" ? "Tú" : "Oráculo"}
+                          {turn.autor === "tu" ? "Tú" : "Sistema"}
                         </span>
                         {turn.texto}
                       </li>

@@ -3,6 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 
 import { adminListUsers, adminSetPermission } from "@/lib/admin.functions";
+import { disciplineLabel } from "@/lib/lagrange";
 
 export function AdminUsers() {
   const queryClient = useQueryClient();
@@ -34,7 +35,7 @@ export function AdminUsers() {
               </h3>
               <p className="break-all font-mono text-xs text-muted-foreground">{user.email}</p>
               <p className="mt-2 font-mono text-[11px] text-muted-foreground">
-                Preferencia: {user.preferred_philosophy}
+                Área: {disciplineLabel(user.preferred_philosophy)}
               </p>
             </div>
             <span

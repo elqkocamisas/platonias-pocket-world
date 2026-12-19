@@ -14,11 +14,11 @@ import { toast } from "sonner";
 import { SiteShell } from "@/components/site-shell";
 import { SourceUploader } from "@/components/source-uploader";
 import { formatNumber } from "@/lib/format";
-import { FILOSOFIAS } from "@/lib/lagrange";
+import { DISCIPLINAS } from "@/lib/lagrange";
 import {
   activeChunks,
   composeFromSource,
-  composeMaieutic,
+  composeCriticalDialogue,
   retrieve,
   type RagCitation,
 } from "@/lib/rag";
@@ -37,7 +37,7 @@ export const Route = createFileRoute("/lab")({
       {
         property: "og:description",
         content:
-          "Academia Socrática: diálogo con el Oráculo sobre miedo, control, legitimidad y silencio.",
+          "Laboratorio multidisciplinar: diálogo con el sistema sobre miedo, control, legitimidad y silencio.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -57,15 +57,15 @@ type Turno = {
 function Laboratorio() {
   const corpus = useRagCorpus();
   const [usarFuentes, setUsarFuentes] = useCorpusEnabled();
-  const [filosofiaId, setFilosofiaId] = useState(FILOSOFIAS[0]?.id ?? "miedo");
+  const [disciplinaId, setDisciplinaId] = useState(DISCIPLINAS[0]?.id ?? "miedo");
   const [turnos, setTurnos] = useState<Turno[]>([]);
   const [entrada, setEntrada] = useState("");
 
-  const filosofia = FILOSOFIAS.find((f) => f.id === filosofiaId) ?? FILOSOFIAS[0];
-  if (!filosofia) return null;
+  const disciplina = DISCIPLINAS.find((f) => f.id === disciplinaId) ?? DISCIPLINAS[0];
+  if (!disciplina) return null;
 
-  const oracleTurns = turnos.filter((turno) => turno.autor === "oraculo").length;
-  const lastOracle = [...turnos].reverse().find((turno) => turno.autor === "oraculo")?.texto;
+  const systemTurns = turnos.filter((turno) => turno.autor === "oraculo").length;
+  const lastSystem = [...turnos].reverse().find((turno) => turno.autor === "oraculo")?.texto;
   const hasSources = corpus.stats.activeDocuments > 0;
   const sourcesEnabled = usarFuentes && hasSources;
 
@@ -75,12 +75,12 @@ function Laboratorio() {
 
     let hits = sourcesEnabled ? retrieve(corpus.index, texto, { limit: 4 }) : [];
     if (sourcesEnabled && hits.length === 0) {
-      hits = retrieve(corpus.index, `${texto} ${filosofia.nombre} ${filosofia.descripcion}`, {
+      hits = retrieve(corpus.index, `${texto} ${disciplina.nombre} ${disciplina.descripcion}`, {
         limit: 4,
       });
     }
 
-    const result = composeMaieutic(texto, filosofia, hits, oracleTurns, lastOracle);
+    const result = composeCriticalDialogue(texto, disciplina, hits, systemTurns, lastSystem);
     const fuentes = new Set(result.hits.map((hit) => hit.chunk.docId)).size;
 
     setTurnos((prev) => [
@@ -105,7 +105,7 @@ function Laboratorio() {
       return;
     }
 
-    const result = composeFromSource(chunk, filosofia, oracleTurns);
+    const result = composeFromSource(chunk, disciplina, systemTurns);
     setTurnos((prev) => [
       ...prev,
       {
@@ -122,32 +122,32 @@ function Laboratorio() {
     <SiteShell>
       <section className="pt-10 text-center">
         <span className="inline-block rounded-full border border-gold/30 bg-gold/10 px-3 py-1 font-mono text-[11px] uppercase tracking-widest text-gold">
-          Academia
+          Multidisciplinar
         </span>
         <h1 className="mt-4 font-serif text-4xl text-foreground sm:text-5xl">El Laboratorio</h1>
         <p className="mx-auto mt-4 max-w-xl font-serif text-lg leading-relaxed text-muted-foreground">
-          Este no es un espacio para encontrar consuelo. Es un espejo dialéctico que te devuelve
-          preguntas incómodas, no respuestas tranquilizadoras.
+          Este no es un espacio para acumular respuestas. Es un laboratorio de preguntas que te
+          obliga a mirar evidencias, intereses y consecuencias.
         </p>
       </section>
 
       <section className="mt-8">
         <div className="flex items-center gap-3">
           <Sparkles className="h-4 w-4 text-gold" aria-hidden="true" />
-          <h2 className="font-serif text-xl text-foreground">Academia Socrática</h2>
+          <h2 className="font-serif text-xl text-foreground">Laboratorio multidisciplinar</h2>
           <span className="rounded-full border border-line px-2.5 py-0.5 font-mono text-xs text-muted-foreground">
-            {FILOSOFIAS.length} disponibles
+            {DISCIPLINAS.length} disponibles
           </span>
         </div>
 
         <label className="mt-4 block">
-          <span className="sr-only">Elegir filosofía</span>
+          <span className="sr-only">Elegir disciplina</span>
           <select
-            value={filosofiaId}
-            onChange={(event) => setFilosofiaId(event.target.value)}
+            value={disciplinaId}
+            onChange={(event) => setDisciplinaId(event.target.value)}
             className="w-full appearance-none rounded-md border border-input bg-surface px-4 py-3 font-serif text-lg text-foreground outline-none focus:border-gold/50"
           >
-            {FILOSOFIAS.map((f) => (
+            {DISCIPLINAS.map((f) => (
               <option key={f.id} value={f.id}>
                 {f.nombre}
               </option>
@@ -159,28 +159,28 @@ function Laboratorio() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="flex items-center gap-2 font-serif text-xl text-foreground">
               <Lightbulb className="h-4 w-4 text-gold" aria-hidden="true" />
-              {filosofia.nombre}
+              {disciplina.nombre}
             </h3>
             <span className="rounded-full border border-gold/30 bg-gold/10 px-2.5 py-0.5 font-mono text-xs text-gold">
-              {filosofia.ambito}
+              {disciplina.ambito}
             </span>
           </div>
 
           <p className="mt-3 font-serif text-base leading-relaxed text-muted-foreground">
-            {filosofia.descripcion}
+            {disciplina.descripcion}
           </p>
 
           <div className="mt-4 flex flex-wrap gap-x-6 gap-y-1 font-mono text-xs text-muted-foreground">
             <span>
-              Dificultad: <span className="text-foreground">{filosofia.dificultad}</span>
+              Dificultad: <span className="text-foreground">{disciplina.dificultad}</span>
             </span>
             <span>
-              Tensión: <span className="text-foreground">{filosofia.tension}</span>
+              Tensión: <span className="text-foreground">{disciplina.tension}</span>
             </span>
           </div>
 
           <ul className="mt-4 flex flex-wrap gap-2">
-            {filosofia.reglas.map((regla) => (
+            {disciplina.reglas.map((regla) => (
               <li
                 key={regla}
                 className="rounded-full bg-accent px-3 py-1 font-mono text-[11px] text-foreground"
@@ -255,15 +255,15 @@ function Laboratorio() {
                   }`}
                 />
               </span>
-              {usarFuentes ? "Mayéutica sobre mis fuentes" : "Preguntas generales"}
+              {usarFuentes ? "Diálogo sobre mis fuentes" : "Preguntas generales"}
             </button>
           </>
         ) : (
           <>
             <p className="mt-2 font-serif text-base leading-relaxed text-muted-foreground">
               {corpus.stats.documents > 0
-                ? "Todas tus fuentes están excluidas. Activa alguna o añade un texto nuevo para que el Oráculo pueda citarlo."
-                : "El Oráculo todavía piensa en abstracto. Sube un ensayo, un capítulo o tus notas para que la mayéutica se realice sobre tus datos."}
+                ? "Todas tus fuentes están excluidas. Activa alguna o añade un texto nuevo para que el sistema pueda citarlo."
+                : "El sistema todavía piensa en abstracto. Sube un ensayo, un capítulo o tus notas para que el diálogo guiado se realice sobre tus datos."}
             </p>
             <div className="mt-4">
               <SourceUploader corpus={corpus} compact />
@@ -275,10 +275,10 @@ function Laboratorio() {
       <section className="mt-10 rounded-xl border border-line bg-surface p-5">
         <h2 className="flex items-center gap-2 font-serif text-2xl text-foreground">
           <MessageCircle className="h-5 w-5 text-gold" aria-hidden="true" />
-          Diálogo Socrático
+          Diálogo crítico
         </h2>
         <p className="mt-2 font-serif text-base leading-relaxed text-muted-foreground">
-          Cada intervención tuya se convierte en una búsqueda: el Oráculo recupera pasajes de tus
+          Cada intervención tuya se convierte en una búsqueda: el sistema recupera pasajes de tus
           fuentes y formula una pregunta que cita lo que ha leído. Sin fuentes, la fricción sigue,
           pero es más abstracta.
         </p>
@@ -346,7 +346,7 @@ function Laboratorio() {
               if (event.key === "Enter") enviar();
             }}
             placeholder={sourcesEnabled ? "Di lo que crees sobre tus fuentes" : "Di lo que crees"}
-            aria-label="Tu afirmación para el Oráculo"
+            aria-label="Tu afirmación para el sistema"
             className="min-w-0 flex-1 rounded-md border border-input bg-background px-3 py-2.5 font-serif text-base text-foreground outline-none placeholder:text-muted-foreground focus:border-gold/50"
           />
           <button
@@ -390,8 +390,8 @@ function Laboratorio() {
           {sourcesEnabled
             ? "RAG local: cada pregunta cita los pasajes recuperados. Tus fuentes no salen de este dispositivo."
             : hasSources
-              ? "Tienes fuentes, pero la mayéutica fundamentada está desactivada."
-              : "Aún sin fuentes: las preguntas son generales. Sube un texto para que el Oráculo lo cite."}
+              ? "Tienes fuentes, pero el diálogo fundamentado está desactivado."
+              : "Aún sin fuentes: las preguntas son generales. Sube un texto para que el sistema lo cite."}
         </p>
         <p className="mt-1 font-mono text-[11px] text-muted-foreground">
           Nota: Para guardar tus diálogos necesitas iniciar sesión
@@ -399,10 +399,12 @@ function Laboratorio() {
       </section>
 
       <section className="mt-8 rounded-xl border border-gold/25 bg-gold/5 p-5 text-center">
-        <h2 className="font-mono text-[11px] uppercase tracking-widest text-gold">Regla de Oro</h2>
+        <h2 className="font-mono text-[11px] uppercase tracking-widest text-gold">
+          Regla de trabajo
+        </h2>
         <p className="mt-2 font-serif text-lg italic leading-relaxed text-foreground">
-          “El sistema rechaza respuestas terapéuticas o soluciones políticas. Solo devuelve
-          contradicciones estructurales. Si el resultado no incomoda, se descarta.”
+          “El sistema no ofrece soluciones cerradas. Devuelve preguntas, evidencia y consecuencias
+          para que decidas con criterio.”
         </p>
       </section>
     </SiteShell>

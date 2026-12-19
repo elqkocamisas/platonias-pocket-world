@@ -26,7 +26,7 @@ import {
   resetRagStoreForTests,
   saveDocument,
 } from "@/lib/rag-store";
-import { FILOSOFIAS } from "@/lib/lagrange";
+import { DISCIPLINAS } from "@/lib/lagrange";
 import { runSemanticDocument } from "@/lib/semantics/runner";
 import { sectionizeDocument } from "@/lib/semantics/sectioner";
 import {
@@ -228,8 +228,8 @@ describe("arranque offline con documento sintético", () => {
 
     const firstHit = hits[0];
     expect(firstHit).toBeDefined();
-    const maieutic = composeFromSource(firstHit!.chunk, FILOSOFIAS[0]!);
-    const citation = maieutic.citas[0];
+    const dialogue = composeFromSource(firstHit!.chunk, DISCIPLINAS[0]!);
+    const citation = dialogue.citas[0];
     expect(citation).toBeDefined();
 
     const question: StudyQuestion = {
@@ -238,7 +238,7 @@ describe("arranque offline con documento sintético", () => {
       conceptLabel: "Miedo y autoridad",
       docId: document.id,
       docName: document.name,
-      prompt: maieutic.texto,
+      prompt: dialogue.texto,
       citation: citation!,
       referenceTerms: tokenize(citation!.quote),
       sourceChunkId: firstHit!.chunk.id,

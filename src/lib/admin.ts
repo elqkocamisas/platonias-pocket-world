@@ -2,15 +2,23 @@ import { z } from "zod";
 
 export const questionSchema = z.object({
   id: z.string().uuid().optional(),
-  axis: z.string().trim().min(1).max(80).transform((value) => value.toUpperCase()),
+  axis: z
+    .string()
+    .trim()
+    .min(1)
+    .max(80)
+    .transform((value) => value.toUpperCase()),
   level: z.number().int().min(1).max(5),
   text: z.string().trim().min(3).max(1000),
   tension: z.number().int().min(0).max(100),
   active: z.boolean(),
 });
 
-export const philosophySchema = z.object({
-  id: z.string().regex(/^[a-z0-9-]+$/).max(80),
+export const disciplineSchema = z.object({
+  id: z
+    .string()
+    .regex(/^[a-z0-9-]+$/)
+    .max(80),
   name: z.string().trim().min(1).max(120),
   scope: z.string().trim().min(1).max(80),
   description: z.string().trim().min(1).max(2000),

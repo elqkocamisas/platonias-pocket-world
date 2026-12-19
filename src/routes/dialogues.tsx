@@ -11,9 +11,9 @@ import { SiteShell } from "@/components/site-shell";
 import { SourceUploader } from "@/components/source-uploader";
 import { saveMyDialogue } from "@/lib/account.functions";
 import { formatNumber } from "@/lib/format";
-import { FILOSOFIAS } from "@/lib/lagrange";
+import { DISCIPLINAS } from "@/lib/lagrange";
 import { useLlmSession } from "@/lib/llm/hooks";
-import { composeMaieutic, retrieve, type RagCitation } from "@/lib/rag";
+import { composeCriticalDialogue, retrieve, type RagCitation } from "@/lib/rag";
 import { useCorpusEnabled, useRagCorpus } from "@/lib/rag-store";
 
 export const Route = createFileRoute("/dialogues")({
@@ -62,11 +62,11 @@ function DialoguesPage() {
   const saveDialogue = useServerFn(saveMyDialogue);
   const queryClient = useQueryClient();
 
-  const filosofia = FILOSOFIAS[0];
-  if (!filosofia) return null;
+  const disciplina = DISCIPLINAS[0];
+  if (!disciplina) return null;
 
-  const oracleTurns = turnos.filter((turno) => turno.autor === "oraculo").length;
-  const lastOracle = [...turnos].reverse().find((turno) => turno.autor === "oraculo")?.texto;
+  const systemTurns = turnos.filter((turno) => turno.autor === "oraculo").length;
+  const lastSystem = [...turnos].reverse().find((turno) => turno.autor === "oraculo")?.texto;
   const hasSources = corpus.stats.activeDocuments > 0;
   const sourcesEnabled = usarFuentes && hasSources;
 
@@ -76,12 +76,12 @@ function DialoguesPage() {
 
     let hits = sourcesEnabled ? retrieve(corpus.index, texto, { limit: 4 }) : [];
     if (sourcesEnabled && hits.length === 0) {
-      hits = retrieve(corpus.index, `${texto} ${filosofia.nombre} ${filosofia.descripcion}`, {
+      hits = retrieve(corpus.index, `${texto} ${disciplina.nombre} ${disciplina.descripcion}`, {
         limit: 4,
       });
     }
 
-    const result = composeMaieutic(texto, filosofia, hits, oracleTurns, lastOracle);
+    const result = composeCriticalDialogue(texto, disciplina, hits, systemTurns, lastSystem);
     const fuentes = new Set(result.hits.map((hit) => hit.chunk.docId)).size;
 
     setTurnos((prev) => [
@@ -112,7 +112,7 @@ function DialoguesPage() {
       await saveDialogue({
         data: {
           title: first.slice(0, 120),
-          philosophy_id: filosofia.id,
+          philosophy_id: disciplina.id,
           turns: turnos.map(({ autor, texto }) => ({ autor, texto })),
         },
       });

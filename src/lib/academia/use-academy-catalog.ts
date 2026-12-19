@@ -9,8 +9,8 @@ export function useAcademyCatalog() {
   const { data } = useQuery(publicContentQuery);
 
   return useMemo(() => {
-    if (data?.philosophies.length) {
-      return buildAcademyCourses(data.philosophies, data.questions);
+    if (data?.disciplines.length) {
+      return buildAcademyCourses(data.disciplines, data.questions);
     }
     return ACADEMY_COURSES;
   }, [data]);

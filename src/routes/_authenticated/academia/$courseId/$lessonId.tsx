@@ -20,8 +20,11 @@ import { useCorpusEnabled, useRagCorpus } from "@/lib/rag-store";
 export const Route = createFileRoute("/_authenticated/academia/$courseId/$lessonId")({
   head: () => ({
     meta: [
-      { title: "Módulo · Academia Lagrange" },
-      { name: "description", content: "Lectura, ejercicio y feedback de la Academia Lagrange." },
+      { title: "Módulo · Academia multidisciplinar" },
+      {
+        name: "description",
+        content: "Lectura, ejercicio y feedback de la Academia multidisciplinar.",
+      },
       { property: "og:type", content: "article" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

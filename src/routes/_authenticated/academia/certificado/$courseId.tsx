@@ -11,8 +11,11 @@ import { useAuth } from "@/lib/auth-context";
 export const Route = createFileRoute("/_authenticated/academia/certificado/$courseId")({
   head: () => ({
     meta: [
-      { title: "Certificado · Academia Lagrange" },
-      { name: "description", content: "Certificado de finalización de la Academia Lagrange." },
+      { title: "Certificado · Academia multidisciplinar" },
+      {
+        name: "description",
+        content: "Certificado de finalización de la Academia multidisciplinar.",
+      },
       { property: "og:type", content: "article" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -101,7 +104,7 @@ function CertificatePage() {
             <Award className="h-7 w-7" aria-hidden="true" />
           </div>
           <p className="mt-6 font-mono text-[10px] uppercase tracking-[0.3em] text-gold">
-            Academia Lagrange
+            Academia multidisciplinar
           </p>
           <h1 className="mt-4 font-serif text-3xl leading-tight text-foreground sm:text-4xl">
             Certificado de finalización

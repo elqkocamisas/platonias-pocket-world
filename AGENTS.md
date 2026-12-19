@@ -54,10 +54,10 @@ Todo el circuito de fuentes —extracción, fragmentación, índice, recuperaci�
 - `src/routes/_authenticated/academia/` — catálogo, detalle, lección, progreso y certificado.
 - `src/lib/academia/` — catálogo, evaluación, estado, sincronización, hooks y API del tutor.
 - `src/components/admin-academy.tsx` — panel de progreso de cada tutorado.
-- `src/routes/clasico.tsx` — PWA original completa: Oráculo, Mapa, Laboratorio, Estudio, Progreso y Semántica.
+- `src/routes/clasico.tsx` — PWA original completa: Sistema, Mapa, Laboratorio, Estudio, Progreso y Semántica.
 - `src/routes/inicio.tsx` — redirección compatible a `/`.
 
-Los diálogos guardados viven en Supabase y se listan en `/account`, junto al perfil, la seguridad y el borrado de datos. Las fuentes permanecen en el navegador por privacidad. La academia usa `AcademyShell` en sus rutas para una UX mínima (cabecera de una línea, sin nav global); `/admin` conserva `SiteShell` completo. La academia guarda matrícula y progreso en una fila reservada de `saved_dialogues` (`philosophy_id = "__academia__"`), con caché local y certificado al completar los tres módulos. El tutor la lee con RLS de administrador; no se usa la clave de servicio. Los módulos pueden fundamentarse en el corpus local subido: `src/lib/academia/rag.ts` recupera pasajes, la UI los cita y `evaluateLesson` exige conectar la respuesta con el pasaje cuando el RAG está activo.
+Los diálogos guardados viven en Supabase y se listan en `/account`, junto al perfil, la seguridad y el borrado de datos. Las fuentes permanecen en el navegador por privacidad. La academia multidisciplinar usa `AcademyShell` en sus rutas para una UX mínima (cabecera de una línea, sin nav global); `/admin` conserva `SiteShell` completo. La academia guarda matrícula y progreso en una fila reservada de `saved_dialogues` (`philosophy_id = "__academia__"`), con caché local y certificado al completar los tres módulos. El tutor la lee con RLS de administrador; no se usa la clave de servicio. Los módulos pueden fundamentarse en el corpus local subido: `src/lib/academia/rag.ts` recupera pasajes, la UI los cita y `evaluateLesson` exige conectar la respuesta con el pasaje cuando el RAG está activo. El catálogo visible usa disciplinas (`DISCIPLINAS`); la tabla histórica `philosophies` y la columna `philosophy_id` se conservan porque Lovable gestiona el esquema.
 
 ## APK Android
 

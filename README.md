@@ -17,10 +17,10 @@ El frontend principal es el minimalista de la segunda PWA:
 - **Diálogos** (`/dialogues`): conversación con citas de las fuentes y guardado en la cuenta.
 - **Podcast** (`/podcast`): resúmenes de los diálogos guardados generados con IA, con ideas clave,
   pregunta final y reproducción por voz del navegador.
-- **Cuenta** (`/account`): perfil, filosofía preferida, diálogos guardados, seguridad y borrado de
+- **Cuenta** (`/account`): perfil, área preferida, diálogos guardados, seguridad y borrado de
   datos.
 
-La PWA original se conserva completa en **`/clasico`**: Oráculo, Mapa, Laboratorio, Estudio,
+La PWA original se conserva completa en **`/clasico`**: Sistema, Mapa, Laboratorio, Estudio,
 Progreso y Semántica. Sus rutas (`/map`, `/lab`, `/study`, `/progress`, `/semantics`) siguen activas
 y no se han eliminado. `/inicio` redirige al inicio minimalista. La navegación principal muestra las
 cinco áreas nuevas; el enlace **PWA clásica** está en el pie.
@@ -30,7 +30,7 @@ cinco áreas nuevas; el enlace **PWA clásica** está en el pie.
 - Web: React + TanStack Start + Supabase, desplegada en Lovable.
 - Cuenta: autenticación con correo o Google, perfil, diálogos guardados y seguridad en Supabase.
 - Academia: catálogo privado, matrícula por cuenta, progreso visible para el tutor y certificado
-  imprimible. Cada módulo puede fundamentar la mayéutica en pasajes de las fuentes subidas (RAG
+  imprimible. Cada módulo puede fundamentar el diálogo guiado en pasajes de las fuentes subidas (RAG
   local, con citas y evaluación de fundamentación). El tutor (rol admin) ve el avance de cada
   tutorado en `/admin` → «Progreso de tutorados».
 - Fuentes: corpus local en IndexedDB, separado por cuenta; no se suben al servidor.

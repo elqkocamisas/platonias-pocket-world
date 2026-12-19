@@ -39,7 +39,7 @@ function PrivacyPage() {
             <h2 className="font-serif text-2xl">Cuándo se envía texto a un proveedor de IA</h2>
             <p className="mt-2 text-muted-foreground">
               Solo cuando autorizas el envío para un documento concreto y ejecutas una tarea
-              semántica o de mayéutica. Se envían los tramos necesarios y la pregunta, no el
+              semántica o de diálogo guiado. Se envían los tramos necesarios y la pregunta, no el
               documento completo. Al generar un episodio de podcast, se envía la transcripción del
               diálogo guardado que elijas para resumirlo. Si no autorizas el envío o el proveedor no
               está disponible, la aplicación crea un resumen local sin enviar el diálogo.

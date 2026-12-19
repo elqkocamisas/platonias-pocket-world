@@ -1,4 +1,4 @@
-import { BANCO_PREGUNTAS, FILOSOFIAS, type Filosofia, type Pregunta } from "@/lib/lagrange";
+import { BANCO_PREGUNTAS, DISCIPLINAS, type Disciplina, type Pregunta } from "@/lib/lagrange";
 
 import type { AcademyCourse, AcademyLesson } from "./types";
 
@@ -66,8 +66,8 @@ function normalize(value: string): string {
     .toLowerCase();
 }
 
-function questionsFor(philosophy: Filosofia, questions: readonly Pregunta[]): Pregunta[] {
-  const axis = normalize(philosophy.id);
+function questionsFor(discipline: Disciplina, questions: readonly Pregunta[]): Pregunta[] {
+  const axis = normalize(discipline.id);
   const matching = questions.filter((question) => normalize(question.eje) === axis);
   const pool = matching.length > 0 ? matching : [...questions];
   if (pool.length === 0) return [];
@@ -75,14 +75,14 @@ function questionsFor(philosophy: Filosofia, questions: readonly Pregunta[]): Pr
 }
 
 function lessonFromTemplate(
-  philosophy: Filosofia,
+  discipline: Disciplina,
   template: LessonTemplate,
   question: Pregunta | undefined,
 ): AcademyLesson {
   const prompt = question?.texto ?? template.fallbackPrompt;
   const reading = [
-    `${philosophy.nombre} trabaja una idea central: ${philosophy.descripcion}.`,
-    `Reglas de trabajo: ${philosophy.reglas.join(" · ")}.`,
+    `${discipline.nombre} trabaja una idea central: ${discipline.descripcion}.`,
+    `Reglas de trabajo: ${discipline.reglas.join(" · ")}.`,
     `Pregunta rectora de este módulo: ${prompt}`,
     template.instruction,
   ];
@@ -101,26 +101,26 @@ function lessonFromTemplate(
 }
 
 export function buildAcademyCourses(
-  philosophies: readonly Filosofia[] = FILOSOFIAS,
+  disciplines: readonly Disciplina[] = DISCIPLINAS,
   questions: readonly Pregunta[] = BANCO_PREGUNTAS,
 ): AcademyCourse[] {
-  return philosophies.map((philosophy) => {
-    const courseQuestions = questionsFor(philosophy, questions);
+  return disciplines.map((discipline) => {
+    const courseQuestions = questionsFor(discipline, questions);
     const lessons = LESSON_TEMPLATES.map((template, index) =>
-      lessonFromTemplate(philosophy, template, courseQuestions[index]),
+      lessonFromTemplate(discipline, template, courseQuestions[index]),
     );
     return {
-      id: philosophy.id,
-      philosophyId: philosophy.id,
-      title: philosophy.nombre,
-      subtitle: `Academia ${philosophy.ambito} · nivel ${philosophy.dificultad}`,
-      description: philosophy.descripcion,
-      level: philosophy.dificultad,
-      axis: philosophy.id,
+      id: discipline.id,
+      disciplineId: discipline.id,
+      title: discipline.nombre,
+      subtitle: `${discipline.ambito} · nivel ${discipline.dificultad}`,
+      description: discipline.descripcion,
+      level: discipline.dificultad,
+      axis: discipline.id,
       minutes: lessons.reduce((total, lesson) => total + lesson.minutes, 0),
       outcomes: [
         ...DEFAULT_OUTCOMES,
-        `Reconocer el eje «${philosophy.id}» en una situación cotidiana.`,
+        `Reconocer el eje «${discipline.id}» en una situación cotidiana.`,
       ],
       lessons,
     };

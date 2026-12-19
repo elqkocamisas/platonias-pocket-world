@@ -12,16 +12,16 @@ import { useRagCorpus } from "@/lib/rag-store";
 export const Route = createFileRoute("/_authenticated/academia/")({
   head: () => ({
     meta: [
-      { title: "Academia · Lagrange Workspace" },
+      { title: "Academia multidisciplinar · Lagrange Workspace" },
       {
         name: "description",
         content:
-          "Cursos breves de filosofía crítica con lectura, ejercicio y certificado. Aprende a nombrar los mecanismos de poder que atraviesan tu vida.",
+          "Cursos breves de pensamiento crítico con lectura, ejercicio y certificado. Aprende a nombrar los mecanismos de poder que atraviesan tu vida.",
       },
-      { property: "og:title", content: "Academia · Lagrange Workspace" },
+      { property: "og:title", content: "Academia multidisciplinar · Lagrange Workspace" },
       {
         property: "og:description",
-        content: "Una academia online para leer, preguntar y aplicar filosofía crítica.",
+        content: "Una academia online para leer, preguntar y aplicar pensamiento crítico.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -160,7 +160,7 @@ function AcademyCatalog() {
         <p className="mt-2 font-serif text-sm leading-relaxed text-muted-foreground">
           {corpus.stats.activeDocuments > 0
             ? "Cada módulo puede recuperar pasajes de tus fuentes y pedirte que respondas sobre ellos. Todo se calcula en este dispositivo."
-            : "Sube un ensayo, un capítulo o tus notas para que los módulos recuperen pasajes y la mayéutica deje de ser abstracta."}
+            : "Sube un ensayo, un capítulo o tus notas para que los módulos recuperen pasajes y el diálogo guiado deje de ser abstracto."}
         </p>
         <Link
           to="/sources"

@@ -27,13 +27,13 @@ export const Route = createFileRoute("/sources")({
       {
         name: "description",
         content:
-          "Sube tus textos y haz que la mayéutica se apoye en ellos: fragmentación, recuperación y citas locales.",
+          "Sube tus textos y haz que el diálogo guiado se apoye en ellos: fragmentación, recuperación y citas locales.",
       },
       { property: "og:title", content: "Fuentes · Sistema Lagrange" },
       {
         property: "og:description",
         content:
-          "Un corpus privado para que el Oráculo formule preguntas sobre tus propios textos.",
+          "Un corpus privado para que el sistema formule preguntas sobre tus propios textos.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -91,8 +91,8 @@ function Fuentes() {
         </span>
         <h1 className="mt-4 font-serif text-4xl text-foreground sm:text-5xl">Tus fuentes</h1>
         <p className="mx-auto mt-4 max-w-xl font-serif text-lg leading-relaxed text-muted-foreground">
-          La mayéutica deja de ser un espejo genérico. Sube los textos que te interpelan y el
-          Oráculo formulará sus preguntas sobre pasajes concretos de ellos.
+          El diálogo guiado deja de ser un espejo genérico. Sube los textos que te interpelan y el
+          Sistema formulará sus preguntas sobre pasajes concretos de ellos.
         </p>
       </section>
 

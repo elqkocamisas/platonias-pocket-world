@@ -45,7 +45,7 @@ export const Route = createFileRoute("/study")({
       {
         name: "description",
         content:
-          "Academia de mayéutica: responde sobre tus fuentes, recibe pistas y convierte tus lagunas en repaso.",
+          "Academia multidisciplinar: responde sobre tus fuentes, recibe pistas y convierte tus lagunas en repaso.",
       },
       { property: "og:title", content: "Estudio · Sistema Lagrange" },
       {

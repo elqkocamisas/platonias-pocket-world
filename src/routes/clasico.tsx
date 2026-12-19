@@ -16,8 +16,8 @@ import { useState } from "react";
 import { SiteShell } from "@/components/site-shell";
 import { SourceUploader } from "@/components/source-uploader";
 import { formatNumber } from "@/lib/format";
-import { BANCO_PREGUNTAS, EJES, FILOSOFIAS, pick, type Pregunta } from "@/lib/lagrange";
-import { composeMaieutic, retrieve, type RagCitation } from "@/lib/rag";
+import { BANCO_PREGUNTAS, EJES, DISCIPLINAS, pick, type Pregunta } from "@/lib/lagrange";
+import { composeCriticalDialogue, retrieve, type RagCitation } from "@/lib/rag";
 import { useCorpusEnabled, useRagCorpus } from "@/lib/rag-store";
 
 export const Route = createFileRoute("/clasico")({
@@ -42,7 +42,7 @@ export const Route = createFileRoute("/clasico")({
   component: Clasico,
 });
 
-function Oraculo() {
+function Interlocutor() {
   const corpus = useRagCorpus();
   const [usarFuentes, setUsarFuentes] = useCorpusEnabled();
   const [pregunta, setPregunta] = useState<Pregunta>(
@@ -63,14 +63,14 @@ function Oraculo() {
     const texto = contexto.trim();
     if (!texto) return;
 
-    const filosofia = FILOSOFIAS[0];
+    const disciplina = DISCIPLINAS[0];
     const hits =
       usarFuentes && corpus.stats.activeDocuments > 0
         ? retrieve(corpus.index, texto, { limit: 3 })
         : [];
     const result =
-      hits.length > 0 && filosofia
-        ? composeMaieutic(texto, filosofia, hits, 0)
+      hits.length > 0 && disciplina
+        ? composeCriticalDialogue(texto, disciplina, hits, 0)
         : {
             texto: `¿A quién beneficia que digas «${texto}» y qué te evita mirar esa frase?`,
             citas: [] as RagCitation[],
@@ -85,7 +85,7 @@ function Oraculo() {
   return (
     <section className="mt-16">
       <div className="text-center">
-        <h2 className="font-serif text-3xl text-foreground">El Oráculo</h2>
+        <h2 className="font-serif text-3xl text-foreground">El sistema</h2>
         <p className="mt-2 font-serif text-lg italic text-muted-foreground">
           No busques respuestas. Encuentra las preguntas correctas.
         </p>
@@ -189,7 +189,7 @@ function Oraculo() {
             {corpus.loading
               ? "Cargando corpus…"
               : corpus.stats.activeDocuments === 0
-                ? "Sin fuentes: el Oráculo pregunta en abstracto"
+                ? "Sin fuentes: el sistema pregunta en abstracto"
                 : usarFuentes
                   ? `${formatNumber(corpus.stats.activeDocuments)} ${
                       corpus.stats.activeDocuments === 1 ? "fuente" : "fuentes"
@@ -206,7 +206,7 @@ function Oraculo() {
                   setUsarFuentes(!usarFuentes);
                   setContextualizada(null);
                 }}
-                title="Alternar la mayéutica fundamentada en tus fuentes"
+                title="Alternar el diálogo fundamentado en tus fuentes"
                 className="inline-flex items-center gap-1.5 text-gold transition-colors hover:text-gold/80"
               >
                 <span
@@ -248,12 +248,11 @@ function Clasico() {
         </h1>
 
         <p className="mt-5 max-w-xl font-serif text-xl leading-relaxed text-muted-foreground text-balance">
-          Un espejo crítico para examinar las contradicciones que sostienen estructuras de poder y
-          control.
+          Un espacio multidisciplinar para examinar evidencias, intereses y consecuencias.
         </p>
 
         <p className="mt-4 font-serif text-base italic text-muted-foreground">
-          “Si el resultado no incomoda, se descarta.”
+          “Si el resultado no aporta criterio, se descarta.”
         </p>
 
         <div className="mt-9 flex w-full max-w-sm flex-col gap-3">
@@ -279,7 +278,7 @@ function Clasico() {
             <p className="font-mono text-[11px] uppercase tracking-widest text-gold">
               Espacio de trabajo
             </p>
-            <h2 className="mt-1 font-serif text-2xl text-foreground">Tus funciones nuevas</h2>
+            <h2 className="mt-1 font-serif text-2xl text-foreground">Tu espacio de trabajo</h2>
           </div>
           <Link to="/" className="font-mono text-xs text-gold hover:underline">
             Volver al inicio
@@ -335,11 +334,11 @@ function Clasico() {
         </div>
       </section>
 
-      <Oraculo />
+      <Interlocutor />
 
       <section className="mt-16">
         <div className="text-center">
-          <h2 className="font-serif text-3xl text-foreground">Los Cinco Ejes</h2>
+          <h2 className="font-serif text-3xl text-foreground">Los seis ejes</h2>
           <p className="mx-auto mt-2 max-w-xl font-serif text-lg text-muted-foreground">
             No son conceptos estáticos, sino fuerzas operativas que configuran la realidad social y
             psicológica.

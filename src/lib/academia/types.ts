@@ -14,7 +14,7 @@ export type AcademyLesson = {
 
 export type AcademyCourse = {
   id: string;
-  philosophyId: string;
+  disciplineId: string;
   title: string;
   subtitle: string;
   description: string;

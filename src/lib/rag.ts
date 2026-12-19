@@ -1,4 +1,4 @@
-import { RESPUESTAS_SOCRATICAS, pick, type Filosofia } from "./lagrange";
+import { RESPUESTAS_CRITICAS, pick, type Disciplina } from "./lagrange";
 
 export type RagFileKind = "pdf" | "texto" | "html" | "json";
 
@@ -405,14 +405,14 @@ const PLANTILLA_GENERICA: readonly string[] = [
   "El texto «{doc}» sostiene: {cita} ¿Qué tendrías que admitir para seguir diciendo {voz}?",
 ];
 
-export type MaieuticResult = {
+export type DialogueResult = {
   texto: string;
   citas: RagCitation[];
   hits: RagHit[];
 };
 
-function templateFor(philosophy: Filosofia, turn: number): string {
-  const list = PLANTILLAS[philosophy.id] ?? PLANTILLA_GENERICA;
+function templateFor(discipline: Disciplina, turn: number): string {
+  const list = PLANTILLAS[discipline.id] ?? PLANTILLA_GENERICA;
   return list[Math.abs(turn) % list.length] ?? PLANTILLA_GENERICA[0]!;
 }
 
@@ -434,27 +434,27 @@ function citationsFrom(hits: readonly RagHit[], query: string): RagCitation[] {
   }));
 }
 
-export function composeMaieutic(
+export function composeCriticalDialogue(
   utterance: string,
-  philosophy: Filosofia,
+  discipline: Disciplina,
   hits: readonly RagHit[],
   turn = 0,
   previous?: string,
-): MaieuticResult {
+): DialogueResult {
   const voice = quoteFragment(trimTo(utterance, 140));
 
   if (hits.length === 0) {
-    return { texto: pick(RESPUESTAS_SOCRATICAS, previous), citas: [], hits: [] };
+    return { texto: pick(RESPUESTAS_CRITICAS, previous), citas: [], hits: [] };
   }
 
   const top = hits[0];
   if (!top) {
-    return { texto: pick(RESPUESTAS_SOCRATICAS, previous), citas: [], hits: [] };
+    return { texto: pick(RESPUESTAS_CRITICAS, previous), citas: [], hits: [] };
   }
 
-  const query = `${utterance} ${philosophy.nombre}`;
+  const query = `${utterance} ${discipline.nombre}`;
   const quote = extractQuote(top.chunk.text, query);
-  const texto = fillTemplate(templateFor(philosophy, turn), {
+  const texto = fillTemplate(templateFor(discipline, turn), {
     doc: top.chunk.docName,
     cita: quoteFragment(quote),
     voz: voice,
@@ -465,9 +465,9 @@ export function composeMaieutic(
 
 export function composeFromSource(
   chunk: RagChunk,
-  philosophy: Filosofia,
+  discipline: Disciplina,
   turn = 0,
-): MaieuticResult {
+): DialogueResult {
   const sentences = splitSentences(chunk.text);
   const sentence = sentences[Math.abs(turn) % Math.max(1, sentences.length)] ?? chunk.text;
   const quote = trimTo(sentence, 240);
@@ -476,7 +476,7 @@ export function composeFromSource(
   const texto = fillTemplate(template, {
     doc: chunk.docName,
     cita: quoteFragment(quote),
-    voz: philosophy.nombre,
+    voz: discipline.nombre,
   });
 
   return {

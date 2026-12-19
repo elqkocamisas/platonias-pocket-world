@@ -53,13 +53,13 @@ export const updateProfile = createServerFn({ method: "POST" })
   .inputValidator((data) => profileSchema.parse(data))
   .handler(async ({ context, data }) => {
     setResponseHeader("Cache-Control", "no-store");
-    const philosophy = await context.supabase
+    const discipline = await context.supabase
       .from("philosophies")
       .select("id")
       .eq("id", data.preferred_philosophy)
       .eq("active", true)
       .single();
-    if (philosophy.error) throw new Error("Elige una filosofía disponible.");
+    if (discipline.error) throw new Error("Elige una disciplina disponible.");
     const { error } = await context.supabase.from("profiles").update(data).eq("id", context.userId);
     if (error) throw new Error("No se pudo guardar tu perfil.");
     return { ok: true };

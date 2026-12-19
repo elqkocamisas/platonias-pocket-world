@@ -13,7 +13,7 @@ const isLocal = serverUrl.startsWith("http://");
 
 const config: CapacitorConfig = {
   appId: process.env["CAPACITOR_APP_ID"] || "com.platonias.lagrange",
-  appName: process.env["CAPACITOR_APP_NAME"] || "Academia Lagrange",
+  appName: process.env["CAPACITOR_APP_NAME"] || "Academia multidisciplinar",
   webDir: ".output/public",
   server: {
     url: serverUrl,

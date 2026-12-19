@@ -19,7 +19,7 @@ export const Route = createFileRoute("/progress")({
       {
         name: "description",
         content:
-          "Repaso espaciado, lagunas priorizadas y sesiones de la academia de mayéutica local.",
+          "Repaso espaciado, lagunas priorizadas y sesiones de la academia multidisciplinar local.",
       },
       { property: "og:title", content: "Progreso · Sistema Lagrange" },
       {

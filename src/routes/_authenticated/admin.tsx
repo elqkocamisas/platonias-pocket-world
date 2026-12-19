@@ -7,7 +7,7 @@ import { SiteShell } from "@/components/site-shell";
 import { AdminAcademy } from "@/components/admin-academy";
 import { AdminUsers } from "@/components/admin-users";
 import { AdminQuestions } from "@/components/admin-questions";
-import { AdminPhilosophies } from "@/components/admin-philosophies";
+import { AdminDisciplines } from "@/components/admin-disciplines";
 import { AdminDialogues } from "@/components/admin-dialogues";
 import { getAccount } from "@/lib/account.functions";
 import { useAuth } from "@/lib/auth-context";
@@ -16,7 +16,7 @@ const SECTIONS = [
   { id: "users", label: "Tutorados y tutores" },
   { id: "academy", label: "Progreso de tutorados" },
   { id: "questions", label: "Preguntas" },
-  { id: "philosophies", label: "Filosofías" },
+  { id: "disciplines", label: "Disciplinas" },
   { id: "dialogues", label: "Diálogos" },
 ] as const;
 
@@ -90,7 +90,7 @@ function AdminPage() {
           {section === "users" ? <AdminUsers /> : null}
           {section === "academy" ? <AdminAcademy /> : null}
           {section === "questions" ? <AdminQuestions /> : null}
-          {section === "philosophies" ? <AdminPhilosophies /> : null}
+          {section === "disciplines" ? <AdminDisciplines /> : null}
           {section === "dialogues" ? <AdminDialogues /> : null}
         </>
       ) : null}

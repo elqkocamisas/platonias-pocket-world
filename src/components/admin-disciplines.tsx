@@ -4,15 +4,15 @@ import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import {
-  adminDeletePhilosophy,
-  adminListPhilosophies,
-  adminSavePhilosophy,
+  adminDeleteDiscipline,
+  adminListDisciplines,
+  adminSaveDiscipline,
 } from "@/lib/admin.functions";
-import type { philosophySchema } from "@/lib/admin";
+import type { disciplineSchema } from "@/lib/admin";
 import type { z } from "zod";
 
-type PhilosophyInput = z.input<typeof philosophySchema>;
-const EMPTY: PhilosophyInput = {
+type DisciplineInput = z.input<typeof disciplineSchema>;
+const EMPTY: DisciplineInput = {
   id: "",
   name: "",
   scope: "",
@@ -23,20 +23,20 @@ const EMPTY: PhilosophyInput = {
   active: true,
 };
 
-export function AdminPhilosophies() {
+export function AdminDisciplines() {
   const queryClient = useQueryClient();
-  const listPhilosophies = useServerFn(adminListPhilosophies);
-  const savePhilosophy = useServerFn(adminSavePhilosophy);
-  const deletePhilosophy = useServerFn(adminDeletePhilosophy);
-  const [form, setForm] = useState<PhilosophyInput>(EMPTY);
+  const listDisciplines = useServerFn(adminListDisciplines);
+  const saveDiscipline = useServerFn(adminSaveDiscipline);
+  const deleteDiscipline = useServerFn(adminDeleteDiscipline);
+  const [form, setForm] = useState<DisciplineInput>(EMPTY);
   const [rules, setRules] = useState("");
   const [editing, setEditing] = useState(false);
-  const philosophies = useQuery({
-    queryKey: ["admin-philosophies"],
-    queryFn: () => listPhilosophies(),
+  const disciplines = useQuery({
+    queryKey: ["admin-disciplines"],
+    queryFn: () => listDisciplines(),
   });
   const refresh = async () => {
-    await queryClient.invalidateQueries({ queryKey: ["admin-philosophies"] });
+    await queryClient.invalidateQueries({ queryKey: ["admin-disciplines"] });
     await queryClient.invalidateQueries({ queryKey: ["public-content"] });
   };
   const reset = () => {
@@ -45,19 +45,19 @@ export function AdminPhilosophies() {
     setEditing(false);
   };
   const save = useMutation({
-    mutationFn: (data: PhilosophyInput) => savePhilosophy({ data }),
+    mutationFn: (data: DisciplineInput) => saveDiscipline({ data }),
     onSuccess: async () => {
       await refresh();
       reset();
-      toast.success("Filosofía guardada.");
+      toast.success("Disciplina guardada.");
     },
     onError: (error) => toast.error(error.message),
   });
   const remove = useMutation({
-    mutationFn: (id: string) => deletePhilosophy({ data: id }),
+    mutationFn: (id: string) => deleteDiscipline({ data: id }),
     onSuccess: async () => {
       await refresh();
-      toast.success("Filosofía eliminada.");
+      toast.success("Disciplina eliminada.");
     },
     onError: (error) => toast.error(error.message),
   });
@@ -76,7 +76,7 @@ export function AdminPhilosophies() {
     <div className="mt-6">
       <form onSubmit={submit} className="space-y-4 rounded-xl border border-gold/25 bg-surface p-4">
         <h3 className="font-serif text-xl text-foreground">
-          {editing ? "Editar filosofía" : "Nueva filosofía"}
+          {editing ? "Editar disciplina" : "Nueva disciplina"}
         </h3>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="block font-mono text-xs text-muted-foreground">
@@ -88,7 +88,7 @@ export function AdminPhilosophies() {
               maxLength={80}
               value={form.id}
               onChange={(event) => setForm({ ...form, id: event.target.value })}
-              placeholder="ejemplo: estoicismo"
+              placeholder="ejemplo: comunicación"
               className="mt-2 w-full rounded-md border border-input bg-background px-3 py-2 font-mono text-sm text-foreground disabled:opacity-60"
             />
           </label>
@@ -183,36 +183,36 @@ export function AdminPhilosophies() {
       </form>
 
       <div className="mt-5 space-y-3">
-        {philosophies.data?.map((philosophy) => (
-          <article key={philosophy.id} className="rounded-xl border border-line bg-surface p-4">
+        {disciplines.data?.map((discipline) => (
+          <article key={discipline.id} className="rounded-xl border border-line bg-surface p-4">
             <div className="flex justify-between gap-3">
-              <h4 className="font-serif text-lg text-foreground">{philosophy.name}</h4>
+              <h4 className="font-serif text-lg text-foreground">{discipline.name}</h4>
               <span className="font-mono text-[11px] text-muted-foreground">
-                {philosophy.active ? "Visible" : "Oculta"}
+                {discipline.active ? "Visible" : "Oculta"}
               </span>
             </div>
             <p className="mt-1 font-mono text-xs text-gold">
-              {philosophy.id} · {philosophy.scope}
+              {discipline.id} · {discipline.scope}
             </p>
-            <p className="mt-2 font-serif text-muted-foreground">{philosophy.description}</p>
+            <p className="mt-2 font-serif text-muted-foreground">{discipline.description}</p>
             <p className="mt-2 font-mono text-[11px] text-muted-foreground">
-              {philosophy.rules.join(" · ")}
+              {discipline.rules.join(" · ")}
             </p>
             <div className="mt-3 flex gap-4">
               <button
                 type="button"
                 onClick={() => {
                   setForm({
-                    id: philosophy.id,
-                    name: philosophy.name,
-                    scope: philosophy.scope,
-                    description: philosophy.description,
-                    difficulty: philosophy.difficulty,
-                    tension: philosophy.tension,
-                    rules: philosophy.rules,
-                    active: philosophy.active,
+                    id: discipline.id,
+                    name: discipline.name,
+                    scope: discipline.scope,
+                    description: discipline.description,
+                    difficulty: discipline.difficulty,
+                    tension: discipline.tension,
+                    rules: discipline.rules,
+                    active: discipline.active,
                   });
-                  setRules(philosophy.rules.join(", "));
+                  setRules(discipline.rules.join(", "));
                   setEditing(true);
                 }}
                 className="font-mono text-xs text-gold"
@@ -221,7 +221,7 @@ export function AdminPhilosophies() {
               </button>
               <button
                 type="button"
-                onClick={() => remove.mutate(philosophy.id)}
+                onClick={() => remove.mutate(discipline.id)}
                 className="font-mono text-xs text-destructive"
               >
                 Eliminar

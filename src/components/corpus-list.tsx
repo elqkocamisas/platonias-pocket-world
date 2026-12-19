@@ -66,7 +66,7 @@ export function CorpusList({ documents, onToggle, onRemove, onClear }: Props) {
                 type="button"
                 role="switch"
                 aria-checked={document.active}
-                aria-label={`${document.active ? "Excluir" : "Incluir"} ${document.name} de la mayéutica`}
+                aria-label={`${document.active ? "Excluir" : "Incluir"} ${document.name} del diálogo`}
                 onClick={() => run(onToggle(document.id), "No se pudo actualizar la fuente.")}
                 className={`relative mt-1 h-6 w-11 shrink-0 rounded-full border transition-colors ${
                   document.active ? "border-gold/50 bg-gold/30" : "border-line bg-accent"

@@ -8,8 +8,14 @@ export type Eje = {
 export const EJES: readonly Eje[] = [
   { id: "miedo", nombre: "Miedo", pregunta: "Cómo opera", color: "var(--chart-1)" },
   { id: "control", nombre: "Control", pregunta: "Quién ejerce", color: "var(--gold)" },
-  { id: "salud", nombre: "Salud Mental", pregunta: "Qué patologiza", color: "var(--chart-4)" },
+  { id: "salud", nombre: "Salud mental", pregunta: "Qué patologiza", color: "var(--chart-4)" },
   { id: "legitimidad", nombre: "Legitimidad", pregunta: "Quién define", color: "var(--chart-2)" },
+  {
+    id: "silencio",
+    nombre: "Silencio",
+    pregunta: "Qué se omite",
+    color: "var(--chart-5)",
+  },
   {
     id: "responsabilidad",
     nombre: "Responsabilidad",
@@ -64,7 +70,7 @@ export const BANCO_PREGUNTAS: readonly Pregunta[] = [
   },
 ];
 
-export type Filosofia = {
+export type Disciplina = {
   id: string;
   nombre: string;
   ambito: string;
@@ -74,66 +80,91 @@ export type Filosofia = {
   reglas: readonly string[];
 };
 
-export const FILOSOFIAS: readonly Filosofia[] = [
+export const DISCIPLINAS: readonly Disciplina[] = [
   {
     id: "miedo",
-    nombre: "Filosofía Crítica del Miedo",
-    ambito: "general",
+    nombre: "Miedo y poder",
+    ambito: "psicología social",
     descripcion:
-      "Análisis socrático de los mecanismos de control social a través del miedo, la legitimidad y el silencio",
+      "Cómo el miedo organiza la obediencia, qué intereses sostiene y qué alternativas de acción abre.",
     dificultad: "1-3",
     tension: "30%-80%",
     reglas: ["Exige evidencia", "No tolera vaguedad", "Exige practicidad", "Acepta emocional"],
   },
   {
     id: "control",
-    nombre: "Filosofía del Control",
-    ambito: "poder",
+    nombre: "Control y obediencia",
+    ambito: "sociología",
     descripcion:
-      "Quién ejerce el control, con qué instrumentos y a qué costo para quien lo obedece",
+      "Quién ejerce el control, con qué instrumentos y a qué coste para quien lo obedece.",
     dificultad: "2-4",
     tension: "40%-85%",
     reglas: ["Exige evidencia", "No tolera vaguedad", "Exige practicidad"],
   },
   {
     id: "legitimidad",
-    nombre: "Filosofía de la Legitimidad",
+    nombre: "Legitimidad y autoridad",
     ambito: "instituciones",
-    descripcion: "Cómo una institución convierte la obediencia en algo que parece natural",
+    descripcion: "Cómo una institución convierte la obediencia en algo que parece natural.",
     dificultad: "2-4",
     tension: "35%-75%",
     reglas: ["Exige evidencia", "No tolera vaguedad", "Acepta emocional"],
   },
   {
     id: "salud",
-    nombre: "Filosofía de la Salud Mental",
-    ambito: "clínica",
-    descripcion: "Qué se patologiza, qué se normaliza y quién decide la frontera",
+    nombre: "Salud mental y etiquetas",
+    ambito: "psicología clínica",
+    descripcion: "Qué se patologiza, qué se normaliza y quién decide la frontera.",
     dificultad: "3-5",
     tension: "50%-90%",
     reglas: ["Exige evidencia", "No tolera vaguedad", "Acepta emocional"],
   },
   {
     id: "silencio",
-    nombre: "Filosofía del Silencio",
-    ambito: "lenguaje",
-    descripcion: "Lo que no se dice sostiene lo que se dice: mapeo de las omisiones necesarias",
+    nombre: "Silencio y comunicación",
+    ambito: "comunicación",
+    descripcion: "Lo que no se dice sostiene lo que se dice: mapas de omisiones y sus efectos.",
     dificultad: "1-3",
     tension: "30%-70%",
     reglas: ["No tolera vaguedad", "Exige practicidad", "Acepta emocional"],
   },
   {
     id: "responsabilidad",
-    nombre: "Filosofía de la Responsabilidad",
-    ambito: "ética",
-    descripcion: "Cómo se reparte la culpa y a quién le conviene ese reparto",
+    nombre: "Responsabilidad y decisión",
+    ambito: "conducta",
+    descripcion: "Cómo se reparte la culpa, qué decisiones dependen de ti y cuáles no.",
     dificultad: "2-4",
     tension: "40%-80%",
     reglas: ["Exige evidencia", "Exige practicidad", "No tolera vaguedad"],
   },
 ];
 
-export const RESPUESTAS_SOCRATICAS: readonly string[] = [
+const DISCIPLINA_BY_ID = new Map(DISCIPLINAS.map((disciplina) => [disciplina.id, disciplina]));
+
+export function disciplineLabel(id: string): string {
+  if (id === "__academia__") return "Academia";
+  return DISCIPLINA_BY_ID.get(id)?.nombre ?? id;
+}
+
+export function cleanDisciplineName(name: string): string {
+  return (
+    name.replace(/^filosof[ií]a\s+(cr[ií]tica\s+)?(de\s+la\s+|del\s+|de\s+)?/i, "").trim() || name
+  );
+}
+
+export function normalizeDisciplineRow<
+  T extends { id: string; name: string; scope: string; description: string },
+>(row: T): T {
+  const known = DISCIPLINA_BY_ID.get(row.id);
+  return {
+    ...row,
+    name: known?.nombre ?? cleanDisciplineName(row.name),
+    scope: known?.ambito ?? row.scope,
+    description: known?.descripcion ?? row.description,
+  };
+}
+
+export const RESPUESTAS_CRITICAS: readonly string[] = [
   "¿Qué tendrías que admitir para que eso que dices fuera falso?",
   "¿Quién te enseñó esa categoría y qué gana con que la sigas usando?",
   "Si lo aplicaras a la persona que más poder tiene cerca de ti, ¿seguiría siendo verdad?",

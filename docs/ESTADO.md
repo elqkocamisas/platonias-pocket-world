@@ -9,11 +9,11 @@ completa, sin eliminar rutas ni funciones:
 
 - Navegación principal: **Fuentes** (`/sources`), **Academia** (`/academia`), **Diálogos**
   (`/dialogues`), **Podcast** (`/podcast`) y **Cuenta** (`/account`); portada en `/`.
-- La PWA original está en `/clasico`: Oráculo, Mapa, Laboratorio, Estudio, Progreso y Semántica.
+- La PWA original está en `/clasico`: Sistema, Mapa, Laboratorio, Estudio, Progreso y Semántica.
 - Las rutas `/map`, `/lab`, `/study`, `/progress` y `/semantics` siguen activas.
 - `/academia` es privada: exige sesión y ofrece catálogo, matrícula, tres módulos por curso,
   progreso y certificado.
-- Los módulos pueden fundamentar la mayéutica en las fuentes subidas: recuperación BM25 local,
+- Los módulos pueden fundamentar el diálogo guiado en las fuentes subidas: recuperación BM25 local,
   citas visibles y evaluación que exige conectar con el pasaje.
 - Las rutas de academia usan `AcademyShell`, una cáscara mínima sin navegación global; `/admin`
   conserva `SiteShell` completo.
@@ -21,7 +21,7 @@ completa, sin eliminar rutas ni funciones:
   actividad; puede asignar cursos y reiniciar recorridos.
 - `/inicio` redirige a `/`.
 - Los diálogos se pueden guardar en la cuenta desde `/dialogues`.
-- `/account` reúne perfil, filosofía preferida, seguridad, diálogos guardados y borrado de datos.
+- `/account` reúne perfil, área preferida, seguridad, diálogos guardados y borrado de datos.
 - `/podcast` convierte los diálogos guardados en episodios resumidos por IA. El resumen se cachea
   en `localStorage` por cuenta y se puede escuchar con `speechSynthesis`. Si no hay proveedor de IA,
   se genera un resumen local extractivo.

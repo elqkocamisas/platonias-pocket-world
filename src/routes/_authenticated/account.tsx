@@ -22,6 +22,7 @@ import { publicContentQuery } from "@/lib/content.functions";
 import { dialogueTurnSchema } from "@/lib/content";
 import { supabase } from "@/integrations/supabase/client";
 import { clearPodcastSummaries } from "@/lib/podcast";
+import { disciplineLabel } from "@/lib/lagrange";
 import { useRagCorpus } from "@/lib/rag-store";
 
 export const Route = createFileRoute("/_authenticated/account")({
@@ -30,7 +31,7 @@ export const Route = createFileRoute("/_authenticated/account")({
       { title: "Mi cuenta · Lagrange Workspace" },
       {
         name: "description",
-        content: "Gestiona tu nombre, tu filosofía preferida y tus diálogos guardados.",
+        content: "Gestiona tu nombre, tu área preferida y tus diálogos guardados.",
       },
       { property: "og:title", content: "Mi cuenta · Lagrange Workspace" },
       { property: "og:description", content: "Tu perfil y tus diálogos privados." },
@@ -52,7 +53,7 @@ function AccountPage() {
   const removeDialogue = useServerFn(deleteMyDialogue);
   const deleteLlmData = useServerFn(deleteMyLlmData);
   const [displayName, setDisplayName] = useState("");
-  const [philosophy, setPhilosophy] = useState("miedo");
+  const [discipline, setDiscipline] = useState("miedo");
   const [confirmWipe, setConfirmWipe] = useState(false);
   const [wiping, setWiping] = useState(false);
   const [resettingPassword, setResettingPassword] = useState(false);
@@ -72,7 +73,7 @@ function AccountPage() {
   useEffect(() => {
     if (account.data) {
       setDisplayName(account.data.profile.display_name);
-      setPhilosophy(account.data.profile.preferred_philosophy);
+      setDiscipline(account.data.profile.preferred_philosophy);
     }
   }, [account.data]);
 
@@ -96,7 +97,7 @@ function AccountPage() {
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    profileMutation.mutate({ display_name: displayName, preferred_philosophy: philosophy });
+    profileMutation.mutate({ display_name: displayName, preferred_philosophy: discipline });
   };
 
   const wipeData = async () => {
@@ -190,18 +191,20 @@ function AccountPage() {
           />
         </label>
         <label className="block font-mono text-xs text-muted-foreground">
-          Filosofía preferida
+          Área preferida
           <select
-            value={philosophy}
-            onChange={(event) => setPhilosophy(event.target.value)}
+            value={discipline}
+            onChange={(event) => setDiscipline(event.target.value)}
             className="mt-2 w-full rounded-md border border-input bg-background px-3 py-2.5 font-serif text-base text-foreground"
           >
-            {content.data?.philosophies.map((item) => (
+            {content.data?.disciplines.map((item) => (
               <option key={item.id} value={item.id}>
                 {item.nombre}
               </option>
             ))}
-            {!content.data ? <option value={philosophy}>{philosophy}</option> : null}
+            {!content.data ? (
+              <option value={discipline}>{disciplineLabel(discipline)}</option>
+            ) : null}
           </select>
         </label>
         <button
@@ -259,7 +262,7 @@ function AccountPage() {
                   {dialogue.title}
                 </summary>
                 <p className="mt-1 font-mono text-[11px] text-muted-foreground">
-                  {dialogue.philosophy_id} ·{" "}
+                  {disciplineLabel(dialogue.philosophy_id)} ·{" "}
                   {new Date(dialogue.created_at).toLocaleDateString("es")}
                 </p>
                 {parsedTurns.success ? (

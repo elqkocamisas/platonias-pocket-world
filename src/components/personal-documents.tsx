@@ -47,7 +47,7 @@ export function PersonalDocuments({
         </Link>
       </div>
       <p className="mt-1 font-serif text-base text-muted-foreground">
-        Se guardan únicamente en este dispositivo. Actívalos o exclúyelos de la mayéutica.
+        Se guardan únicamente en este dispositivo. Actívalos o exclúyelos del diálogo.
       </p>
 
       {loading ? (
@@ -92,7 +92,9 @@ export function PersonalDocuments({
                 >
                   <span
                     className={`absolute left-0.5 top-0.5 h-4 w-4 rounded-full transition-transform ${
-                      document.active ? "translate-x-5 bg-gold" : "translate-x-0 bg-muted-foreground"
+                      document.active
+                        ? "translate-x-5 bg-gold"
+                        : "translate-x-0 bg-muted-foreground"
                     }`}
                     aria-hidden="true"
                   />
@@ -102,7 +104,7 @@ export function PersonalDocuments({
                 {formatNumber(document.chunks.length)} fragmentos · {formatDate(document.addedAt)}
               </p>
               <p className="mt-2 font-mono text-[10px] uppercase tracking-widest text-gold">
-                {document.active ? "Activo en la mayéutica" : "Excluido de la mayéutica"}
+                {document.active ? "Activo en el diálogo" : "Excluido del diálogo"}
               </p>
             </li>
           ))}

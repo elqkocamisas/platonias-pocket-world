@@ -9,7 +9,7 @@ import { useAcademyCatalog } from "@/lib/academia/use-academy-catalog";
 export const Route = createFileRoute("/_authenticated/academia/progreso")({
   head: () => ({
     meta: [
-      { title: "Mi progreso · Academia Lagrange" },
+      { title: "Mi progreso · Academia multidisciplinar" },
       { name: "description", content: "Tus cursos, módulos completados y certificados." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

@@ -60,12 +60,12 @@ export function localPodcastSummary(dialogue: SavedDialogue): PodcastSummary | n
   if (!parsed.success || parsed.data.length === 0) return null;
 
   const userTurns = parsed.data.filter((turn) => turn.autor === "tu");
-  const oracleTurns = parsed.data.filter((turn) => turn.autor === "oraculo");
-  const sentences = oracleTurns.flatMap((turn) => splitSentences(turn.texto));
+  const systemTurns = parsed.data.filter((turn) => turn.autor === "oraculo");
+  const sentences = systemTurns.flatMap((turn) => splitSentences(turn.texto));
   const useful = [...new Set(sentences.filter((sentence) => sentence.length >= 40))];
   const takeaways = (useful.length > 0 ? useful : sentences).slice(0, 4).map((s) => trimTo(s, 280));
   const summarySource =
-    useful.slice(0, 3).join(" ") || oracleTurns.map((turn) => turn.texto).join(" ");
+    useful.slice(0, 3).join(" ") || systemTurns.map((turn) => turn.texto).join(" ");
   const summary =
     trimTo(summarySource, 2_000) || trimTo(dialogue.title, 2_000) || "Resumen del diálogo.";
   const title = trimTo(userTurns[0]?.texto || dialogue.title || "Diálogo", 160);

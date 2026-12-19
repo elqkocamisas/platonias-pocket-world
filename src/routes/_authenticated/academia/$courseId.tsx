@@ -11,13 +11,15 @@ import { useAuth } from "@/lib/auth-context";
 export const Route = createFileRoute("/_authenticated/academia/$courseId")({
   head: ({ params }) => {
     const course = findCourse(ACADEMY_COURSES, params.courseId);
-    const title = course ? `${course.title} · Academia Lagrange` : "Academia Lagrange";
+    const title = course
+      ? `${course.title} · Academia multidisciplinar`
+      : "Academia multidisciplinar";
     return {
       meta: [
         { title },
         {
           name: "description",
-          content: `Curso breve de filosofía crítica: ${params.courseId}. Lectura, ejercicio y certificado.`,
+          content: `Curso breve de pensamiento crítico: ${params.courseId}. Lectura, ejercicio y certificado.`,
         },
         { property: "og:title", content: title },
         { property: "og:type", content: "article" },

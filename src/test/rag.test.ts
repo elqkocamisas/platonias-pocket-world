@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { RESPUESTAS_SOCRATICAS, FILOSOFIAS } from "@/lib/lagrange";
+import { RESPUESTAS_CRITICAS, DISCIPLINAS } from "@/lib/lagrange";
 import {
   buildIndex,
   chunkText,
   composeFromSource,
-  composeMaieutic,
+  composeCriticalDialogue,
   corpusStats,
   extractQuote,
   normalizeText,
@@ -140,13 +140,19 @@ describe("RAG local", () => {
   });
 
   it("construye una pregunta fundamentada y cita los pasajes", () => {
-    const filosofia = FILOSOFIAS[0];
-    expect(filosofia).toBeDefined();
-    if (!filosofia) return;
+    const disciplina = DISCIPLINAS[0];
+    expect(disciplina).toBeDefined();
+    if (!disciplina) return;
 
     const index = buildIndex([MIEDO]);
     const hits = retrieve(index, "miedo castigo obediencia");
-    const result = composeMaieutic("El miedo es solo prudencia", filosofia, hits, 0, undefined);
+    const result = composeCriticalDialogue(
+      "El miedo es solo prudencia",
+      disciplina,
+      hits,
+      0,
+      undefined,
+    );
 
     expect(result.texto).toContain("Sobre el miedo");
     expect(result.texto).toContain("«");
@@ -157,54 +163,54 @@ describe("RAG local", () => {
   });
 
   it("puntúa la afirmación del usuario sin duplicar el punto", () => {
-    const filosofia = FILOSOFIAS[0];
-    expect(filosofia).toBeDefined();
-    if (!filosofia) return;
+    const disciplina = DISCIPLINAS[0];
+    expect(disciplina).toBeDefined();
+    if (!disciplina) return;
 
     const index = buildIndex([MIEDO]);
     const hits = retrieve(index, "miedo castigo obediencia");
-    const result = composeMaieutic("El miedo es solo prudencia.", filosofia, hits, 0);
+    const result = composeCriticalDialogue("El miedo es solo prudencia.", disciplina, hits, 0);
 
     expect(result.texto).toContain("“El miedo es solo prudencia.”");
     expect(result.texto).not.toContain(".”.");
   });
 
-  it("cae en una pregunta socrática general cuando no hay fuentes", () => {
-    const filosofia = FILOSOFIAS[0];
-    expect(filosofia).toBeDefined();
-    if (!filosofia) return;
+  it("cae en una pregunta crítica general cuando no hay fuentes", () => {
+    const disciplina = DISCIPLINAS[0];
+    expect(disciplina).toBeDefined();
+    if (!disciplina) return;
 
-    const result = composeMaieutic("No tengo fuentes", filosofia, [], 0);
+    const result = composeCriticalDialogue("No tengo fuentes", disciplina, [], 0);
 
-    expect(RESPUESTAS_SOCRATICAS).toContain(result.texto);
+    expect(RESPUESTAS_CRITICAS).toContain(result.texto);
     expect(result.citas).toHaveLength(0);
   });
 
   it("provoca una pregunta a partir de un fragmento concreto", () => {
-    const filosofia = FILOSOFIAS[0];
+    const disciplina = DISCIPLINAS[0];
     const chunk = MIEDO.chunks[0];
-    expect(filosofia).toBeDefined();
+    expect(disciplina).toBeDefined();
     expect(chunk).toBeDefined();
-    if (!filosofia || !chunk) return;
+    if (!disciplina || !chunk) return;
 
-    const result = composeFromSource(chunk, filosofia, 0);
+    const result = composeFromSource(chunk, disciplina, 0);
 
     expect(result.texto).toContain("Sobre el miedo");
     expect(result.citas[0]?.docId).toBe("doc-miedo");
   });
 
   it("conserva el signo de interrogación al citar una pregunta", () => {
-    const filosofia = FILOSOFIAS[0];
+    const disciplina = DISCIPLINAS[0];
     const chunk = makeDocument(
       "doc-pregunta",
       "Preguntas",
       "¿Quién gana con tu silencio? La respuesta incomoda.",
     ).chunks[0];
-    expect(filosofia).toBeDefined();
+    expect(disciplina).toBeDefined();
     expect(chunk).toBeDefined();
-    if (!filosofia || !chunk) return;
+    if (!disciplina || !chunk) return;
 
-    const result = composeFromSource(chunk, filosofia, 0);
+    const result = composeFromSource(chunk, disciplina, 0);
 
     expect(result.texto).toContain("silencio?”");
     expect(result.texto).not.toContain("?”.");

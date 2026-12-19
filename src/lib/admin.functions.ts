@@ -4,9 +4,10 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Database } from "@/integrations/supabase/types";
-import { permissionSchema, philosophySchema, questionSchema } from "./admin";
+import { disciplineSchema, permissionSchema, questionSchema } from "./admin";
 import { idSchema } from "./content";
 import { ACADEMY_STATE_KEY } from "./academia/types";
+import { normalizeDisciplineRow } from "./lagrange";
 
 async function assertAdmin(supabase: SupabaseClient<Database>, userId: string) {
   const { data, error } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
@@ -90,7 +91,7 @@ export const adminDeleteQuestion = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-export const adminListPhilosophies = createServerFn({ method: "GET" })
+export const adminListDisciplines = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     setResponseHeader("Cache-Control", "no-store");
@@ -100,13 +101,13 @@ export const adminListPhilosophies = createServerFn({ method: "GET" })
       .select("*")
       .order("created_at", { ascending: false })
       .limit(100);
-    if (error) throw new Error("No se pudieron cargar las filosofías.");
-    return data;
+    if (error) throw new Error("No se pudieron cargar las disciplinas.");
+    return data.map((row) => normalizeDisciplineRow(row));
   });
 
-export const adminSavePhilosophy = createServerFn({ method: "POST" })
+export const adminSaveDiscipline = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data) => philosophySchema.parse(data))
+  .inputValidator((data) => disciplineSchema.parse(data))
   .handler(async ({ context, data }) => {
     setResponseHeader("Cache-Control", "no-store");
     await assertAdmin(context.supabase, context.userId);
@@ -115,22 +116,22 @@ export const adminSavePhilosophy = createServerFn({ method: "POST" })
       .select("id")
       .eq("id", data.id)
       .maybeSingle();
-    if (existing.error) throw new Error("No se pudo comprobar la filosofía.");
+    if (existing.error) throw new Error("No se pudo comprobar la disciplina.");
     const result = existing.data
       ? await context.supabase.from("philosophies").update(data).eq("id", data.id)
       : await context.supabase.from("philosophies").insert(data);
-    if (result.error) throw new Error("No se pudo guardar la filosofía.");
+    if (result.error) throw new Error("No se pudo guardar la disciplina.");
     return { ok: true };
   });
 
-export const adminDeletePhilosophy = createServerFn({ method: "POST" })
+export const adminDeleteDiscipline = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) => idSchema.parse(data))
   .handler(async ({ context, data }) => {
     setResponseHeader("Cache-Control", "no-store");
     await assertAdmin(context.supabase, context.userId);
     const { error } = await context.supabase.from("philosophies").delete().eq("id", data);
-    if (error) throw new Error("No se pudo eliminar la filosofía.");
+    if (error) throw new Error("No se pudo eliminar la disciplina.");
     return { ok: true };
   });
 

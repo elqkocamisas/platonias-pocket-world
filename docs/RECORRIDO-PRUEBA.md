@@ -29,7 +29,7 @@ dispositivo sin haberla ejecutado en un dispositivo real.
    que aparece el avance del tutorado, la última actividad y las acciones de asignar y reiniciar.
 10. Comprobar que `/inicio` redirige a `/` y que la portada minimalista muestra Fuentes, Academia,
     Diálogos y Podcast.
-11. Abrir `/clasico` y comprobar que la PWA original conserva Oráculo, Mapa, Laboratorio, Estudio,
+11. Abrir `/clasico` y comprobar que la PWA original conserva Sistema, Mapa, Laboratorio, Estudio,
     Progreso y Semántica.
 12. Comprobar que `/map`, `/lab`, `/study`, `/progress` y `/semantics` siguen abriendo sus páginas
     originales.
