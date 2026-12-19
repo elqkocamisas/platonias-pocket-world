@@ -1,7 +1,7 @@
 {
-  "name": "Lagrange Workspace",
+  "name": "Lagrange Academia · PAU, cursos y oposiciones",
   "short_name": "Lagrange",
-  "description": "Un espacio de trabajo para tus fuentes, tus diálogos y tu podcast.",
+  "description": "Cursos, práctica y seguimiento para PAU, formación continua y oposiciones.",
   "id": "/",
   "start_url": "/",
   "scope": "/",
@@ -10,8 +10,8 @@
   "orientation": "portrait",
   "lang": "es",
   "dir": "ltr",
-  "background_color": "#121218",
-  "theme_color": "#121218",
+  "background_color": "#f8f7f3",
+  "theme_color": "#f8f7f3",
   "categories": ["education", "reference"],
   "icons": [
     {

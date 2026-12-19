@@ -1,5 +1,7 @@
 export type LessonVerdict = "correct" | "partial" | "incorrect";
 
+export type AcademyTrack = "pau" | "cursos" | "oposiciones";
+
 export type AcademyLesson = {
   id: string;
   title: string;
@@ -15,6 +17,7 @@ export type AcademyLesson = {
 export type AcademyCourse = {
   id: string;
   philosophyId: string;
+  track: AcademyTrack;
   title: string;
   subtitle: string;
   description: string;
