@@ -2,7 +2,9 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, ChevronRight, Clock, Database, GraduationCap } from "lucide-react";
 
 import { AcademyShell } from "@/components/academy/academy-shell";
-import { totalLessons } from "@/lib/academia/catalog";
+import { z } from "zod";
+
+import { ACADEMY_TRACKS, totalLessons } from "@/lib/academia/catalog";
 import { courseProgress } from "@/lib/academia/progress";
 import { useAcademy } from "@/lib/academia/use-academy";
 import { useAcademyCatalog } from "@/lib/academia/use-academy-catalog";
@@ -10,18 +12,19 @@ import { formatNumber } from "@/lib/format";
 import { useRagCorpus } from "@/lib/rag-store";
 
 export const Route = createFileRoute("/_authenticated/academia/")({
+  validateSearch: z.object({ itinerario: z.string().optional() }),
   head: () => ({
     meta: [
-      { title: "Academia multidisciplinar · Lagrange Workspace" },
+      { title: "Cursos · Lagrange Academia" },
       {
         name: "description",
         content:
-          "Cursos breves de pensamiento crítico con lectura, ejercicio y certificado. Aprende a nombrar los mecanismos de poder que atraviesan tu vida.",
+          "Preparación de PAU, cursos y oposiciones con práctica, progreso y certificado.",
       },
-      { property: "og:title", content: "Academia multidisciplinar · Lagrange Workspace" },
+      { property: "og:title", content: "Cursos · Lagrange Academia" },
       {
         property: "og:description",
-        content: "Una academia online para leer, preguntar y aplicar pensamiento crítico.",
+        content: "Elige tu itinerario de aprendizaje: PAU, cursos u oposiciones.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -32,7 +35,10 @@ export const Route = createFileRoute("/_authenticated/academia/")({
 
 function AcademyCatalog() {
   const courses = useAcademyCatalog();
-  const { state, ready } = useAcademy();
+  const { itinerario } = Route.useSearch();
+  const track = ACADEMY_TRACKS.find((item) => item.id === itinerario);
+  const visibleCourses = track ? courses.filter((course) => course.track === track.id) : courses;
+  const { state, ready, error } = useAcademy();
   const corpus = useRagCorpus();
   const lessons = totalLessons(courses);
 
@@ -45,27 +51,23 @@ function AcademyCatalog() {
     enrolled[0] ??
     (courses[0] ? { course: courses[0], progress: courseProgress(courses[0], state) } : null);
   const activeLesson = active?.progress.nextLesson ?? active?.course.lessons[0];
-  const activeHref = active
-    ? activeLesson
-      ? `/academia/${active.course.id}/${activeLesson.id}`
-      : `/academia/${active.course.id}`
-    : "/academia";
+
 
   return (
     <AcademyShell backTo="/" backLabel="Inicio">
       <section className="pt-8 sm:pt-10">
         <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-gold">
-          Academia privada
+          Tu academia
         </p>
         <h1 className="mt-2 font-serif text-3xl leading-tight text-balance sm:text-4xl">
-          Una cosa a la vez.
+          Tu próximo paso empieza aquí.
         </h1>
         <p className="mt-2 max-w-lg font-serif text-base leading-relaxed text-muted-foreground">
-          Lee, responde y cierra un módulo. Tu tutor sigue el avance y las fuentes que subas pueden
-          fundamentar cada pregunta.
+          Elige PAU, cursos u oposiciones. Practica a tu ritmo, trabaja con tus materiales y sigue tu progreso módulo a módulo.
         </p>
       </section>
 
+      {error ? <p role="status" className="mt-4 text-sm text-destructive">{error} Tu progreso local sigue disponible.</p> : null}
       {ready && active ? (
         <section className="mt-7 rounded-xl border border-gold/25 bg-gold/5 p-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
@@ -81,7 +83,8 @@ function AcademyCatalog() {
               </p>
             </div>
             <Link
-              to={activeHref}
+              to="/academia/$courseId"
+              params={{ courseId: active.course.id }}
               className="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-primary px-3.5 py-2 font-mono text-[11px] font-medium text-primary-foreground transition-colors hover:bg-primary/90"
             >
               {active.progress.enrolled ? "Seguir" : "Entrar"}
@@ -103,16 +106,21 @@ function AcademyCatalog() {
         </section>
       ) : null}
 
-      <section className="mt-8">
+      <nav aria-label="Itinerarios de formación" className="mt-8 flex flex-wrap gap-2">
+        <Link to="/academia" search={{}} aria-current={!track ? "page" : undefined} className={`rounded-lg border px-4 py-2 text-sm font-semibold ${!track ? "border-primary bg-primary text-primary-foreground" : "border-line hover:bg-accent"}`}>Todos</Link>
+        {ACADEMY_TRACKS.map((item) => <Link key={item.id} to="/academia" search={{ itinerario: item.id }} aria-current={track?.id === item.id ? "page" : undefined} className={`rounded-lg border px-4 py-2 text-sm font-semibold ${track?.id === item.id ? "border-primary bg-primary text-primary-foreground" : "border-line hover:bg-accent"}`}>{item.label}</Link>)}
+      </nav>
+      {track ? <p className="mt-3 text-sm text-muted-foreground">{track.description}</p> : null}
+      <section className="mt-6">
         <div className="flex items-end justify-between gap-4">
-          <h2 className="font-serif text-xl text-foreground">Cursos</h2>
+          <h2 className="font-serif text-xl text-foreground">{track?.title ?? "Catálogo de formación"}</h2>
           <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-            {courses.length} · {lessons} módulos
+            {visibleCourses.length} cursos · {track ? totalLessons(visibleCourses) : lessons} módulos
           </p>
         </div>
 
         <ul className="mt-3 divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
-          {courses.map((course, index) => {
+          {visibleCourses.map((course, index) => {
             const progress = courseProgress(course, state);
             return (
               <li key={course.id}>
@@ -129,7 +137,7 @@ function AcademyCatalog() {
                       {course.title}
                     </span>
                     <span className="mt-0.5 flex items-center gap-2 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-                      <span>Nivel {course.level}</span>
+                      <span>{ACADEMY_TRACKS.find((item) => item.id === course.track)?.label} · {course.level}</span>
                       <span className="inline-flex items-center gap-1">
                         <Clock className="h-3 w-3" aria-hidden="true" />
                         {course.minutes} min

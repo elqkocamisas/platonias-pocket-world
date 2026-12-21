@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { EVAL_CASES, EVAL_DOCUMENTS } from "@/lib/evals/catalog";
 import { runEvals } from "@/lib/evals/runner";
+import { LlmProviderError } from "@/lib/llm/errors";
 import { FakeLlmProvider } from "@/lib/llm/fake-provider";
 import type { LlmGatewayRequest, LlmGatewayResponse } from "@/lib/llm/types";
 
@@ -77,6 +78,15 @@ describe("evals: catálogo y arnés", () => {
     const result = await runEvals({ provider, cases: [item!] });
     expect(result.inventedCitations).toBe(1);
     expect(result.cases[0]?.citationValid).toBe(false);
+    expect(result.passed).toBe(false);
+  });
+
+  it("conserva el bloqueo de cuota sin etiquetarlo como un fallo de conexión", async () => {
+    const item = EVAL_CASES.find((candidate) => candidate.kind === "paraphrase-correct")!;
+    const provider = new FakeLlmProvider(async () => { throw new LlmProviderError("cuota-proveedor", "Cuota agotada", { status: 402 }); });
+    const result = await runEvals({ provider, cases: [item] });
+    expect(result.cases[0]?.providerError).toBe("cuota-proveedor");
+    expect(result.concordance).toBe(0);
     expect(result.passed).toBe(false);
   });
 

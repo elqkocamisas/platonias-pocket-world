@@ -55,3 +55,15 @@ describe("Actividad del espacio personal", () => {
     expect(items.some((item) => item.kind === "document")).toBe(false);
   });
 });
+
+
+describe("Actividad de la academia privada", () => {
+  it("reúne la inscripción y los módulos de la cuenta actual", () => {
+    const items = buildPersonalActivity({ documents: [], dialogues: [], sessions: [], academyState: {
+      version: 1, enrollments: { pau: { courseId: "pau", enrolledAt: "2026-12-21T10:00:00.000Z", updatedAt: "2026-12-21T11:00:00.000Z", lessons: { lectura: { completedAt: "2026-12-21T11:00:00.000Z", score: 90, verdict: "correct", answerPreview: "", matched: [], missing: [] } } } },
+    } });
+    expect(items.map((item) => item.id)).toEqual(["lesson-pau-lectura", "enrollment-pau"]);
+    expect(items[0]?.detail).toBe("lectura · 90/100");
+    expect(buildPersonalActivity({ documents: [], dialogues: [], sessions: [] })).toEqual([]);
+  });
+});

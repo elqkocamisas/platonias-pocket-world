@@ -19,7 +19,12 @@ import {
 import { deleteMyLlmData } from "@/lib/llm-gateway.functions";
 import { clearSemanticData } from "@/lib/semantics/store";
 import { publicContentQuery } from "@/lib/content.functions";
-import { dialogueTurnSchema } from "@/lib/content";
+import { PersonalDocuments } from "@/components/personal-documents";
+import { PersonalDialogues } from "@/components/personal-dialogues";
+import { PersonalActivity } from "@/components/personal-activity";
+import { buildPersonalActivity } from "@/lib/personal-area";
+import { useAcademy } from "@/lib/academia/use-academy";
+import { useAcademyCatalog } from "@/lib/academia/use-academy-catalog";
 import { supabase } from "@/integrations/supabase/client";
 import { clearPodcastSummaries } from "@/lib/podcast";
 import { disciplineLabel } from "@/lib/lagrange";
@@ -28,13 +33,13 @@ import { useRagCorpus } from "@/lib/rag-store";
 export const Route = createFileRoute("/_authenticated/account")({
   head: () => ({
     meta: [
-      { title: "Mi cuenta · Lagrange Workspace" },
+      { title: "Mi espacio · Lagrange Academia" },
       {
         name: "description",
-        content: "Gestiona tu nombre, tu área preferida y tus diálogos guardados.",
+        content: "Tu perfil, documentos, diálogos y actividad de aprendizaje en un mismo espacio.",
       },
-      { property: "og:title", content: "Mi cuenta · Lagrange Workspace" },
-      { property: "og:description", content: "Tu perfil y tus diálogos privados." },
+      { property: "og:title", content: "Mi espacio · Lagrange Academia" },
+      { property: "og:description", content: "Tu perfil, biblioteca y aprendizaje privado." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -45,6 +50,8 @@ export const Route = createFileRoute("/_authenticated/account")({
 function AccountPage() {
   const { session, loading: authLoading } = useAuth();
   const corpus = useRagCorpus();
+  const academy = useAcademy();
+  const courses = useAcademyCatalog();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const fetchAccount = useServerFn(getAccount);
@@ -157,7 +164,7 @@ function AccountPage() {
         <p className="font-mono text-[11px] uppercase tracking-widest text-gold">
           Tu espacio personal
         </p>
-        <h1 className="mt-2 font-serif text-4xl text-foreground">Mi cuenta</h1>
+        <h1 className="mt-2 font-serif text-4xl text-foreground">Mi espacio</h1>
         <p className="mt-2 font-serif text-lg text-muted-foreground">
           {account.data?.profile.email ?? session?.user.email}
         </p>
@@ -165,6 +172,13 @@ function AccountPage() {
           Versión {BUILD_INFO.version} · commit {BUILD_INFO.commit}
         </p>
       </section>
+
+      <nav aria-label="Accesos de mi espacio" className="mt-6 flex flex-wrap gap-3">
+        <Link to="/academia" className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">Mis cursos</Link>
+        <Link to="/academia/progreso" className="rounded-lg border border-line px-4 py-2 text-sm font-semibold">Mi progreso</Link>
+        <Link to="/podcast" className="rounded-lg border border-line px-4 py-2 text-sm font-semibold">Mis episodios</Link>
+      </nav>
+      {account.isError || dialogues.isError ? <p role="alert" className="mt-4 text-destructive">No se pudieron cargar todos los datos de tu cuenta. <button type="button" className="underline" onClick={() => { void account.refetch(); void dialogues.refetch(); }}>Reintentar</button></p> : null}
 
       {account.data?.isAdmin ? (
         <Link
@@ -243,52 +257,17 @@ function AccountPage() {
         </div>
       </section>
 
-      <section className="mt-8">
-        <h2 className="font-serif text-2xl text-foreground">Diálogos guardados</h2>
-        {dialogues.isLoading ? (
-          <p className="mt-4 font-serif text-muted-foreground">Cargando diálogos…</p>
-        ) : null}
-        {dialogues.data?.length === 0 ? (
-          <p className="mt-4 rounded-xl border border-line bg-surface p-5 font-serif text-muted-foreground">
-            Todavía no has guardado ningún diálogo. Puedes hacerlo desde Diálogos.
-          </p>
-        ) : null}
-        <div className="mt-4 space-y-3">
-          {dialogues.data?.map((dialogue) => {
-            const parsedTurns = dialogueTurnSchema.array().safeParse(dialogue.turns);
-            return (
-              <details key={dialogue.id} className="rounded-xl border border-line bg-surface p-4">
-                <summary className="cursor-pointer font-serif text-lg text-foreground">
-                  {dialogue.title}
-                </summary>
-                <p className="mt-1 font-mono text-[11px] text-muted-foreground">
-                  {disciplineLabel(dialogue.philosophy_id)} ·{" "}
-                  {new Date(dialogue.created_at).toLocaleDateString("es")}
-                </p>
-                {parsedTurns.success ? (
-                  <ul className="mt-4 space-y-2">
-                    {parsedTurns.data.map((turn, index) => (
-                      <li
-                        key={index}
-                        className={`rounded-lg p-3 font-serif text-sm ${turn.autor === "tu" ? "bg-background text-foreground" : "bg-gold/5 text-gold"}`}
-                      >
-                        {turn.texto}
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
-                <button
-                  type="button"
-                  onClick={() => deleteMutation.mutate(dialogue.id)}
-                  className="mt-4 font-mono text-xs text-destructive hover:underline"
-                >
-                  Eliminar diálogo
-                </button>
-              </details>
-            );
-          })}
-        </div>
-      </section>
+      <PersonalDocuments documents={corpus.documents} loading={corpus.loading} onToggle={corpus.toggle} />
+      <PersonalDialogues
+        dialogues={dialogues.data ?? []}
+        loading={dialogues.isLoading}
+        deletingId={deleteMutation.isPending ? deleteMutation.variables : null}
+        onDelete={(id) => deleteMutation.mutate(id)}
+      />
+      <PersonalActivity
+        items={buildPersonalActivity({ documents: corpus.documents, dialogues: dialogues.data ?? [], sessions: [], academyState: academy.state, courses })}
+        loading={corpus.loading || dialogues.isLoading || !academy.ready}
+      />
 
       <DiagnosticPanel documents={corpus.documents} />
 

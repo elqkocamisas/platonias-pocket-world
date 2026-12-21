@@ -52,7 +52,7 @@ export function PersonalActivity({
                   <Icon className="h-4 w-4 text-gold" aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
-                  <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3">
+                  <div className="flex flex-col gap-1 sm:grid sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline sm:gap-3">
                     <h3 className="font-serif text-lg leading-tight text-foreground">{item.title}</h3>
                     <time
                       dateTime={item.occurredAt}

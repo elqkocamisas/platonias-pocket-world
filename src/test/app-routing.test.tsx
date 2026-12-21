@@ -74,7 +74,7 @@ describe("App routing", () => {
 
     expect(router.matchRoutes("/academia").at(-1)?.routeId).toBe("/_authenticated/academia/");
     expect(router.matchRoutes("/academia/miedo").at(-1)?.routeId).toBe(
-      "/_authenticated/academia/$courseId",
+      "/_authenticated/academia/$courseId/",
     );
     expect(router.matchRoutes("/academia/miedo/nombrar").at(-1)?.routeId).toBe(
       "/_authenticated/academia/$courseId/$lessonId",
