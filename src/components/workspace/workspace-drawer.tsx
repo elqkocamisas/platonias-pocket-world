@@ -6,6 +6,7 @@ import {
   ExternalLink,
   LogIn,
   Settings,
+  ShieldCheck,
   Sparkles,
   UserRound,
 } from "lucide-react";
@@ -19,6 +20,7 @@ import {
 } from "@/components/ui/sheet";
 import { useWorkspace } from "@/components/workspace/workspace-context";
 import { useAuth } from "@/lib/auth-context";
+import { usePlatform } from "@/lib/platform/use-platform";
 import { useInstallPrompt } from "@/lib/pwa";
 
 const ITEMS = [
@@ -52,6 +54,7 @@ const ITEMS = [
 export function WorkspaceDrawer() {
   const { drawerOpen, setDrawerOpen, setCommandOpen } = useWorkspace();
   const { session } = useAuth();
+  const platform = usePlatform();
   const { canInstall, installed, install } = useInstallPrompt();
   const close = () => setDrawerOpen(false);
 
@@ -65,6 +68,15 @@ export function WorkspaceDrawer() {
             <SheetDescription className="font-serif text-sm text-muted-foreground">
               {session?.user.email ?? "Entra para guardar tu perfil, tus diálogos y tu progreso."}
             </SheetDescription>
+            {platform.tenant ? (
+              <p className="mt-2 font-mono text-[10px] uppercase tracking-widest text-gold">
+                {platform.tenant.name} · {platform.role === "tutor" ? "Tutor" : "Alumno"}
+              </p>
+            ) : platform.ready ? (
+              <p className="mt-2 font-mono text-[10px] uppercase tracking-widest text-gold">
+                Sin centro asignado
+              </p>
+            ) : null}
             {!session ? (
               <Link
                 to="/account"
@@ -101,6 +113,28 @@ export function WorkspaceDrawer() {
                   </Link>
                 </li>
               ))}
+              {platform.isAdmin ? (
+                <li>
+                  <Link
+                    to="/admin"
+                    search={{ seccion: "auditoria" }}
+                    onClick={close}
+                    className="flex items-start gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-accent"
+                  >
+                    <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-background">
+                      <ShieldCheck className="h-4 w-4 text-gold" aria-hidden="true" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block font-sans text-sm font-bold text-foreground">
+                        Auditoría
+                      </span>
+                      <span className="mt-0.5 block font-sans text-xs leading-relaxed text-muted-foreground">
+                        Fuentes pendientes del tutor superior
+                      </span>
+                    </span>
+                  </Link>
+                </li>
+              ) : null}
             </ul>
 
             <button

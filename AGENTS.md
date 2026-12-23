@@ -40,7 +40,7 @@ use the editor.
 
 ## Arquitectura RAG local
 
-Todo el circuito de fuentes —extracción, fragmentación, índice, recuperación y composición— ocurre en el navegador. No hay embeddings ni envío de archivos a un servidor.
+El circuito local de fuentes —extracción, fragmentación, índice, recuperación y composición— sigue ocurriendo en el navegador. Cuando la capa PaaS está aprovisionada, la fuente también se guarda en el centro y se analiza automáticamente en servidor; si no lo está, la biblioteca funciona solo en local.
 
 - `src/lib/rag.ts` — núcleo puro: normalización, tokenizador en español, fragmentación, índice BM25, recuperación, citas y composición de preguntas.
 - `src/lib/rag-files.ts` — extracción de PDF, texto, Markdown, CSV, HTML y JSON.
@@ -57,7 +57,20 @@ Todo el circuito de fuentes —extracción, fragmentación, índice, recuperaci�
 - `src/routes/clasico.tsx` — PWA original completa: Sistema, Mapa, Laboratorio, Estudio, Progreso y Semántica.
 - `src/routes/inicio.tsx` — redirección compatible a `/`.
 
-Los diálogos guardados viven en Supabase y se listan en `/account`, junto al perfil, la seguridad y el borrado de datos. Las fuentes permanecen en el navegador por privacidad. La navegación global vive en `src/components/workspace-nav.tsx`: menú superior bajo la marca y submenú por sección (Cursos, Biblioteca, Tutor, Mi espacio). La academia usa `AcademyShell` y `/admin` conserva `SiteShell`; ambos comparten ese menú. La academia guarda matrícula y progreso en una fila reservada de `saved_dialogues` (`philosophy_id = "__academia__"`), con caché local y certificado al completar los tres módulos. El tutor la lee con RLS de administrador; no se usa la clave de servicio. Los módulos pueden fundamentarse en el corpus local subido: `src/lib/academia/rag.ts` recupera pasajes, la UI los cita y `evaluateLesson` exige conectar la respuesta con el pasaje cuando el RAG está activo. El catálogo visible usa tres itinerarios (PAU, cursos y oposiciones) y disciplinas (`DISCIPLINAS`); la tabla histórica `philosophies` y la columna `philosophy_id` se conservan porque Lovable gestiona el esquema.
+Los diálogos guardados viven en Supabase y se listan en `/account`, junto al perfil, la seguridad y el borrado de datos. Las fuentes locales permanecen en el navegador; las fuentes PaaS viven en el bucket privado `sources` del centro. La navegación global vive en `src/components/workspace-nav.tsx`: menú superior bajo la marca y submenú por sección (Cursos, Biblioteca, Tutor, Mi espacio). La academia usa `AcademyShell` y `/admin` conserva `SiteShell`; ambos comparten ese menú. La academia guarda matrícula y progreso en una fila reservada de `saved_dialogues` (`philosophy_id = "__academia__"`), con caché local y certificado al completar los tres módulos. El tutor la lee con RLS de administrador; no se usa la clave de servicio. Los módulos pueden fundamentarse en el corpus local subido: `src/lib/academia/rag.ts` recupera pasajes, la UI los cita y `evaluateLesson` exige conectar la respuesta con el pasaje cuando el RAG está activo. El catálogo visible usa tres itinerarios (PAU, cursos y oposiciones) y disciplinas (`DISCIPLINAS`); la tabla histórica `philosophies` y la columna `philosophy_id` se conservan porque Lovable gestiona el esquema.
+
+## Capa PaaS multi-centro
+
+La app puede funcionar como plataforma de un ministerio: un administrador global único, varios centros (tenants) y tutores por centro. El contrato de datos está en `supabase/paas/schema.sql`; no es una migración automática y Lovable debe aplicarlo antes de activar la UI PaaS.
+
+- Tablas: `tenants`, `tenant_members`, `source_documents`, `source_sections`, `analysis_jobs`, `analysis_concepts`, `analysis_questions`, `audit_reviews` y `audit_events`.
+- Bucket privado `sources` con ruta `<tenant>/<owner>/<document>/original` y RLS por tenant/propietario.
+- RLS: cada centro solo ve sus fuentes; el administrador global ve todos; solo el administrador puede aprobar o rechazar. El trigger `source_documents_protect_audit` impide que un propietario se autopublique.
+- Flujo automático: subida → `source_sections` → cola `analysis_jobs` (conceptos por tramo y preguntas del primer tramo) → IA de Lovable → `pending_audit` → revisión superior → `approved`.
+- El contenido aprobado se incorpora a `/study` como preguntas auditadas; el resto no se publica.
+- La cuenta global de administrador es única (índice parcial cuando el estado de partida lo permite). Los tutores de centro se asignan en `tenant_members`, no con el rol global.
+- Código: `src/lib/platform.functions.ts` (server functions), `src/lib/platform/upload.ts` (subida + reanudación), `src/lib/platform/use-platform.tsx` (contexto y tenant activo), `src/components/platform/` (expedientes, centros y auditoría).
+- Fallback: si `platform_schema_status()` falta o está incompleto, `PlatformSourceList` muestra el modo local y no se envían archivos.
 
 ## APK Android
 

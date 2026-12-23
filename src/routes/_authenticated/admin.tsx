@@ -1,7 +1,8 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { z } from "zod";
 
 import { SiteShell } from "@/components/site-shell";
 import { AdminAcademy } from "@/components/admin-academy";
@@ -9,6 +10,7 @@ import { AdminUsers } from "@/components/admin-users";
 import { AdminQuestions } from "@/components/admin-questions";
 import { AdminDisciplines } from "@/components/admin-disciplines";
 import { AdminDialogues } from "@/components/admin-dialogues";
+import { PlatformAdminCenters, PlatformAuditQueue } from "@/components/platform/admin-platform";
 import { getAccount } from "@/lib/account.functions";
 import { useAuth } from "@/lib/auth-context";
 
@@ -18,11 +20,20 @@ const SECTIONS = [
   { id: "questions", label: "Preguntas" },
   { id: "disciplines", label: "Disciplinas" },
   { id: "dialogues", label: "Diálogos" },
+  { id: "centros", label: "Centros" },
+  { id: "auditoria", label: "Auditoría" },
 ] as const;
 
 type Section = (typeof SECTIONS)[number]["id"];
 
+const SEARCH_SCHEMA = z.object({
+  seccion: z
+    .enum(["users", "academy", "questions", "disciplines", "dialogues", "centros", "auditoria"])
+    .optional(),
+});
+
 export const Route = createFileRoute("/_authenticated/admin")({
+  validateSearch: SEARCH_SCHEMA,
   head: () => ({
     meta: [
       { title: "Academia privada · Sistema Lagrange" },
@@ -42,12 +53,17 @@ export const Route = createFileRoute("/_authenticated/admin")({
 function AdminPage() {
   const { session, loading } = useAuth();
   const fetchAccount = useServerFn(getAccount);
-  const [section, setSection] = useState<Section>("users");
+  const { seccion } = Route.useSearch();
+  const [section, setSection] = useState<Section>(seccion ?? "users");
   const account = useQuery({
     queryKey: ["account"],
     queryFn: () => fetchAccount(),
     enabled: !loading && Boolean(session),
   });
+
+  useEffect(() => {
+    if (seccion) setSection(seccion);
+  }, [seccion]);
 
   return (
     <SiteShell>
@@ -92,6 +108,8 @@ function AdminPage() {
           {section === "questions" ? <AdminQuestions /> : null}
           {section === "disciplines" ? <AdminDisciplines /> : null}
           {section === "dialogues" ? <AdminDialogues /> : null}
+          {section === "centros" ? <PlatformAdminCenters /> : null}
+          {section === "auditoria" ? <PlatformAuditQueue /> : null}
         </>
       ) : null}
       <Outlet />

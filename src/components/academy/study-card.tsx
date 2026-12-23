@@ -50,8 +50,15 @@ export function StudyCard({
           <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
           {question.docName}
         </p>
-        <span className="rounded-full border border-line px-2.5 py-0.5 font-mono text-[10px] text-muted-foreground">
-          {question.conceptLabel}
+        <span className="flex flex-wrap items-center gap-2">
+          {question.audited ? (
+            <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[10px] text-emerald-700">
+              Auditada
+            </span>
+          ) : null}
+          <span className="rounded-full border border-line px-2.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+            {question.conceptLabel}
+          </span>
         </span>
       </div>
 

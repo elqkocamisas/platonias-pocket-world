@@ -26,6 +26,10 @@ export function AdminUsers() {
 
   return (
     <div className="mt-6 space-y-3">
+      <p className="rounded-lg border border-gold/25 bg-gold/5 p-3 font-sans text-xs leading-relaxed text-gold">
+        La cuenta de administrador global es única. Los tutores de cada centro se asignan en
+        Administración · Centros.
+      </p>
       {users.data?.map((user) => (
         <article key={user.id} className="rounded-xl border border-line bg-surface p-4">
           <div className="flex flex-wrap items-start justify-between gap-3">

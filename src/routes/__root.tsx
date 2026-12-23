@@ -13,6 +13,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { AuthProvider } from "../lib/auth-provider";
 import { WorkspaceProvider } from "../components/workspace/workspace-context";
+import { PlatformProvider } from "../lib/platform/use-platform";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { configureNativeShell } from "../lib/native";
 import { registerServiceWorker } from "../lib/pwa";
@@ -149,9 +150,11 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <WorkspaceProvider>
-          <Outlet />
-        </WorkspaceProvider>
+        <PlatformProvider>
+          <WorkspaceProvider>
+            <Outlet />
+          </WorkspaceProvider>
+        </PlatformProvider>
       </AuthProvider>
     </QueryClientProvider>
   );

@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowRight, BookOpen, Loader2, RotateCcw } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -29,6 +30,9 @@ import {
 import { useAcademyStore } from "@/lib/academy-store";
 import { createLlmProvider } from "@/lib/llm/create-provider";
 import { llmGateway } from "@/lib/llm-gateway.functions";
+import { listApprovedStudyQuestions } from "@/lib/platform.functions";
+import { usePlatform } from "@/lib/platform/use-platform";
+import { tokenize } from "@/lib/rag";
 import { useRagCorpus } from "@/lib/rag-store";
 import { toStudyQuestion } from "@/lib/semantics/adapter";
 import {
@@ -70,7 +74,19 @@ function newId(prefix: string): string {
 
 function Estudio() {
   const corpus = useRagCorpus();
+  const platform = usePlatform();
   const academy = useAcademyStore(corpus.documents, corpus.loading);
+  const fetchApproved = useServerFn(listApprovedStudyQuestions);
+  const approved = useQuery({
+    queryKey: ["platform-approved-questions", platform.tenant?.id ?? "none"],
+    queryFn: () =>
+      fetchApproved({
+        data: platform.tenant ? { tenantId: platform.tenant.id } : {},
+      }),
+    enabled: platform.ready && Boolean(platform.tenant),
+    retry: false,
+    staleTime: 30_000,
+  });
   const [session, setSession] = useState(() =>
     createStudySession(newId("session"), [], new Date()),
   );
@@ -139,12 +155,38 @@ function Estudio() {
     [semanticQuestions, activeDocIds],
   );
 
+  const platformStudyQuestions = useMemo(
+    () =>
+      (approved.data ?? []).map((question) => ({
+        id: `platform:${question.id}`,
+        conceptId: `platform-concept:${question.conceptLabel}`,
+        conceptLabel: question.conceptLabel,
+        docId: question.sourceId,
+        docName: question.sourceName,
+        prompt: question.prompt,
+        citation: {
+          docId: question.sourceId,
+          docName: question.sourceName,
+          quote: question.citation,
+          score: 1,
+        },
+        referenceTerms: [
+          ...new Set([...tokenize(question.answer), ...tokenize(question.citation)]),
+        ].slice(0, 10),
+        sourceChunkId: "",
+        createdAt: "",
+        audited: true,
+      })),
+    [approved.data],
+  );
+
   const questions = useMemo(
     () => [
+      ...platformStudyQuestions,
       ...semanticStudyQuestions,
       ...academy.questions.filter((question) => activeDocIds.has(question.docId)),
     ],
-    [academy.questions, activeDocIds, semanticStudyQuestions],
+    [academy.questions, activeDocIds, platformStudyQuestions, semanticStudyQuestions],
   );
 
   const ordered = useMemo(() => {

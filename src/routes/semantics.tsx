@@ -14,6 +14,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import { EngineBadge } from "@/components/llm/engine-badge";
 import { SiteShell } from "@/components/site-shell";
+import { PlatformSourceList } from "@/components/platform/platform-source-list";
 import { StudyTabs } from "@/components/workspace/surface-tabs";
 import { useWorkspaceSync } from "@/components/workspace/workspace-context";
 import { createLlmProvider } from "@/lib/llm/create-provider";
@@ -237,6 +238,16 @@ function SemanticsPage() {
         </div>
         <div className="flex justify-center">
           <StudyTabs current="conceptos" />
+        </div>
+      </section>
+
+      <section className="mt-6 rounded-xl border border-line bg-surface p-4">
+        <h2 className="font-serif text-xl text-foreground">Análisis del centro</h2>
+        <p className="mt-1 font-sans text-xs leading-relaxed text-muted-foreground">
+          Fuentes guardadas, estado del análisis IA y expediente auditable.
+        </p>
+        <div className="mt-4">
+          <PlatformSourceList compact />
         </div>
       </section>
 

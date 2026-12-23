@@ -40,6 +40,7 @@ export type UploadState = {
 
 export type AddFilesResult = {
   added: number;
+  documents: RagDocument[];
   errors: string[];
   warnings: string[];
 };
@@ -295,7 +296,7 @@ export function useRagCorpus(): RagCorpus {
         setDocuments((current) => sortDocuments([...current, ...added]));
       }
 
-      return { added: added.length, errors, warnings };
+      return { added: added.length, documents: added, errors, warnings };
     },
     [documents, scope],
   );

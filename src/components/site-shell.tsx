@@ -3,6 +3,7 @@ import { ArrowRight, CircleUserRound, Download, Search, Share, X } from "lucide-
 import { useEffect, useState, type ReactNode } from "react";
 
 import { Toaster } from "@/components/ui/sonner";
+import { PlatformTenantChip } from "@/components/platform/platform-tenant-chip";
 import { ContextBar } from "@/components/workspace/context-bar";
 import { EvidenceSheet } from "@/components/workspace/evidence-sheet";
 import { WorkspaceCommand } from "@/components/workspace/workspace-command";
@@ -110,6 +111,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
           </Link>
 
           <div className="flex items-center gap-2">
+            <PlatformTenantChip />
             <button
               type="button"
               onClick={() => setCommandOpen(true)}
