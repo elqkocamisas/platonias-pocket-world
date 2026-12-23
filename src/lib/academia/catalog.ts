@@ -68,20 +68,20 @@ export const ACADEMY_TRACKS: readonly {
   {
     id: "pau",
     label: "PAU",
-    title: "Prepara la PAU con criterio",
-    description: "Comprende, practica y aprende a expresar lo que sabes en el examen.",
+    title: "Prepara la PAU",
+    description: "Práctica guiada para llegar al examen con criterio.",
   },
   {
     id: "cursos",
     label: "Cursos",
-    title: "Cursos para seguir creciendo",
-    description: "Itinerarios breves de pensamiento crítico, lectura y aprendizaje autónomo.",
+    title: "Sigue aprendiendo",
+    description: "Cursos breves de lectura, análisis y método.",
   },
   {
     id: "oposiciones",
     label: "Oposiciones",
-    title: "Un método para tu oposición",
-    description: "Organiza el temario, entrena la respuesta y consolida cada repaso.",
+    title: "Prepara tu oposición",
+    description: "Temario, test y repaso en un plan semanal.",
   },
 ];
 

@@ -1,27 +1,24 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, ChevronRight, Clock, Database, GraduationCap } from "lucide-react";
+import { ArrowRight, ChevronRight, Clock, GraduationCap } from "lucide-react";
 
 import { AcademyShell } from "@/components/academy/academy-shell";
 import { totalLessons } from "@/lib/academia/catalog";
 import { courseProgress } from "@/lib/academia/progress";
 import { useAcademy } from "@/lib/academia/use-academy";
 import { useAcademyCatalog } from "@/lib/academia/use-academy-catalog";
-import { formatNumber } from "@/lib/format";
-import { useRagCorpus } from "@/lib/rag-store";
 
 export const Route = createFileRoute("/_authenticated/academia/")({
   head: () => ({
     meta: [
-      { title: "Academia multidisciplinar · Lagrange Workspace" },
+      { title: "Cursos · Lagrange Academia" },
       {
         name: "description",
-        content:
-          "Cursos breves de pensamiento crítico con lectura, ejercicio y certificado. Aprende a nombrar los mecanismos de poder que atraviesan tu vida.",
+        content: "Cursos breves con lectura, práctica, progreso y certificado.",
       },
-      { property: "og:title", content: "Academia multidisciplinar · Lagrange Workspace" },
+      { property: "og:title", content: "Cursos · Lagrange Academia" },
       {
         property: "og:description",
-        content: "Una academia online para leer, preguntar y aplicar pensamiento crítico.",
+        content: "Elige un itinerario y aprende con práctica guiada.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -33,7 +30,6 @@ export const Route = createFileRoute("/_authenticated/academia/")({
 function AcademyCatalog() {
   const courses = useAcademyCatalog();
   const { state, ready } = useAcademy();
-  const corpus = useRagCorpus();
   const lessons = totalLessons(courses);
 
   const enrolled = courses
@@ -54,15 +50,12 @@ function AcademyCatalog() {
   return (
     <AcademyShell backTo="/" backLabel="Inicio">
       <section className="pt-8 sm:pt-10">
-        <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-gold">
-          Academia privada
-        </p>
+        <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-gold">Academia</p>
         <h1 className="mt-2 font-serif text-3xl leading-tight text-balance sm:text-4xl">
-          Una cosa a la vez.
+          Tu academia
         </h1>
         <p className="mt-2 max-w-lg font-serif text-base leading-relaxed text-muted-foreground">
-          Lee, responde y cierra un módulo. Tu tutor sigue el avance y las fuentes que subas pueden
-          fundamentar cada pregunta.
+          Elige un curso y sigue donde lo dejaste.
         </p>
       </section>
 
@@ -105,7 +98,7 @@ function AcademyCatalog() {
 
       <section className="mt-8">
         <div className="flex items-end justify-between gap-4">
-          <h2 className="font-serif text-xl text-foreground">Cursos</h2>
+          <h2 className="font-serif text-xl text-foreground">Catálogo</h2>
           <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
             {courses.length} · {lessons} módulos
           </p>
@@ -147,29 +140,9 @@ function AcademyCatalog() {
         </ul>
       </section>
 
-      <details className="mt-6 rounded-xl border border-line bg-surface p-4">
-        <summary className="flex cursor-pointer items-center gap-2 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-          <Database className="h-3.5 w-3.5 text-gold" aria-hidden="true" />
-          RAG local ·{" "}
-          {corpus.stats.activeDocuments > 0
-            ? `${formatNumber(corpus.stats.activeDocuments)} ${
-                corpus.stats.activeDocuments === 1 ? "fuente" : "fuentes"
-              } · ${formatNumber(corpus.stats.chunks)} fragmentos`
-            : "sin fuentes"}
-        </summary>
-        <p className="mt-2 font-serif text-sm leading-relaxed text-muted-foreground">
-          {corpus.stats.activeDocuments > 0
-            ? "Cada módulo puede recuperar pasajes de tus fuentes y pedirte que respondas sobre ellos. Todo se calcula en este dispositivo."
-            : "Sube un ensayo, un capítulo o tus notas para que los módulos recuperen pasajes y el diálogo guiado deje de ser abstracto."}
-        </p>
-        <Link
-          to="/sources"
-          className="mt-2 inline-flex items-center gap-1.5 font-mono text-[11px] text-gold hover:underline"
-        >
-          {corpus.stats.activeDocuments > 0 ? "Gestionar fuentes" : "Subir la primera fuente"}
-          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-        </Link>
-      </details>
+      <p className="mt-5 font-mono text-[11px] text-muted-foreground">
+        Tus fuentes pueden citarse en cada módulo.
+      </p>
 
       <p className="mt-6 flex items-center justify-center gap-1.5 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
         <GraduationCap className="h-3.5 w-3.5 text-gold" aria-hidden="true" />

@@ -28,7 +28,7 @@ import { useRagCorpus } from "@/lib/rag-store";
 export const Route = createFileRoute("/_authenticated/account")({
   head: () => ({
     meta: [
-      { title: "Mi cuenta · Lagrange Workspace" },
+      { title: "Mi espacio · Lagrange Academia" },
       {
         name: "description",
         content: "Gestiona tu nombre, tu área preferida y tus diálogos guardados.",
@@ -154,10 +154,8 @@ function AccountPage() {
   return (
     <SiteShell>
       <section className="pt-10">
-        <p className="font-mono text-[11px] uppercase tracking-widest text-gold">
-          Tu espacio personal
-        </p>
-        <h1 className="mt-2 font-serif text-4xl text-foreground">Mi cuenta</h1>
+        <p className="font-mono text-[11px] uppercase tracking-widest text-gold">Cuenta</p>
+        <h1 className="mt-2 font-serif text-4xl text-foreground">Mi espacio</h1>
         <p className="mt-2 font-serif text-lg text-muted-foreground">
           {account.data?.profile.email ?? session?.user.email}
         </p>
@@ -176,8 +174,9 @@ function AccountPage() {
       ) : null}
 
       <form
+        id="perfil"
         onSubmit={submit}
-        className="mt-8 space-y-5 rounded-xl border border-line bg-surface p-5"
+        className="mt-8 scroll-mt-40 space-y-5 rounded-xl border border-line bg-surface p-5"
       >
         <h2 className="font-serif text-2xl text-foreground">Nombre y preferencias</h2>
         <label className="block font-mono text-xs text-muted-foreground">
@@ -215,14 +214,13 @@ function AccountPage() {
         </button>
       </form>
 
-      <section className="mt-8 rounded-xl border border-line bg-surface p-5">
+      <section
+        id="seguridad"
+        className="mt-8 scroll-mt-40 rounded-xl border border-line bg-surface p-5"
+      >
         <h2 className="font-serif text-2xl text-foreground">Seguridad</h2>
-        <p className="mt-2 font-serif text-base leading-relaxed text-muted-foreground">
-          Tu cuenta usa el correo{" "}
-          <strong className="text-foreground">
-            {account.data?.profile.email ?? session?.user.email}
-          </strong>
-          . Puedes cambiar la contraseña desde el enlace que te enviaremos.
+        <p className="mt-2 font-serif text-sm leading-relaxed text-muted-foreground">
+          Cambia la contraseña o cierra la sesión en todos tus dispositivos.
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
           <button
@@ -243,7 +241,7 @@ function AccountPage() {
         </div>
       </section>
 
-      <section className="mt-8">
+      <section id="dialogos" className="mt-8 scroll-mt-40">
         <h2 className="font-serif text-2xl text-foreground">Diálogos guardados</h2>
         {dialogues.isLoading ? (
           <p className="mt-4 font-serif text-muted-foreground">Cargando diálogos…</p>
@@ -292,13 +290,14 @@ function AccountPage() {
 
       <DiagnosticPanel documents={corpus.documents} />
 
-      <section className="mt-8 rounded-xl border border-destructive/40 bg-destructive/10 p-5">
+      <section
+        id="datos"
+        className="mt-8 scroll-mt-40 rounded-xl border border-destructive/40 bg-destructive/10 p-5"
+      >
         <h2 className="font-serif text-2xl text-foreground">Borrar mis datos</h2>
-        <p className="mt-2 font-serif text-base leading-relaxed text-muted-foreground">
-          Borra de este dispositivo las fuentes, la academia clásica, la semántica y los resúmenes
-          de podcast. También elimina tu progreso de la academia online, tus consentimientos y tu
-          cuota de IA en el servidor. Los diálogos guardados se eliminan uno a uno desde la lista
-          superior.
+        <p className="mt-2 font-serif text-sm leading-relaxed text-muted-foreground">
+          Borra fuentes, progreso, consentimientos y resúmenes de este dispositivo. Los diálogos se
+          eliminan uno a uno.
         </p>
         <button
           type="button"

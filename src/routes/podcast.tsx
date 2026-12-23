@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { createFileRoute, Link, redirect } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import {
   Headphones,
@@ -42,12 +42,12 @@ export const Route = createFileRoute("/podcast")({
   },
   head: () => ({
     meta: [
-      { title: "Podcast · Lagrange Workspace" },
+      { title: "Podcast · Lagrange Academia" },
       {
         name: "description",
         content: "Escucha tus diálogos guardados resumidos por la IA como episodios breves.",
       },
-      { property: "og:title", content: "Podcast · Lagrange Workspace" },
+      { property: "og:title", content: "Podcast · Lagrange Academia" },
       {
         property: "og:description",
         content: "Tus diálogos convertidos en episodios para escuchar.",
@@ -205,19 +205,15 @@ function PodcastPage() {
           Podcast
         </span>
         <h1 className="mt-4 font-serif text-4xl text-foreground sm:text-5xl">Podcast</h1>
-        <p className="mx-auto mt-4 max-w-xl font-serif text-lg leading-relaxed text-muted-foreground">
-          Tus diálogos guardados, resumidos por la IA y convertidos en episodios breves para
-          escuchar o leer.
+        <p className="mx-auto mt-3 max-w-xl font-serif text-base leading-relaxed text-muted-foreground">
+          Tus diálogos guardados, resumidos por la IA como episodios breves.
         </p>
       </section>
 
       <section className="mt-8 rounded-xl border border-gold/25 bg-gold/5 p-4">
         <p className="flex items-start gap-2 font-mono text-[11px] leading-relaxed text-gold">
           <Headphones className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>
-            Elige un diálogo guardado. La IA lo resume y lo convierte en un guion de podcast. El
-            resumen se guarda en este navegador.
-          </span>
+          <span>Elige un diálogo. La IA lo resume y guarda el resultado en este navegador.</span>
         </p>
       </section>
 
@@ -236,16 +232,10 @@ function PodcastPage() {
 
       {dialogues.data?.length === 0 ? (
         <section className="mt-8 rounded-xl border border-line bg-surface p-5">
-          <h2 className="font-serif text-2xl text-foreground">Todavía no hay episodios</h2>
-          <p className="mt-2 font-serif text-base leading-relaxed text-muted-foreground">
-            Guarda un diálogo desde la sección Diálogos y vuelve aquí para resumirlo.
+          <h2 className="font-serif text-2xl text-foreground">Sin episodios</h2>
+          <p className="mt-2 font-serif text-sm leading-relaxed text-muted-foreground">
+            Guarda un diálogo y vuelve aquí para resumirlo.
           </p>
-          <Link
-            to="/dialogues"
-            className="mt-4 inline-flex items-center gap-2 rounded-md border border-gold/30 px-4 py-2 font-mono text-xs text-gold transition-colors hover:bg-gold/10"
-          >
-            Ir a Diálogos
-          </Link>
         </section>
       ) : null}
 
@@ -364,9 +354,8 @@ function PodcastPage() {
       </div>
 
       <p className="mt-8 font-mono text-[11px] leading-relaxed text-muted-foreground">
-        Al generar un episodio, la transcripción del diálogo se envía al proveedor de IA para
-        resumirla. Si el proveedor no está disponible, se crea un resumen local sin enviar nada. El
-        resumen se guarda en este navegador; el diálogo original sigue en tu cuenta.
+        Al generar un episodio se envía la transcripción a la IA. Si no está disponible, se usa un
+        resumen local. El diálogo original sigue en tu cuenta.
       </p>
     </SiteShell>
   );

@@ -28,15 +28,15 @@ disciplinas transversales. Cada curso tiene tres módulos y certificado.
 - **Certificado:** se emite en el cliente cuando los tres módulos están cerrados. Incluye nombre,
   curso, fecha, media y código `LGR-<curso>-<usuario>`.
 
-## UI mínima de la academia
+## Navegación y UI
 
-Las rutas `/academia`, el detalle de curso, la lección, el progreso y el certificado usan
-`AcademyShell`: una cabecera de una línea, sin la navegación global de cinco pestañas, y un pie
-discreto con Fuentes, Diálogos y Cuenta. El objetivo es que el tutorado vea una sola tarea: el
-módulo que tiene delante.
+La navegación global vive en `WorkspaceNav`: la marca ocupa la primera fila, el menú de secciones
+queda debajo y un submenú contextual divide cada área (Cursos, Biblioteca, Tutor y Mi espacio). En
+móvil las filas se desplazan en horizontal, sin barra inferior fija.
 
-El panel de administración (`/admin`) queda fuera de esta cáscara y conserva `SiteShell` con todas
-sus pestañas, porque el tutor necesita la vista completa de usuarios, progreso y contenido.
+Las rutas de academia usan `AcademyShell`, que añade el menú compartido y un enlace de vuelta. El
+panel de administración (`/admin`) conserva `SiteShell` porque el tutor necesita la vista completa
+de usuarios, progreso y contenido.
 
 ## RAG en los módulos
 

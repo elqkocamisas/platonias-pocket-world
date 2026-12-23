@@ -90,12 +90,11 @@ function Progreso() {
     <SiteShell>
       <section className="pt-10 text-center">
         <span className="inline-block rounded-full border border-gold/30 bg-gold/10 px-3 py-1 font-mono text-[11px] uppercase tracking-widest text-gold">
-          Academia
+          Biblioteca
         </span>
         <h1 className="mt-4 font-serif text-4xl text-foreground sm:text-5xl">Progreso</h1>
-        <p className="mx-auto mt-4 max-w-xl font-serif text-lg leading-relaxed text-muted-foreground">
-          Lo que hoy te cuesta es la pregunta que mañana vuelve. Aquí ves el repaso pendiente y las
-          lagunas que conviene mirar de nuevo.
+        <p className="mx-auto mt-3 max-w-xl font-serif text-base leading-relaxed text-muted-foreground">
+          Repaso pendiente y lagunas por revisar.
         </p>
       </section>
 
@@ -119,10 +118,9 @@ function Progreso() {
       ) : corpus.stats.activeDocuments === 0 ? (
         <section className="mt-8 rounded-xl border border-line bg-surface p-6 text-center">
           <BookOpen className="mx-auto h-6 w-6 text-gold" aria-hidden="true" />
-          <h2 className="mt-3 font-serif text-2xl text-foreground">Todavía no hay fuentes</h2>
-          <p className="mx-auto mt-2 max-w-md font-serif text-base leading-relaxed text-muted-foreground">
-            La academia necesita textos para extraer conceptos. Sube una fuente y empieza a
-            estudiar.
+          <h2 className="mt-3 font-serif text-2xl text-foreground">Sin fuentes</h2>
+          <p className="mx-auto mt-2 max-w-md font-serif text-sm leading-relaxed text-muted-foreground">
+            Sube un texto para empezar.
           </p>
           <Link
             to="/sources"

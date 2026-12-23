@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import {
   Database,
   Lightbulb,
@@ -122,19 +122,18 @@ function Laboratorio() {
     <SiteShell>
       <section className="pt-10 text-center">
         <span className="inline-block rounded-full border border-gold/30 bg-gold/10 px-3 py-1 font-mono text-[11px] uppercase tracking-widest text-gold">
-          Multidisciplinar
+          Laboratorio
         </span>
-        <h1 className="mt-4 font-serif text-4xl text-foreground sm:text-5xl">El Laboratorio</h1>
-        <p className="mx-auto mt-4 max-w-xl font-serif text-lg leading-relaxed text-muted-foreground">
-          Este no es un espacio para acumular respuestas. Es un laboratorio de preguntas que te
-          obliga a mirar evidencias, intereses y consecuencias.
+        <h1 className="mt-4 font-serif text-4xl text-foreground sm:text-5xl">Laboratorio</h1>
+        <p className="mx-auto mt-3 max-w-xl font-serif text-base leading-relaxed text-muted-foreground">
+          Pregunta sobre un tema o sobre tus fuentes. Recibe una pregunta con evidencia.
         </p>
       </section>
 
       <section className="mt-8">
         <div className="flex items-center gap-3">
           <Sparkles className="h-4 w-4 text-gold" aria-hidden="true" />
-          <h2 className="font-serif text-xl text-foreground">Laboratorio multidisciplinar</h2>
+          <h2 className="font-serif text-xl text-foreground">Tema</h2>
           <span className="rounded-full border border-line px-2.5 py-0.5 font-mono text-xs text-muted-foreground">
             {DISCIPLINAS.length} disponibles
           </span>
@@ -196,11 +195,8 @@ function Laboratorio() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 font-serif text-xl text-foreground">
             <Database className="h-4 w-4 text-gold" aria-hidden="true" />
-            Corpus de trabajo
+            Fuentes
           </h2>
-          <Link to="/sources" className="font-mono text-xs text-gold hover:underline">
-            Gestionar fuentes
-          </Link>
         </div>
 
         {corpus.loading ? (
@@ -260,10 +256,10 @@ function Laboratorio() {
           </>
         ) : (
           <>
-            <p className="mt-2 font-serif text-base leading-relaxed text-muted-foreground">
+            <p className="mt-2 font-serif text-sm leading-relaxed text-muted-foreground">
               {corpus.stats.documents > 0
-                ? "Todas tus fuentes están excluidas. Activa alguna o añade un texto nuevo para que el sistema pueda citarlo."
-                : "El sistema todavía piensa en abstracto. Sube un ensayo, un capítulo o tus notas para que el diálogo guiado se realice sobre tus datos."}
+                ? "Todas tus fuentes están excluidas. Activa alguna o añade otra."
+                : "Sin fuentes. Sube un texto para que el laboratorio pueda citarlo."}
             </p>
             <div className="mt-4">
               <SourceUploader corpus={corpus} compact />
@@ -275,12 +271,10 @@ function Laboratorio() {
       <section className="mt-10 rounded-xl border border-line bg-surface p-5">
         <h2 className="flex items-center gap-2 font-serif text-2xl text-foreground">
           <MessageCircle className="h-5 w-5 text-gold" aria-hidden="true" />
-          Diálogo crítico
+          Práctica
         </h2>
-        <p className="mt-2 font-serif text-base leading-relaxed text-muted-foreground">
-          Cada intervención tuya se convierte en una búsqueda: el sistema recupera pasajes de tus
-          fuentes y formula una pregunta que cita lo que ha leído. Sin fuentes, la fricción sigue,
-          pero es más abstracta.
+        <p className="mt-2 font-serif text-sm leading-relaxed text-muted-foreground">
+          Cada pregunta recupera pasajes y los cita. Sin fuentes, la pregunta es general.
         </p>
 
         {turnos.length > 0 ? (
@@ -388,23 +382,13 @@ function Laboratorio() {
 
         <p className="mt-3 font-mono text-[11px] leading-relaxed text-muted-foreground">
           {sourcesEnabled
-            ? "RAG local: cada pregunta cita los pasajes recuperados. Tus fuentes no salen de este dispositivo."
+            ? "RAG local: las fuentes no salen de este dispositivo."
             : hasSources
-              ? "Tienes fuentes, pero el diálogo fundamentado está desactivado."
-              : "Aún sin fuentes: las preguntas son generales. Sube un texto para que el sistema lo cite."}
+              ? "El diálogo sobre fuentes está desactivado."
+              : "Preguntas generales hasta que subas una fuente."}
         </p>
         <p className="mt-1 font-mono text-[11px] text-muted-foreground">
-          Nota: Para guardar tus diálogos necesitas iniciar sesión
-        </p>
-      </section>
-
-      <section className="mt-8 rounded-xl border border-gold/25 bg-gold/5 p-5 text-center">
-        <h2 className="font-mono text-[11px] uppercase tracking-widest text-gold">
-          Regla de trabajo
-        </h2>
-        <p className="mt-2 font-serif text-lg italic leading-relaxed text-foreground">
-          “El sistema no ofrece soluciones cerradas. Devuelve preguntas, evidencia y consecuencias
-          para que decidas con criterio.”
+          Inicia sesión para guardar el diálogo.
         </p>
       </section>
     </SiteShell>

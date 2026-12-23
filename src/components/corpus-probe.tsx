@@ -29,11 +29,10 @@ export function CorpusProbe({ index }: Props) {
     <section className="mt-8 rounded-xl border border-line bg-surface p-5">
       <h2 className="flex items-center gap-2 font-serif text-2xl text-foreground">
         <Search className="h-5 w-5 text-gold" aria-hidden="true" />
-        Probar la recuperación
+        Buscar en tus fuentes
       </h2>
-      <p className="mt-2 font-serif text-base leading-relaxed text-muted-foreground">
-        Escribe una idea y comprueba qué fragmentos recuperaría Diálogos antes de formular la
-        pregunta. Así ves el RAG por dentro: primero se busca, después se pregunta.
+      <p className="mt-2 font-serif text-sm leading-relaxed text-muted-foreground">
+        Comprueba qué pasajes recupera el tutor antes de preguntar.
       </p>
 
       <form onSubmit={search} className="mt-4 flex flex-col gap-2 sm:flex-row">

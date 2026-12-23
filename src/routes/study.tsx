@@ -294,12 +294,11 @@ function Estudio() {
     <SiteShell>
       <section className="pt-10 text-center">
         <span className="inline-block rounded-full border border-gold/30 bg-gold/10 px-3 py-1 font-mono text-[11px] uppercase tracking-widest text-gold">
-          Academia
+          Biblioteca
         </span>
         <h1 className="mt-4 font-serif text-4xl text-foreground sm:text-5xl">Estudio</h1>
-        <p className="mx-auto mt-4 max-w-xl font-serif text-lg leading-relaxed text-muted-foreground">
-          Una pregunta cada vez. Responde con tus palabras, pide una pista si te bloqueas y
-          convierte cada fallo en una laguna que el repaso espaciado traerá de vuelta.
+        <p className="mx-auto mt-3 max-w-xl font-serif text-base leading-relaxed text-muted-foreground">
+          Responde una pregunta cada vez. Si fallas, vuelve en el repaso.
         </p>
         <div className="mt-4 flex justify-center">
           <EngineBadge documentId={current?.docId ?? null} />
@@ -328,10 +327,9 @@ function Estudio() {
       ) : corpus.stats.activeDocuments === 0 ? (
         <section className="mt-8 rounded-xl border border-line bg-surface p-6 text-center">
           <BookOpen className="mx-auto h-6 w-6 text-gold" aria-hidden="true" />
-          <h2 className="mt-3 font-serif text-2xl text-foreground">Primero necesitas una fuente</h2>
-          <p className="mx-auto mt-2 max-w-md font-serif text-base leading-relaxed text-muted-foreground">
-            Sube un ensayo, un capítulo o tus notas. La academia extrae conceptos y preguntas
-            directamente de ese material, sin enviarlo a ningún servidor.
+          <h2 className="mt-3 font-serif text-2xl text-foreground">Sin fuentes</h2>
+          <p className="mx-auto mt-2 max-w-md font-serif text-sm leading-relaxed text-muted-foreground">
+            Sube un texto para extraer conceptos y preguntas.
           </p>
           <Link
             to="/sources"
@@ -343,10 +341,9 @@ function Estudio() {
         </section>
       ) : ordered.length === 0 ? (
         <section className="mt-8 rounded-xl border border-line bg-surface p-6 text-center">
-          <h2 className="font-serif text-2xl text-foreground">No hay conceptos todavía</h2>
-          <p className="mx-auto mt-2 max-w-md font-serif text-base leading-relaxed text-muted-foreground">
-            El documento está indexado, pero no se han podido extraer encabezados ni pasajes
-            suficientes. Prueba con un texto con títulos o con más contenido.
+          <h2 className="font-serif text-2xl text-foreground">Sin conceptos</h2>
+          <p className="mx-auto mt-2 max-w-md font-serif text-sm leading-relaxed text-muted-foreground">
+            No se han encontrado encabezados ni pasajes suficientes. Prueba con otro texto.
           </p>
           <Link
             to="/sources"

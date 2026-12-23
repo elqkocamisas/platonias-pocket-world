@@ -26,7 +26,7 @@ export const Route = createFileRoute("/dialogues")({
   },
   head: () => ({
     meta: [
-      { title: "Diálogos · Lagrange Workspace" },
+      { title: "Diálogos · Lagrange Academia" },
       {
         name: "description",
         content: "Conversa con tus fuentes y guarda los diálogos en tu cuenta.",
@@ -130,12 +130,11 @@ function DialoguesPage() {
     <SiteShell>
       <section className="pt-10 text-center">
         <span className="inline-block rounded-full border border-gold/30 bg-gold/10 px-3 py-1 font-mono text-[11px] uppercase tracking-widest text-gold">
-          Espacio de trabajo
+          Tutor
         </span>
         <h1 className="mt-4 font-serif text-4xl text-foreground sm:text-5xl">Diálogos</h1>
-        <p className="mx-auto mt-4 max-w-xl font-serif text-lg leading-relaxed text-muted-foreground">
-          Conversa con tus fuentes. Cada intervención recupera pasajes y los cita; si no hay
-          fuentes, la pregunta sigue siendo general.
+        <p className="mx-auto mt-3 max-w-xl font-serif text-base leading-relaxed text-muted-foreground">
+          Pregunta sobre tus fuentes. Cada respuesta cita los pasajes que usa.
         </p>
       </section>
 
@@ -143,11 +142,8 @@ function DialoguesPage() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 font-serif text-xl text-foreground">
             <Database className="h-4 w-4 text-gold" aria-hidden="true" />
-            Fuentes de este diálogo
+            Fuentes
           </h2>
-          <Link to="/sources" className="font-mono text-xs text-gold hover:underline">
-            Gestionar fuentes
-          </Link>
         </div>
 
         {corpus.loading ? (
@@ -157,12 +153,10 @@ function DialoguesPage() {
           </p>
         ) : hasSources ? (
           <>
-            <p className="mt-2 font-serif text-base leading-relaxed text-muted-foreground">
+            <p className="mt-2 font-mono text-xs text-muted-foreground">
               {`${formatNumber(corpus.stats.activeDocuments)} ${
                 corpus.stats.activeDocuments === 1 ? "fuente activa" : "fuentes activas"
-              } · ${formatNumber(corpus.stats.chunks)} fragmentos · ${formatNumber(
-                corpus.stats.chars,
-              )} caracteres indexados en este navegador.`}
+              } · ${formatNumber(corpus.stats.chunks)} fragmentos`}
             </p>
             <button
               type="button"
@@ -188,8 +182,8 @@ function DialoguesPage() {
           </>
         ) : (
           <>
-            <p className="mt-2 font-serif text-base leading-relaxed text-muted-foreground">
-              Todavía no hay fuentes. Sube un texto para que el diálogo pueda citarlo.
+            <p className="mt-2 font-serif text-sm leading-relaxed text-muted-foreground">
+              Sin fuentes. Sube un texto para que el tutor pueda citarlo.
             </p>
             <div className="mt-4">
               <SourceUploader corpus={corpus} compact />
@@ -314,10 +308,10 @@ function DialoguesPage() {
 
         <p className="mt-3 font-mono text-[11px] leading-relaxed text-muted-foreground">
           {sourcesEnabled
-            ? "RAG local: cada pregunta cita los pasajes recuperados. Tus fuentes no salen de este navegador."
+            ? "RAG local: las fuentes no salen de este navegador."
             : hasSources
-              ? "Tienes fuentes, pero el diálogo sobre ellas está desactivado."
-              : "Aún sin fuentes: las preguntas son generales. Sube un texto para citarlo."}
+              ? "El diálogo sobre fuentes está desactivado."
+              : "Preguntas generales hasta que subas una fuente."}
         </p>
         {!session ? (
           <p className="mt-1 font-mono text-[11px] text-muted-foreground">

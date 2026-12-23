@@ -1,14 +1,6 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import {
-  ArrowRight,
-  Database,
-  FileSearch,
-  Lock,
-  MessageCircle,
-  Podcast,
-  Sparkles,
-} from "lucide-react";
+import { Database, FileSearch, Lock } from "lucide-react";
 import { toast } from "sonner";
 
 import { CorpusList } from "@/components/corpus-list";
@@ -23,17 +15,15 @@ import { useRagCorpus } from "@/lib/rag-store";
 export const Route = createFileRoute("/sources")({
   head: () => ({
     meta: [
-      { title: "Fuentes · Sistema Lagrange" },
+      { title: "Biblioteca · Lagrange Academia" },
       {
         name: "description",
-        content:
-          "Sube tus textos y haz que el diálogo guiado se apoye en ellos: fragmentación, recuperación y citas locales.",
+        content: "Sube tus textos y úsalos como base del tutor y de los cursos.",
       },
-      { property: "og:title", content: "Fuentes · Sistema Lagrange" },
+      { property: "og:title", content: "Biblioteca · Lagrange Academia" },
       {
         property: "og:description",
-        content:
-          "Un corpus privado para que el sistema formule preguntas sobre tus propios textos.",
+        content: "Un corpus privado para estudiar y preguntar sobre tus propios textos.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -41,22 +31,6 @@ export const Route = createFileRoute("/sources")({
   }),
   component: Fuentes,
 });
-
-const PASOS = [
-  {
-    titulo: "Sube",
-    texto: "PDF, texto, Markdown, CSV, JSON o HTML. El archivo no sale de tu dispositivo.",
-  },
-  {
-    titulo: "Fragmenta",
-    texto: "El texto se divide en pasajes con solapamiento y se indexa con BM25 en el navegador.",
-  },
-  {
-    titulo: "Pregunta",
-    texto:
-      "El Laboratorio recupera los pasajes más relevantes y construye la pregunta sobre ellos.",
-  },
-] as const;
 
 function Fuentes() {
   const corpus = useRagCorpus();
@@ -85,28 +59,20 @@ function Fuentes() {
 
   return (
     <SiteShell>
-      <section className="pt-10 text-center">
-        <span className="inline-block rounded-full border border-gold/30 bg-gold/10 px-3 py-1 font-mono text-[11px] uppercase tracking-widest text-gold">
-          Corpus local
-        </span>
-        <h1 className="mt-4 font-serif text-4xl text-foreground sm:text-5xl">Tus fuentes</h1>
-        <p className="mx-auto mt-4 max-w-xl font-serif text-lg leading-relaxed text-muted-foreground">
-          El diálogo guiado deja de ser un espejo genérico. Sube los textos que te interpelan y el
-          Sistema formulará sus preguntas sobre pasajes concretos de ellos.
+      <section className="pt-8 sm:pt-10">
+        <p className="font-mono text-[11px] uppercase tracking-widest text-gold">Biblioteca</p>
+        <h1 className="mt-2 font-serif text-4xl text-foreground sm:text-5xl">Fuentes</h1>
+        <p className="mt-2 max-w-xl font-serif text-base leading-relaxed text-muted-foreground">
+          Sube apuntes o temarios para que el tutor y los cursos citen pasajes concretos.
         </p>
       </section>
 
-      <section className="mt-8 rounded-xl border border-gold/25 bg-gold/5 p-4">
-        <p className="flex items-start gap-2 font-mono text-[11px] leading-relaxed text-gold">
-          <Lock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>
-            RAG local y privado: la extracción, el índice y la recuperación ocurren en este
-            navegador. Tus archivos no se envían a ningún servidor ni se guardan en tu cuenta.
-          </span>
-        </p>
+      <section className="mt-5 flex items-start gap-2 rounded-xl border border-gold/25 bg-gold/5 p-3 font-mono text-[11px] leading-relaxed text-gold">
+        <Lock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+        <p>El texto se extrae e indexa en este navegador. No se envía a ningún servidor.</p>
       </section>
 
-      <section className="mt-6 grid grid-cols-3 gap-3">
+      <section className="mt-4 grid grid-cols-3 gap-3">
         {[
           {
             label: corpus.stats.documents === 1 ? "Fuente" : "Fuentes",
@@ -127,93 +93,41 @@ function Fuentes() {
         ))}
       </section>
 
-      <section className="mt-8">
-        <h2 className="flex items-center gap-2 font-serif text-2xl text-foreground">
-          <Database className="h-5 w-5 text-gold" aria-hidden="true" />
-          Añadir al corpus
-        </h2>
-        <div className="mt-4">
-          <SourceUploader corpus={corpus} />
-        </div>
-      </section>
+      <div className="mt-6 grid gap-4 lg:grid-cols-2">
+        <section className="rounded-xl border border-line bg-surface p-4">
+          <h2 className="flex items-center gap-2 font-serif text-xl text-foreground">
+            <Database className="h-4 w-4 text-gold" aria-hidden="true" />
+            Añadir
+          </h2>
+          <p className="mt-1 font-sans text-xs text-muted-foreground">
+            PDF, texto, Markdown, CSV, JSON o HTML.
+          </p>
+          <div className="mt-4">
+            <SourceUploader corpus={corpus} />
+          </div>
+        </section>
 
-      <section className="mt-8">
-        <h2 className="flex items-center gap-2 font-serif text-2xl text-foreground">
-          <FileSearch className="h-5 w-5 text-gold" aria-hidden="true" />
-          Fuentes indexadas
-        </h2>
-        <div className="mt-4">
-          {corpus.loading ? (
-            <p className="font-serif text-muted-foreground">Cargando tu corpus local…</p>
-          ) : (
-            <CorpusList
-              documents={corpus.documents}
-              onToggle={corpus.toggle}
-              onRemove={remove}
-              onClear={clear}
-            />
-          )}
-        </div>
-      </section>
+        <section className="rounded-xl border border-line bg-surface p-4">
+          <h2 className="flex items-center gap-2 font-serif text-xl text-foreground">
+            <FileSearch className="h-4 w-4 text-gold" aria-hidden="true" />
+            Indexadas
+          </h2>
+          <div className="mt-3">
+            {corpus.loading ? (
+              <p className="font-serif text-sm text-muted-foreground">Cargando…</p>
+            ) : (
+              <CorpusList
+                documents={corpus.documents}
+                onToggle={corpus.toggle}
+                onRemove={remove}
+                onClear={clear}
+              />
+            )}
+          </div>
+        </section>
+      </div>
 
       <CorpusProbe index={corpus.index} />
-
-      <div className="mt-8 text-center">
-        <Link
-          to="/semantics"
-          className="inline-flex items-center gap-2 rounded-md border border-gold/30 px-5 py-3 font-serif text-lg text-gold transition-colors hover:bg-gold/10"
-        >
-          Procesar con IA semántica
-          <ArrowRight className="h-4 w-4" aria-hidden="true" />
-        </Link>
-      </div>
-
-      <section className="mt-8 rounded-xl border border-line bg-surface p-5">
-        <h2 className="flex items-center gap-2 font-serif text-2xl text-foreground">
-          <Sparkles className="h-5 w-5 text-gold" aria-hidden="true" />
-          Cómo funciona
-        </h2>
-        <ol className="mt-4 space-y-3">
-          {PASOS.map((paso, index) => (
-            <li key={paso.titulo} className="flex gap-3">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-gold/30 bg-gold/10 font-mono text-xs text-gold">
-                {index + 1}
-              </span>
-              <div>
-                <h3 className="font-serif text-lg text-foreground">{paso.titulo}</h3>
-                <p className="font-serif text-base leading-snug text-muted-foreground">
-                  {paso.texto}
-                </p>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-        <Link
-          to="/dialogues"
-          className="inline-flex items-center gap-2 rounded-md bg-primary px-5 py-3 font-serif text-lg text-primary-foreground transition-colors hover:bg-primary/90"
-        >
-          <MessageCircle className="h-4 w-4" aria-hidden="true" />
-          Abrir diálogos
-          <ArrowRight className="h-4 w-4" aria-hidden="true" />
-        </Link>
-        <Link
-          to="/podcast"
-          className="inline-flex items-center gap-2 rounded-md border border-gold/30 px-5 py-3 font-serif text-lg text-gold transition-colors hover:bg-gold/10"
-        >
-          <Podcast className="h-4 w-4" aria-hidden="true" />
-          Crear podcast
-        </Link>
-        <Link
-          to="/lab"
-          className="inline-flex items-center gap-2 rounded-md border border-line px-5 py-3 font-serif text-lg text-foreground transition-colors hover:bg-accent"
-        >
-          Llevar al Laboratorio
-          <ArrowRight className="h-4 w-4" aria-hidden="true" />
-        </Link>
-      </div>
     </SiteShell>
   );
 }

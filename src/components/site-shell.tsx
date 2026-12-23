@@ -1,4 +1,4 @@
-import { Link, useLocation } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import {
   ArrowRight,
   BookOpen,
@@ -13,6 +13,7 @@ import {
 import { useState, type ReactNode } from "react";
 
 import { Toaster } from "@/components/ui/sonner";
+import { WorkspaceNav } from "@/components/workspace-nav";
 import { useAuth } from "@/lib/auth-context";
 import { useInstallPrompt } from "@/lib/pwa";
 
@@ -55,7 +56,7 @@ function InstallBanner() {
   if (!showIosHint && !canInstall) return null;
 
   return (
-    <div className="fixed inset-x-0 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40 px-4 lg:bottom-5">
+    <div className="fixed inset-x-0 bottom-[calc(1.25rem+env(safe-area-inset-bottom))] z-40 px-4 sm:inset-x-auto sm:right-5 sm:bottom-5 sm:w-[22rem]">
       <div className="mx-auto flex max-w-md items-start gap-3 rounded-2xl border border-line bg-surface/95 p-4 shadow-paper backdrop-blur">
         <Download className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
         <div className="min-w-0 flex-1">
@@ -96,40 +97,8 @@ function InstallBanner() {
   );
 }
 
-function BottomNav() {
-  const { pathname } = useLocation();
-
-  return (
-    <nav
-      aria-label="Navegación principal"
-      className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-line bg-background/95 backdrop-blur lg:hidden"
-    >
-      <ul className="mx-auto grid max-w-lg grid-cols-5">
-        {WORKSPACE_TABS.map(({ to, label, Icon }) => {
-          const active = pathname.startsWith(to);
-          return (
-            <li key={to} className="min-w-0">
-              <Link
-                to={to}
-                aria-current={active ? "page" : undefined}
-                className={`flex min-h-16 w-full flex-col items-center justify-center gap-1 px-1 font-sans text-[10px] font-semibold transition-colors ${
-                  active ? "text-primary" : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                <Icon className="h-5 w-5" aria-hidden="true" />
-                <span className="max-w-full truncate">{label}</span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
-  );
-}
-
 export function SiteShell({ children }: { children: ReactNode }) {
   const { canInstall, installed, platform, install } = useInstallPrompt();
-  const { pathname } = useLocation();
   const { session } = useAuth();
 
   return (
@@ -141,25 +110,6 @@ export function SiteShell({ children }: { children: ReactNode }) {
           </Link>
 
           <div className="flex items-center gap-3">
-            <nav aria-label="Secciones" className="hidden items-center gap-1 lg:flex">
-              {WORKSPACE_TABS.slice(0, 4).map(({ to, label }) => {
-                const active = pathname.startsWith(to);
-                return (
-                  <Link
-                    key={to}
-                    to={to}
-                    aria-current={active ? "page" : undefined}
-                    className={`rounded-lg px-3 py-2 font-sans text-sm font-semibold transition-colors ${
-                      active
-                        ? "bg-secondary text-secondary-foreground"
-                        : "text-muted-foreground hover:bg-accent hover:text-foreground"
-                    }`}
-                  >
-                    {label}
-                  </Link>
-                );
-              })}
-            </nav>
             {!installed && (canInstall || platform === "android") ? (
               <button
                 type="button"
@@ -179,13 +129,12 @@ export function SiteShell({ children }: { children: ReactNode }) {
             </Link>
           </div>
         </div>
+        <WorkspaceNav />
       </header>
 
-      <main className="mx-auto w-full max-w-7xl flex-1 px-5 pb-28 sm:px-8 lg:pb-16">
-        {children}
-      </main>
+      <main className="mx-auto w-full max-w-7xl flex-1 px-5 pb-16 sm:px-8">{children}</main>
 
-      <footer className="border-t border-line bg-surface px-5 pb-28 pt-10 sm:px-8 lg:pb-10">
+      <footer className="border-t border-line bg-surface px-5 py-10 sm:px-8">
         <div className="mx-auto grid max-w-7xl gap-8 md:grid-cols-[1fr_auto] md:items-end">
           <div>
             <Link to="/" aria-label="Lagrange Academia, inicio">
@@ -222,7 +171,6 @@ export function SiteShell({ children }: { children: ReactNode }) {
       </footer>
 
       <InstallBanner />
-      <BottomNav />
       <Toaster position="top-center" />
     </div>
   );
