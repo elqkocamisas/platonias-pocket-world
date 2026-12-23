@@ -3,6 +3,7 @@ import { createRouter, rootRouteId } from "@tanstack/react-router";
 import { describe, expect, it } from "vitest";
 
 import { WORKSPACE_TABS } from "@/components/site-shell";
+import { navigationForRole } from "@/components/workspace-nav";
 import { routeTree } from "@/routeTree.gen";
 
 // Match routes without running loaders or rendering: loaders may need a server or
@@ -87,9 +88,22 @@ describe("App routing", () => {
     );
   });
 
-  it("expone las cuatro superficies del shell y conserva la PWA clásica", () => {
-    expect(WORKSPACE_TABS.map((tab) => tab.to)).toEqual(["/", "/sources", "/dialogues", "/study"]);
+  it("expone las cuatro superficies principales del shell", () => {
+    expect(WORKSPACE_TABS.map((tab) => tab.to)).toEqual([
+      "/sources",
+      "/dialogues",
+      "/study",
+      "/semantics",
+    ]);
     expect(WORKSPACE_TABS.map((tab) => tab.to)).not.toContain("/map");
     expect(WORKSPACE_TABS.map((tab) => tab.to)).not.toContain("/podcast");
+  });
+
+  it("solo muestra administración a quien tiene el rol", () => {
+    const student = navigationForRole({ isAdmin: false, role: "student" });
+    const admin = navigationForRole({ isAdmin: true, role: "admin" });
+
+    expect(student.map((tab) => tab.to)).not.toContain("/admin");
+    expect(admin.map((tab) => tab.to)).toContain("/admin");
   });
 });

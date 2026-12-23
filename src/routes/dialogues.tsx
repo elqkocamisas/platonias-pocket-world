@@ -1,7 +1,16 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Database, Loader2, MessageCircle, Podcast, RotateCcw, Save } from "lucide-react";
+import {
+  Check,
+  Database,
+  Loader2,
+  MessageCircle,
+  Podcast,
+  RotateCcw,
+  Save,
+  Sparkles,
+} from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -9,6 +18,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 import { SiteShell } from "@/components/site-shell";
 import { SourceUploader } from "@/components/source-uploader";
+import { EmptyState, LoadingState } from "@/components/workspace/state-panel";
 import { EvidenceButton } from "@/components/workspace/evidence-sheet";
 import { TutorTabs } from "@/components/workspace/surface-tabs";
 import { useWorkspaceSync } from "@/components/workspace/workspace-context";
@@ -29,18 +39,18 @@ export const Route = createFileRoute("/dialogues")({
   },
   head: () => ({
     meta: [
-      { title: "Diálogos · Lagrange Academia" },
+      { title: "Tutor · Lagrange Academia" },
       {
         name: "description",
         content: "Conversa con tus fuentes y guarda los diálogos en tu cuenta.",
       },
-      { property: "og:title", content: "Diálogos · Lagrange Workspace" },
+      { property: "og:title", content: "Tutor · Lagrange Academia" },
       {
         property: "og:description",
         content: "Un diálogo sencillo sobre tus propios textos.",
       },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
+      { property: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: DialoguesPage,
@@ -54,13 +64,19 @@ type Turno = {
   fuentes?: number;
 };
 
+const SUGGESTIONS = [
+  "¿Cuál es la idea principal del texto?",
+  "¿Qué argumento se usa para defenderla?",
+  "Resume el argumento en una frase.",
+];
+
 function DialoguesPage() {
   const corpus = useRagCorpus();
   const activeDocument =
     corpus.documents.find((document) => document.active) ?? corpus.documents[0] ?? null;
   useWorkspaceSync({
     document: activeDocument ? { id: activeDocument.id, name: activeDocument.name } : null,
-    concept: "Tutor · diálogo",
+    concept: "Tutor",
     nextReviewAt: null,
   });
   const { session } = useLlmSession();
@@ -69,6 +85,7 @@ function DialoguesPage() {
   const [entrada, setEntrada] = useState("");
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [thinking, setThinking] = useState(false);
   const saveDialogue = useServerFn(saveMyDialogue);
   const queryClient = useQueryClient();
 
@@ -82,31 +99,39 @@ function DialoguesPage() {
 
   const enviar = () => {
     const texto = entrada.trim();
-    if (!texto) return;
+    if (!texto || thinking) return;
 
-    let hits = sourcesEnabled ? retrieve(corpus.index, texto, { limit: 4 }) : [];
-    if (sourcesEnabled && hits.length === 0) {
-      hits = retrieve(corpus.index, `${texto} ${disciplina.nombre} ${disciplina.descripcion}`, {
-        limit: 4,
-      });
-    }
-
-    const result = composeCriticalDialogue(texto, disciplina, hits, systemTurns, lastSystem);
-    const fuentes = new Set(result.hits.map((hit) => hit.chunk.docId)).size;
-
-    setTurnos((prev) => [
-      ...prev,
-      { autor: "tu", texto },
-      {
-        autor: "oraculo",
-        texto: result.texto,
-        citas: result.citas,
-        recuperados: result.hits.length,
-        fuentes,
-      },
-    ]);
+    setThinking(true);
     setEntrada("");
     setSaved(false);
+
+    window.setTimeout(() => {
+      try {
+        let hits = sourcesEnabled ? retrieve(corpus.index, texto, { limit: 4 }) : [];
+        if (sourcesEnabled && hits.length === 0) {
+          hits = retrieve(corpus.index, `${texto} ${disciplina.nombre} ${disciplina.descripcion}`, {
+            limit: 4,
+          });
+        }
+
+        const result = composeCriticalDialogue(texto, disciplina, hits, systemTurns, lastSystem);
+        const fuentes = new Set(result.hits.map((hit) => hit.chunk.docId)).size;
+
+        setTurnos((prev) => [
+          ...prev,
+          { autor: "tu", texto },
+          {
+            autor: "oraculo",
+            texto: result.texto,
+            citas: result.citas,
+            recuperados: result.hits.length,
+            fuentes,
+          },
+        ]);
+      } finally {
+        setThinking(false);
+      }
+    }, 220);
   };
 
   const guardar = async () => {
@@ -138,45 +163,39 @@ function DialoguesPage() {
 
   return (
     <SiteShell>
-      <section className="pt-10 text-center">
-        <span className="inline-block rounded-full border border-gold/30 bg-gold/10 px-3 py-1 font-mono text-[11px] uppercase tracking-widest text-gold">
+      <section className="pt-6 sm:pt-8">
+        <span className="inline-block rounded-full border border-gold/30 bg-gold/10 px-3 py-1 font-sans text-[11px] font-bold uppercase tracking-widest text-gold">
           Tutor
         </span>
-        <h1 className="mt-4 font-serif text-4xl text-foreground sm:text-5xl">Diálogos</h1>
-        <p className="mx-auto mt-3 max-w-xl font-serif text-base leading-relaxed text-muted-foreground">
-          Pregunta sobre tus fuentes. Cada respuesta cita los pasajes que usa.
+        <h1 className="mt-3 font-serif text-4xl text-foreground sm:text-5xl">
+          Pregunta a tus fuentes
+        </h1>
+        <p className="mt-2 max-w-xl font-serif text-base leading-relaxed text-muted-foreground">
+          Escribe una idea o una duda. El tutor buscará en tus apuntes y te responderá con citas.
         </p>
-        <div className="flex justify-center">
+        <div className="flex justify-start">
           <TutorTabs current="dialogo" />
         </div>
       </section>
 
-      <section className="mt-8 rounded-xl border border-line bg-surface p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="flex items-center gap-2 font-serif text-xl text-foreground">
-            <Database className="h-4 w-4 text-gold" aria-hidden="true" />
-            Fuentes
-          </h2>
-        </div>
-
-        {corpus.loading ? (
-          <p className="mt-3 flex items-center gap-2 font-mono text-xs text-muted-foreground">
-            <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-            Cargando tu corpus local…
-          </p>
-        ) : hasSources ? (
-          <>
-            <p className="mt-2 font-mono text-xs text-muted-foreground">
-              {`${formatNumber(corpus.stats.activeDocuments)} ${
-                corpus.stats.activeDocuments === 1 ? "fuente activa" : "fuentes activas"
-              } · ${formatNumber(corpus.stats.chunks)} fragmentos`}
+      <section className="mt-6 rounded-2xl border border-line bg-surface p-4 sm:p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="flex items-center gap-2 font-serif text-xl text-foreground">
+              <Database className="h-4 w-4 text-gold" aria-hidden="true" />
+              Fuentes para esta conversación
+            </h2>
+            <p className="mt-1 font-sans text-xs leading-relaxed text-muted-foreground">
+              Elige qué documentos puede consultar el tutor.
             </p>
+          </div>
+          {hasSources ? (
             <button
               type="button"
               role="switch"
               aria-checked={usarFuentes}
               onClick={() => setUsarFuentes(!usarFuentes)}
-              className="mt-4 inline-flex items-center gap-2 rounded-md border border-line px-3 py-2 font-mono text-xs text-foreground transition-colors hover:bg-accent"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line bg-background px-3 py-2 font-sans text-xs font-bold text-foreground transition-colors hover:bg-accent"
             >
               <span
                 className={`relative inline-block h-5 w-9 shrink-0 rounded-full transition-colors ${
@@ -190,110 +209,199 @@ function DialoguesPage() {
                   }`}
                 />
               </span>
-              {usarFuentes ? "Diálogo sobre mis fuentes" : "Preguntas generales"}
+              {usarFuentes ? "Buscar en mis fuentes" : "Preguntas generales"}
             </button>
-          </>
-        ) : (
+          ) : null}
+        </div>
+
+        {corpus.loading ? (
+          <LoadingState label="Cargando tus fuentes…" rows={1} variant="inline" className="mt-3" />
+        ) : hasSources ? (
           <>
-            <p className="mt-2 font-serif text-sm leading-relaxed text-muted-foreground">
-              Sin fuentes. Sube un texto para que el tutor pueda citarlo.
+            <p className="mt-2 font-sans text-xs font-semibold text-muted-foreground">
+              {`${formatNumber(corpus.stats.activeDocuments)} ${
+                corpus.stats.activeDocuments === 1 ? "fuente activa" : "fuentes activas"
+              } · ${formatNumber(corpus.stats.chunks)} pasajes`}
             </p>
-            <div className="mt-4">
-              <SourceUploader corpus={corpus} compact />
+            <div className="mt-3 flex flex-wrap gap-2">
+              {corpus.documents.map((document) => (
+                <button
+                  key={document.id}
+                  type="button"
+                  role="switch"
+                  aria-checked={document.active}
+                  onClick={() => void corpus.toggle(document.id)}
+                  className={`inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-full border px-3 py-2 font-sans text-xs font-semibold transition-colors ${
+                    document.active
+                      ? "border-gold/40 bg-gold/10 text-gold"
+                      : "border-line bg-background text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {document.active ? (
+                    <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  ) : null}
+                  <span className="truncate">{document.name}</span>
+                </button>
+              ))}
             </div>
           </>
+        ) : (
+          <div className="mt-3">
+            <EmptyState
+              compact
+              icon={Database}
+              title="Todavía no hay fuentes"
+              description="Sube un texto para que el tutor pueda citarlo."
+            />
+            <div className="mt-3">
+              <SourceUploader corpus={corpus} compact />
+            </div>
+          </div>
         )}
       </section>
 
-      <section className="mt-8 rounded-xl border border-line bg-surface p-5">
-        <h2 className="flex items-center gap-2 font-serif text-2xl text-foreground">
-          <MessageCircle className="h-5 w-5 text-gold" aria-hidden="true" />
-          Conversación
-        </h2>
+      <section className="mt-6 rounded-2xl border border-line bg-surface p-4 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="flex items-center gap-2 font-serif text-2xl text-foreground">
+            <MessageCircle className="h-5 w-5 text-gold" aria-hidden="true" />
+            Conversación
+          </h2>
+          {turnos.length > 0 ? (
+            <p className="font-sans text-xs font-semibold text-muted-foreground">
+              {turnos.filter((turno) => turno.autor === "tu").length} preguntas
+            </p>
+          ) : null}
+        </div>
 
-        {turnos.length > 0 ? (
-          <ul className="mt-5 space-y-3" aria-live="polite">
+        {turnos.length === 0 && !thinking ? (
+          <div className="mt-4">
+            <EmptyState
+              compact
+              icon={Sparkles}
+              title="Empieza con una pregunta"
+              description="Puedes escribir la tuya o probar una de estas ideas."
+            />
+            <div className="mt-3 flex flex-wrap gap-2">
+              {SUGGESTIONS.map((suggestion) => (
+                <button
+                  key={suggestion}
+                  type="button"
+                  onClick={() => setEntrada(suggestion)}
+                  className="min-h-11 rounded-full border border-line bg-background px-3 py-2 font-sans text-xs font-semibold text-muted-foreground transition-colors hover:border-gold/40 hover:text-gold"
+                >
+                  {suggestion}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <ul className="mt-4 space-y-3" aria-live="polite">
             {turnos.map((turno, i) => (
               <li
                 key={i}
-                className={`rounded-lg border p-3 font-serif text-base leading-snug ${
-                  turno.autor === "tu"
-                    ? "ml-6 border-line bg-background text-foreground"
-                    : "mr-6 border-gold/25 bg-background text-gold"
-                }`}
+                className={`flex ${turno.autor === "tu" ? "justify-end" : "justify-start"}`}
               >
-                <div className="flex items-start justify-between gap-2">
-                  <p className="min-w-0 flex-1">{turno.texto}</p>
-                  {turno.autor === "oraculo" && turno.citas && turno.citas.length > 0 ? (
-                    <span className="shrink-0 rounded-full border border-gold/30 bg-gold/10 px-2 py-0.5 font-mono text-[9px] uppercase tracking-widest text-gold">
-                      RAG
-                    </span>
-                  ) : null}
-                </div>
+                <article
+                  className={`max-w-[92%] rounded-2xl border p-3 font-serif text-base leading-relaxed sm:max-w-[80%] ${
+                    turno.autor === "tu"
+                      ? "border-line bg-background text-foreground"
+                      : "border-gold/25 bg-gold/5 text-foreground"
+                  }`}
+                >
+                  <p className="font-sans text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                    {turno.autor === "tu" ? "Tú" : "Tutor"}
+                  </p>
+                  <p className="mt-1">{turno.texto}</p>
 
-                {turno.autor === "oraculo" && turno.citas && turno.citas.length > 0 ? (
-                  <details className="mt-2 border-t border-gold/20 pt-2">
-                    <summary className="cursor-pointer font-mono text-[10px] uppercase tracking-widest text-gold/80">
-                      {`Fundamento: ${turno.recuperados ?? turno.citas.length} fragmentos de ${
-                        turno.fuentes ?? 1
-                      } ${(turno.fuentes ?? 1) === 1 ? "fuente" : "fuentes"}`}
-                    </summary>
-                    <ul className="mt-2 space-y-2">
-                      {turno.citas.map((cita, index) => (
-                        <li
-                          key={`${cita.docId}-${index}`}
-                          className="rounded-md border border-gold/15 bg-surface/60 p-2"
-                        >
-                          <p className="font-mono text-[10px] text-gold">
-                            {cita.docName} · relevancia {cita.score.toFixed(2)}
-                          </p>
-                          <p className="mt-1 font-serif text-sm italic leading-snug text-muted-foreground">
-                            “{cita.quote}”
-                          </p>
-                          <div className="mt-2">
-                            <EvidenceButton citation={cita} />
-                          </div>
-                        </li>
-                      ))}
-                    </ul>
-                  </details>
-                ) : null}
+                  {turno.autor === "oraculo" && turno.citas && turno.citas.length > 0 ? (
+                    <details className="mt-2 border-t border-gold/20 pt-2">
+                      <summary className="flex min-h-11 cursor-pointer items-center font-sans text-xs font-bold text-gold">
+                        Ver citas ({turno.citas.length})
+                      </summary>
+                      <ul className="mt-2 space-y-2">
+                        {turno.citas.map((cita, index) => (
+                          <li
+                            key={`${cita.docId}-${index}`}
+                            className="rounded-xl border border-gold/15 bg-surface/70 p-2.5"
+                          >
+                            <p className="font-sans text-[10px] font-bold uppercase tracking-widest text-gold">
+                              {cita.docName}
+                            </p>
+                            <p className="mt-1 font-serif text-sm italic leading-snug text-muted-foreground">
+                              “{cita.quote}”
+                            </p>
+                            <div className="mt-2">
+                              <EvidenceButton citation={cita} />
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                    </details>
+                  ) : null}
+                </article>
               </li>
             ))}
+            {thinking ? (
+              <li className="flex justify-start">
+                <p
+                  role="status"
+                  aria-live="polite"
+                  className="inline-flex items-center gap-2 rounded-2xl border border-gold/25 bg-gold/5 px-3 py-2.5 font-sans text-sm text-muted-foreground"
+                >
+                  <Loader2 className="h-4 w-4 animate-spin text-gold" aria-hidden="true" />
+                  {sourcesEnabled ? "Buscando en tus apuntes…" : "Pensando…"}
+                </p>
+              </li>
+            ) : null}
           </ul>
-        ) : (
-          <p className="mt-3 font-serif text-base leading-relaxed text-muted-foreground">
-            Escribe una afirmación o una pregunta para empezar.
-          </p>
         )}
 
-        <div className="mt-5 flex flex-col gap-2 sm:flex-row">
-          <input
-            value={entrada}
-            onChange={(event) => setEntrada(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") enviar();
-            }}
-            placeholder={sourcesEnabled ? "Di lo que crees sobre tus fuentes" : "Di lo que crees"}
-            aria-label="Tu afirmación para el diálogo"
-            className="min-w-0 flex-1 rounded-md border border-input bg-background px-3 py-2.5 font-serif text-base text-foreground outline-none placeholder:text-muted-foreground focus:border-gold/50"
-          />
-          <button
-            type="button"
-            onClick={enviar}
-            className="inline-flex items-center justify-center gap-1.5 rounded-md bg-primary px-4 py-2.5 font-mono text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
-            {turnos.length === 0 ? "Comenzar diálogo" : "Preguntar"}
-          </button>
-        </div>
+        <form
+          className="mt-5"
+          onSubmit={(event) => {
+            event.preventDefault();
+            enviar();
+          }}
+        >
+          <label htmlFor="dialogue-input" className="sr-only">
+            Tu pregunta para el tutor
+          </label>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <input
+              id="dialogue-input"
+              value={entrada}
+              onChange={(event) => setEntrada(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  event.preventDefault();
+                  enviar();
+                }
+              }}
+              disabled={thinking}
+              placeholder={sourcesEnabled ? "Escribe una idea o una duda…" : "Escribe tu pregunta…"}
+              className="min-h-11 min-w-0 flex-1 rounded-xl border border-input bg-background px-3 py-2.5 font-serif text-base text-foreground outline-none placeholder:text-muted-foreground focus:border-gold/50 disabled:opacity-60"
+            />
+            <button
+              type="submit"
+              disabled={thinking || !entrada.trim()}
+              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-primary px-5 py-2.5 font-sans text-sm font-bold text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {thinking ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <MessageCircle className="h-4 w-4" aria-hidden="true" />
+              )}
+              {thinking ? "Buscando…" : turnos.length === 0 ? "Comenzar" : "Preguntar"}
+            </button>
+          </div>
+        </form>
 
-        <div className="mt-2 flex flex-wrap gap-2">
+        <div className="mt-3 flex flex-wrap gap-2">
           <button
             type="button"
             onClick={() => void guardar()}
             disabled={saving || turnos.length < 2}
-            className="inline-flex items-center gap-1.5 rounded-md border border-gold/30 px-3 py-2 font-mono text-xs text-gold transition-colors hover:bg-gold/10 disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-gold/30 px-3 py-2 font-sans text-xs font-bold text-gold transition-colors hover:bg-gold/10 disabled:cursor-not-allowed disabled:opacity-40"
           >
             <Save className="h-3.5 w-3.5" aria-hidden="true" />
             {saving ? "Guardando…" : "Guardar en mi cuenta"}
@@ -305,7 +413,7 @@ function DialoguesPage() {
                 setTurnos([]);
                 setSaved(false);
               }}
-              className="inline-flex items-center gap-1.5 rounded-md border border-line px-3 py-2 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-line px-3 py-2 font-sans text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               Nuevo diálogo
@@ -314,7 +422,7 @@ function DialoguesPage() {
           {saved ? (
             <Link
               to="/podcast"
-              className="inline-flex items-center gap-1.5 rounded-md border border-gold/30 px-3 py-2 font-mono text-xs text-gold transition-colors hover:bg-gold/10"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-gold/30 px-3 py-2 font-sans text-xs font-bold text-gold transition-colors hover:bg-gold/10"
             >
               <Podcast className="h-3.5 w-3.5" aria-hidden="true" />
               Escuchar en Podcast
@@ -322,15 +430,15 @@ function DialoguesPage() {
           ) : null}
         </div>
 
-        <p className="mt-3 font-mono text-[11px] leading-relaxed text-muted-foreground">
+        <p className="mt-3 font-sans text-[11px] leading-relaxed text-muted-foreground">
           {sourcesEnabled
-            ? "RAG local: las fuentes no salen de este navegador."
+            ? "La búsqueda se hace en tu dispositivo. Tus fuentes no salen de aquí."
             : hasSources
-              ? "El diálogo sobre fuentes está desactivado."
-              : "Preguntas generales hasta que subas una fuente."}
+              ? "La búsqueda en fuentes está desactivada. El tutor responderá con preguntas generales."
+              : "Sube una fuente para que el tutor pueda citar tus apuntes."}
         </p>
         {!session ? (
-          <p className="mt-1 font-mono text-[11px] text-muted-foreground">
+          <p className="mt-1 font-sans text-[11px] text-muted-foreground">
             Inicia sesión para guardar el diálogo en tu cuenta.
           </p>
         ) : null}

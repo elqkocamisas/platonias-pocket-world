@@ -25,27 +25,27 @@ import { useInstallPrompt } from "@/lib/pwa";
 
 const ITEMS = [
   {
-    label: "Cuenta",
-    detail: "Perfil, documentos y diálogos",
+    label: "Mi espacio",
+    detail: "Perfil, fuentes y diálogos",
     to: "/account" as const,
     Icon: UserRound,
   },
   {
-    label: "Ajustes",
-    detail: "Seguridad, privacidad y datos",
+    label: "Ajustes y privacidad",
+    detail: "Seguridad, datos y permisos",
     to: "/account" as const,
     hash: "seguridad",
     Icon: Settings,
   },
   {
-    label: "IA semántica",
-    detail: "Conceptos y preguntas con cita",
+    label: "Mapa conceptual",
+    detail: "Conceptos, relaciones y citas",
     to: "/semantics" as const,
     Icon: Brain,
   },
   {
-    label: "Progreso",
-    detail: "Repaso SM-2 y lagunas",
+    label: "Repaso",
+    detail: "Lo que toca repasar y tus lagunas",
     to: "/progress" as const,
     Icon: CalendarClock,
   },
@@ -70,7 +70,12 @@ export function WorkspaceDrawer() {
             </SheetDescription>
             {platform.tenant ? (
               <p className="mt-2 font-mono text-[10px] uppercase tracking-widest text-gold">
-                {platform.tenant.name} · {platform.role === "tutor" ? "Tutor" : "Alumno"}
+                {platform.tenant.name} ·{" "}
+                {platform.isAdmin
+                  ? "Administrador"
+                  : platform.role === "tutor"
+                    ? "Tutor"
+                    : "Alumno"}
               </p>
             ) : platform.ready ? (
               <p className="mt-2 font-mono text-[10px] uppercase tracking-widest text-gold">
@@ -126,10 +131,10 @@ export function WorkspaceDrawer() {
                     </span>
                     <span className="min-w-0">
                       <span className="block font-sans text-sm font-bold text-foreground">
-                        Auditoría
+                        Revisión de fuentes
                       </span>
                       <span className="mt-0.5 block font-sans text-xs leading-relaxed text-muted-foreground">
-                        Fuentes pendientes del tutor superior
+                        Fuentes que esperan aprobación
                       </span>
                     </span>
                   </Link>
@@ -150,7 +155,7 @@ export function WorkspaceDrawer() {
               </span>
               <span>
                 <span className="block font-sans text-sm font-bold text-foreground">
-                  Paleta de acciones
+                  Buscar o ir a…
                 </span>
                 <span className="mt-0.5 block font-mono text-[10px] text-muted-foreground">
                   ⌘K / Ctrl K

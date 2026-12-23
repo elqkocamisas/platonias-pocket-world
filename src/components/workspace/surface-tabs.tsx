@@ -2,7 +2,6 @@ import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import {
   AudioLines,
-  Brain,
   CalendarClock,
   FlaskConical,
   Headphones,
@@ -34,7 +33,7 @@ function SurfaceTabs({ label, tabs }: { label: string; tabs: readonly Tab[] }) {
 }
 
 const tabClass = (active: boolean) =>
-  `inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 font-sans text-xs font-semibold transition-colors ${
+  `inline-flex min-h-11 items-center gap-1.5 rounded-full border px-4 py-2 font-sans text-xs font-semibold transition-colors ${
     active
       ? "border-primary bg-primary text-primary-foreground"
       : "border-line bg-surface text-muted-foreground hover:bg-accent hover:text-foreground"
@@ -68,7 +67,7 @@ export function LibraryTabs({ current }: { current: "lista" | "mapa" | "audio" }
               className={tabClass(current === "mapa")}
             >
               <Network className="h-3.5 w-3.5" aria-hidden="true" />
-              Mapa
+              Debate
             </Link>
           ),
         },
@@ -153,8 +152,8 @@ export function StudyTabs({ current }: { current: "conceptos" | "preguntas" | "r
               aria-current={current === "conceptos" ? "page" : undefined}
               className={tabClass(current === "conceptos")}
             >
-              <Brain className="h-3.5 w-3.5" aria-hidden="true" />
-              Conceptos
+              <Network className="h-3.5 w-3.5" aria-hidden="true" />
+              Mapa conceptual
             </Link>
           ),
         },
@@ -180,7 +179,7 @@ export function StudyTabs({ current }: { current: "conceptos" | "preguntas" | "r
               className={tabClass(current === "repaso")}
             >
               <CalendarClock className="h-3.5 w-3.5" aria-hidden="true" />
-              Repaso SM-2
+              Repaso
             </Link>
           ),
         },

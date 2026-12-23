@@ -38,7 +38,7 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: "Inicio · Lagrange Academia" },
       {
         property: "og:description",
-        content: "Un shell, cuatro superficies y todo tu estudio en contexto.",
+        content: "Tus fuentes, tu tutor y tu progreso en un solo lugar.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -103,7 +103,7 @@ function Inicio() {
   const nextStep = busy
     ? {
         title: "Preparando tu espacio…",
-        detail: "Leyendo tus fuentes y tu progreso local.",
+        detail: "Leyendo tus fuentes y tu progreso.",
         to: "/sources" as const,
         label: "Biblioteca",
         Icon: Loader2,
@@ -123,7 +123,7 @@ function Inicio() {
             title: `Tienes ${formatNumber(dueReviews.length)} ${
               dueReviews.length === 1 ? "repaso pendiente" : "repasos pendientes"
             }`,
-            detail: "El repaso SM-2 prioriza lo que estás a punto de olvidar.",
+            detail: "El repaso prioriza lo que estás a punto de olvidar.",
             to: "/study" as const,
             label: "Empezar repaso",
             Icon: CalendarClock,
@@ -140,7 +140,7 @@ function Inicio() {
             }
           : {
               title: "Haz una pregunta a tus fuentes",
-              detail: "El tutor recupera pasajes y te devuelve una pregunta con evidencia.",
+              detail: "El tutor busca en tus apuntes y te responde con citas.",
               to: "/dialogues" as const,
               label: "Abrir tutor",
               Icon: MessagesSquare,
@@ -155,7 +155,7 @@ function Inicio() {
         <p className="font-mono text-[11px] uppercase tracking-widest text-gold">Inicio</p>
         <h1 className="mt-2 font-serif text-4xl text-foreground sm:text-5xl">Tu siguiente paso</h1>
         <p className="mt-2 max-w-xl font-serif text-base leading-relaxed text-muted-foreground">
-          Un shell, cuatro superficies y el contexto de tu estudio siempre a mano.
+          Tus fuentes, tu tutor y tu progreso en un solo lugar. Empieza por donde lo dejaste.
         </p>
       </section>
 

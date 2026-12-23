@@ -9,7 +9,6 @@ import {
   GraduationCap,
   Headphones,
   Home,
-  LibraryBig,
   ListChecks,
   MessagesSquare,
   Network,
@@ -27,6 +26,7 @@ import {
   CommandList,
   CommandShortcut,
 } from "@/components/ui/command";
+import { navigationForRole } from "@/components/workspace-nav";
 import { useWorkspace } from "@/components/workspace/workspace-context";
 import { usePlatform } from "@/lib/platform/use-platform";
 
@@ -39,37 +39,6 @@ type CommandAction = {
   search?: { vista?: "audio"; seccion?: string };
   hash?: string;
 };
-
-const NAVIGATION: readonly CommandAction[] = [
-  {
-    id: "inicio",
-    label: "Inicio",
-    hint: "Siguiente paso y actividad",
-    Icon: Home,
-    to: "/",
-  },
-  {
-    id: "biblioteca",
-    label: "Biblioteca",
-    hint: "Fuentes, mapa y audio",
-    Icon: LibraryBig,
-    to: "/sources",
-  },
-  {
-    id: "tutor",
-    label: "Tutor",
-    hint: "Diálogo, laboratorio y podcast",
-    Icon: MessagesSquare,
-    to: "/dialogues",
-  },
-  {
-    id: "estudio",
-    label: "Estudio",
-    hint: "Conceptos, preguntas y repaso",
-    Icon: ListChecks,
-    to: "/study",
-  },
-];
 
 const ACTIONS: readonly CommandAction[] = [
   {
@@ -89,7 +58,7 @@ const ACTIONS: readonly CommandAction[] = [
   },
   {
     id: "mapa",
-    label: "Abrir el mapa",
+    label: "Abrir el mapa de debate",
     hint: "Biblioteca · mapa",
     Icon: Network,
     to: "/map",
@@ -134,30 +103,30 @@ const ACTIONS: readonly CommandAction[] = [
 const DRAWER_ACTIONS: readonly CommandAction[] = [
   {
     id: "cuenta",
-    label: "Cuenta",
-    hint: "Perfil y datos",
+    label: "Mi espacio",
+    hint: "Perfil, fuentes y datos",
     Icon: UserRound,
     to: "/account",
   },
   {
     id: "ajustes",
-    label: "Ajustes",
-    hint: "Seguridad y privacidad",
+    label: "Ajustes y privacidad",
+    hint: "Seguridad y datos",
     Icon: Settings,
     to: "/account",
     hash: "seguridad",
   },
   {
     id: "semantica",
-    label: "IA semántica",
-    hint: "Conceptos y preguntas con cita",
+    label: "Mapa conceptual",
+    hint: "Conceptos, relaciones y citas",
     Icon: Brain,
     to: "/semantics",
   },
   {
     id: "progreso",
-    label: "Progreso",
-    hint: "Repaso SM-2 y lagunas",
+    label: "Repaso",
+    hint: "Lo que toca repasar",
     Icon: CalendarClock,
     to: "/progress",
   },
@@ -170,8 +139,8 @@ const DRAWER_ACTIONS: readonly CommandAction[] = [
   },
   {
     id: "auditoria",
-    label: "Auditoría",
-    hint: "Fuentes pendientes del tutor superior",
+    label: "Revisión de fuentes",
+    hint: "Fuentes que esperan aprobación",
     Icon: ShieldCheck,
     to: "/admin",
     search: { seccion: "auditoria" },
@@ -182,6 +151,7 @@ export function WorkspaceCommand() {
   const { commandOpen, setCommandOpen, setDrawerOpen } = useWorkspace();
   const platform = usePlatform();
   const navigate = useNavigate();
+  const navItems = navigationForRole({ isAdmin: platform.isAdmin, role: platform.role });
 
   const go = (action: CommandAction) => {
     setCommandOpen(false);
@@ -194,21 +164,35 @@ export function WorkspaceCommand() {
 
   return (
     <CommandDialog open={commandOpen} onOpenChange={setCommandOpen}>
-      <CommandInput placeholder="Ir a una superficie o ejecutar una acción…" />
+      <CommandInput placeholder="Busca una sección o una acción…" />
       <CommandList>
         <CommandEmpty>No hay acciones con ese nombre.</CommandEmpty>
-        <CommandGroup heading="Superficies">
-          {NAVIGATION.map((action) => (
-            <CommandItem key={action.id} value={action.label} onSelect={() => go(action)}>
-              <action.Icon aria-hidden="true" />
-              <span>{action.label}</span>
+        <CommandGroup heading="Ir a">
+          {navItems.map((item) => (
+            <CommandItem
+              key={item.to}
+              value={`${item.label} ${item.shortLabel}`}
+              onSelect={() => {
+                setCommandOpen(false);
+                void navigate({
+                  to: item.to,
+                  ...(item.search ? { search: item.search } : {}),
+                });
+              }}
+            >
+              <item.Icon aria-hidden="true" />
+              <span>{item.label}</span>
               <span className="ml-auto truncate font-mono text-[10px] text-muted-foreground">
-                {action.hint}
+                {item.to === "/semantics"
+                  ? "Conceptos y citas"
+                  : item.to === "/admin"
+                    ? "Centros y revisión"
+                    : ""}
               </span>
             </CommandItem>
           ))}
         </CommandGroup>
-        <CommandGroup heading="Acciones">
+        <CommandGroup heading="Acciones rápidas">
           {ACTIONS.map((action) => (
             <CommandItem
               key={action.id}
@@ -249,7 +233,7 @@ export function WorkspaceCommand() {
         </CommandGroup>
       </CommandList>
       <div className="flex items-center justify-between border-t px-3 py-2 font-mono text-[10px] text-muted-foreground">
-        <span>Busca, entra o empieza una tarea.</span>
+        <span>Escribe para buscar o empezar una tarea.</span>
         <CommandShortcut>⌘K</CommandShortcut>
       </div>
     </CommandDialog>

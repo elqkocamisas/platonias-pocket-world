@@ -1,47 +1,88 @@
-import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
+import {
+  BookOpenCheck,
+  Building2,
+  ChevronDown,
+  HelpCircle,
+  MessagesSquare,
+  ShieldCheck,
+  Tags,
+  UsersRound,
+  Wrench,
+  type LucideIcon,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 
-import { SiteShell } from "@/components/site-shell";
 import { AdminAcademy } from "@/components/admin-academy";
-import { AdminUsers } from "@/components/admin-users";
-import { AdminQuestions } from "@/components/admin-questions";
-import { AdminDisciplines } from "@/components/admin-disciplines";
 import { AdminDialogues } from "@/components/admin-dialogues";
+import { AdminDisciplines } from "@/components/admin-disciplines";
+import { AdminQuestions } from "@/components/admin-questions";
+import { AdminUsers } from "@/components/admin-users";
 import { PlatformAdminCenters, PlatformAuditQueue } from "@/components/platform/admin-platform";
+import { SiteShell } from "@/components/site-shell";
+import { EmptyState, ErrorState, LoadingState } from "@/components/workspace/state-panel";
 import { getAccount } from "@/lib/account.functions";
 import { useAuth } from "@/lib/auth-context";
 
-const SECTIONS = [
-  { id: "users", label: "Tutorados y tutores" },
-  { id: "academy", label: "Progreso de tutorados" },
-  { id: "questions", label: "Preguntas" },
-  { id: "disciplines", label: "Disciplinas" },
-  { id: "dialogues", label: "Diálogos" },
-  { id: "centros", label: "Centros" },
-  { id: "auditoria", label: "Auditoría" },
+const PRIMARY_SECTIONS: readonly {
+  id: "auditoria" | "centros";
+  label: string;
+  detail: string;
+  Icon: LucideIcon;
+}[] = [
+  {
+    id: "auditoria",
+    label: "Cola de revisión",
+    detail: "Fuentes que esperan aprobación",
+    Icon: ShieldCheck,
+  },
+  {
+    id: "centros",
+    label: "Centros",
+    detail: "Crea centros y asigna personas",
+    Icon: Building2,
+  },
+];
+
+const TOOL_SECTIONS: readonly {
+  id: "users" | "academy" | "questions" | "disciplines" | "dialogues";
+  label: string;
+  Icon: LucideIcon;
+}[] = [
+  { id: "users", label: "Tutorados y tutores", Icon: UsersRound },
+  { id: "academy", label: "Progreso de tutorados", Icon: BookOpenCheck },
+  { id: "questions", label: "Preguntas", Icon: HelpCircle },
+  { id: "disciplines", label: "Disciplinas", Icon: Tags },
+  { id: "dialogues", label: "Diálogos", Icon: MessagesSquare },
+];
+
+const SECTION_IDS = [
+  "auditoria",
+  "centros",
+  "users",
+  "academy",
+  "questions",
+  "disciplines",
+  "dialogues",
 ] as const;
 
-type Section = (typeof SECTIONS)[number]["id"];
+type Section = (typeof SECTION_IDS)[number];
 
-const SEARCH_SCHEMA = z.object({
-  seccion: z
-    .enum(["users", "academy", "questions", "disciplines", "dialogues", "centros", "auditoria"])
-    .optional(),
-});
+const SEARCH_SCHEMA = z.object({ seccion: z.enum(SECTION_IDS).optional() });
 
 export const Route = createFileRoute("/_authenticated/admin")({
   validateSearch: SEARCH_SCHEMA,
   head: () => ({
     meta: [
-      { title: "Academia privada · Sistema Lagrange" },
+      { title: "Administración · Lagrange Academia" },
       {
         name: "description",
-        content: "Panel del tutor: progreso de cada tutorado, cursos, permisos y contenido.",
+        content: "Revisa fuentes, organiza centros y acompaña a tus tutorados.",
       },
-      { property: "og:title", content: "Administración · Sistema Lagrange" },
+      { property: "og:title", content: "Administración · Lagrange Academia" },
       { property: "og:description", content: "Panel privado de administración." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -54,7 +95,7 @@ function AdminPage() {
   const { session, loading } = useAuth();
   const fetchAccount = useServerFn(getAccount);
   const { seccion } = Route.useSearch();
-  const [section, setSection] = useState<Section>(seccion ?? "users");
+  const [section, setSection] = useState<Section>(seccion ?? "auditoria");
   const account = useQuery({
     queryKey: ["account"],
     queryFn: () => fetchAccount(),
@@ -65,51 +106,123 @@ function AdminPage() {
     if (seccion) setSection(seccion);
   }, [seccion]);
 
+  const isTool = TOOL_SECTIONS.some((item) => item.id === section);
+
   return (
     <SiteShell>
-      <section className="pt-10">
-        <p className="font-mono text-[11px] uppercase tracking-widest text-gold">Panel del tutor</p>
-        <h1 className="mt-2 font-serif text-4xl text-foreground">Academia privada</h1>
-        <p className="mt-2 font-serif text-lg text-muted-foreground">
-          Sigue el progreso de cada tutorado, asigna cursos y reinicia recorridos.
+      <section className="pt-6 sm:pt-8">
+        <p className="font-mono text-[11px] uppercase tracking-widest text-gold">Administración</p>
+        <h1 className="mt-2 font-serif text-4xl text-foreground sm:text-5xl">Revisa y organiza</h1>
+        <p className="mt-2 max-w-2xl font-serif text-base leading-relaxed text-muted-foreground">
+          Aprueba las fuentes que esperan revisión y mantén los centros al día. Las herramientas de
+          seguimiento están en un segundo plano.
         </p>
       </section>
 
       {account.isLoading ? (
-        <p className="mt-8 font-serif text-muted-foreground">Comprobando permisos…</p>
-      ) : null}
-      {account.data && !account.data.isAdmin ? (
-        <p className="mt-8 rounded-xl border border-destructive/40 bg-surface p-5 font-serif text-lg text-foreground">
-          Tu cuenta no tiene permisos de administración.
-        </p>
-      ) : null}
-      {account.data?.isAdmin ? (
+        <LoadingState className="mt-6" label="Comprobando permisos…" rows={2} />
+      ) : account.error ? (
+        <ErrorState
+          className="mt-6"
+          title="No se pudo comprobar tu acceso"
+          description={account.error.message}
+          onRetry={() => void account.refetch()}
+        />
+      ) : account.data && !account.data.isAdmin ? (
+        <EmptyState
+          className="mt-6"
+          icon={ShieldCheck}
+          title="No tienes acceso a Administración"
+          description="Pide a un administrador que revise tu rol. Mientras tanto, puedes seguir estudiando."
+          action={
+            <Link
+              to="/"
+              className="inline-flex min-h-11 items-center rounded-xl bg-primary px-5 py-3 font-sans text-sm font-bold text-primary-foreground hover:bg-primary/90"
+            >
+              Volver al inicio
+            </Link>
+          }
+        />
+      ) : account.data?.isAdmin ? (
         <>
           <div
-            className="mt-8 flex gap-2 overflow-x-auto pb-2"
+            className="mt-6 grid gap-3 sm:grid-cols-2"
             role="tablist"
-            aria-label="Apartados de administración"
+            aria-label="Apartados principales de administración"
           >
-            {SECTIONS.map((item) => (
+            {PRIMARY_SECTIONS.map(({ id, label, detail, Icon }) => (
               <button
-                key={item.id}
+                key={id}
                 type="button"
                 role="tab"
-                aria-selected={section === item.id}
-                onClick={() => setSection(item.id)}
-                className={`shrink-0 rounded-md border px-3 py-2 font-mono text-xs ${section === item.id ? "border-gold/40 bg-gold/10 text-gold" : "border-line text-muted-foreground"}`}
+                aria-selected={section === id}
+                onClick={() => setSection(id)}
+                className={`flex min-h-20 items-start gap-3 rounded-2xl border p-4 text-left transition-colors ${
+                  section === id
+                    ? "border-gold/50 bg-gold/10"
+                    : "border-line bg-surface hover:border-gold/30 hover:bg-accent/40"
+                }`}
               >
-                {item.label}
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-gold/25 bg-surface">
+                  <Icon className="h-5 w-5 text-gold" aria-hidden="true" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block font-serif text-xl text-foreground">{label}</span>
+                  <span className="mt-0.5 block font-sans text-xs leading-relaxed text-muted-foreground">
+                    {detail}
+                  </span>
+                </span>
               </button>
             ))}
           </div>
-          {section === "users" ? <AdminUsers /> : null}
-          {section === "academy" ? <AdminAcademy /> : null}
-          {section === "questions" ? <AdminQuestions /> : null}
-          {section === "disciplines" ? <AdminDisciplines /> : null}
-          {section === "dialogues" ? <AdminDialogues /> : null}
-          {section === "centros" ? <PlatformAdminCenters /> : null}
-          {section === "auditoria" ? <PlatformAuditQueue /> : null}
+
+          <details className="mt-4 rounded-2xl border border-line bg-surface" open={isTool}>
+            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 p-4">
+              <span>
+                <span className="flex items-center gap-2 font-serif text-xl text-foreground">
+                  <Wrench className="h-4 w-4 text-gold" aria-hidden="true" />
+                  Más herramientas
+                </span>
+                <span className="mt-0.5 block font-sans text-xs text-muted-foreground">
+                  Seguimiento, preguntas, disciplinas y diálogos
+                </span>
+              </span>
+              <ChevronDown className="h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
+            </summary>
+            <div
+              className="flex flex-wrap gap-2 border-t border-line p-4"
+              role="tablist"
+              aria-label="Herramientas de administración"
+            >
+              {TOOL_SECTIONS.map(({ id, label, Icon }) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  aria-selected={section === id}
+                  onClick={() => setSection(id)}
+                  className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl border px-3 py-2 font-sans text-xs font-bold transition-colors ${
+                    section === id
+                      ? "border-gold/40 bg-gold/10 text-gold"
+                      : "border-line bg-background text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                  {label}
+                </button>
+              ))}
+            </div>
+          </details>
+
+          <div className="mt-5">
+            {section === "auditoria" ? <PlatformAuditQueue /> : null}
+            {section === "centros" ? <PlatformAdminCenters /> : null}
+            {section === "users" ? <AdminUsers /> : null}
+            {section === "academy" ? <AdminAcademy /> : null}
+            {section === "questions" ? <AdminQuestions /> : null}
+            {section === "disciplines" ? <AdminDisciplines /> : null}
+            {section === "dialogues" ? <AdminDialogues /> : null}
+          </div>
         </>
       ) : null}
       <Outlet />

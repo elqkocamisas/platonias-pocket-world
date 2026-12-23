@@ -23,20 +23,30 @@ const pillClass =
 
 export function ContextBar() {
   const { document, concept, nextReviewAt } = useWorkspace();
+  const conceptTo =
+    concept === "Mapa conceptual"
+      ? "/semantics"
+      : concept === "Mapa de debate"
+        ? "/map"
+        : concept === "Repaso"
+          ? "/progress"
+          : concept === "Tutor"
+            ? "/dialogues"
+            : "/study";
 
   return (
-    <div className="border-t border-line/60 bg-background/95">
+    <div className="bg-background/95">
       <div
         aria-label="Contexto activo"
-        className="mx-auto flex max-w-7xl items-center gap-1.5 overflow-x-auto px-3 py-1.5 [scrollbar-width:none] sm:px-8 [&::-webkit-scrollbar]:hidden"
+        className="mx-auto flex max-w-6xl items-center gap-1.5 overflow-x-auto px-4 py-1.5 [scrollbar-width:none] sm:px-6 lg:px-8 [&::-webkit-scrollbar]:hidden"
       >
-        <Link to="/sources" className={pillClass} title={document?.name ?? "Sin documento activo"}>
+        <Link to="/sources" className={pillClass} title={document?.name ?? "Sin fuente activa"}>
           <FileText className="h-3 w-3 shrink-0 text-gold" aria-hidden="true" />
-          <span className="max-w-[15rem] truncate">{document?.name ?? "Sin documento activo"}</span>
+          <span className="max-w-[15rem] truncate">{document?.name ?? "Sin fuente activa"}</span>
         </Link>
-        <Link to={concept ? "/study" : "/sources"} className={pillClass}>
+        <Link to={concept ? conceptTo : "/sources"} className={pillClass}>
           <Lightbulb className="h-3 w-3 shrink-0 text-gold" aria-hidden="true" />
-          <span className="max-w-[14rem] truncate">{concept ?? "Sin concepto activo"}</span>
+          <span className="max-w-[14rem] truncate">{concept ?? "Sin tema activo"}</span>
         </Link>
         <Link to="/progress" className={pillClass}>
           <CalendarClock className="h-3 w-3 shrink-0 text-gold" aria-hidden="true" />

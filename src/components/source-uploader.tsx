@@ -37,14 +37,15 @@ export function SourceUploader({ corpus, compact = false }: Props) {
 
     try {
       const result = await corpus.addFiles(list);
+      const nextWarnings = [...result.warnings];
 
       setErrors(result.errors);
-      setWarnings(result.warnings);
+      setWarnings(nextWarnings);
       if (result.added > 0) {
         setLastAdded(
           result.added === 1
-            ? "Fuente indexada. Diálogos ya puede citarla."
-            : `${formatNumber(result.added)} fuentes indexadas. Diálogos ya puede citarlas.`,
+            ? "Fuente lista. El tutor ya puede citarla."
+            : `${formatNumber(result.added)} fuentes listas. El tutor ya puede citarlas.`,
         );
       }
 
@@ -55,21 +56,21 @@ export function SourceUploader({ corpus, compact = false }: Props) {
             (item) => item.name === document.name && item.size === document.size,
           );
           if (!file) continue;
-          setPlatformMessage(`Enviando «${document.name}» al centro y analizando…`);
+          setPlatformMessage(`Enviando «${document.name}» al centro y preparando su análisis…`);
           try {
             const uploaded = await uploadDocument(document, file);
             if (uploaded.error) {
-              warnings.push(`${document.name}: ${uploaded.error}`);
+              nextWarnings.push(`${document.name}: ${uploaded.error}`);
             } else {
               setPlatformMessage(
                 uploaded.status === "pending_audit"
-                  ? `«${document.name}» analizada. Pendiente de auditoría del tutor superior.`
-                  : `«${document.name}» enviada. Estado: ${uploaded.status}.`,
+                  ? `«${document.name}» preparada. Pendiente de revisión.`
+                  : `«${document.name}» enviada al centro.`,
               );
             }
           } catch (error) {
-            warnings.push(
-              `${document.name}: se indexó en local, pero no se pudo enviar al centro. ${
+            nextWarnings.push(
+              `${document.name}: se guardó en tu dispositivo, pero no se pudo enviar al centro. ${
                 error instanceof Error ? error.message : ""
               }`.trim(),
             );
@@ -78,7 +79,7 @@ export function SourceUploader({ corpus, compact = false }: Props) {
         await queryClient.invalidateQueries({
           queryKey: ["platform-sources", platform.tenant.id],
         });
-        setWarnings([...warnings]);
+        setWarnings([...nextWarnings]);
       }
     } catch {
       setErrors(["No se pudieron procesar los archivos. Inténtalo de nuevo."]);
@@ -103,14 +104,14 @@ export function SourceUploader({ corpus, compact = false }: Props) {
         }}
         onDragLeave={() => setDragging(false)}
         onDrop={onDrop}
-        className={`rounded-xl border border-dashed text-center transition-colors ${
-          dragging ? "border-gold bg-gold/10" : "border-gold/30 bg-surface"
-        } ${compact ? "p-4" : "p-6"}`}
+        onClick={() => inputRef.current?.click()}
+        className={`cursor-pointer rounded-2xl border border-dashed text-center transition-colors ${
+          dragging ? "border-gold bg-gold/10" : "border-gold/30 bg-surface hover:border-gold/60"
+        } ${compact ? "p-4" : "p-6 sm:p-8"}`}
       >
-        <UploadCloud className="mx-auto h-7 w-7 text-gold" aria-hidden="true" />
-        <p className="mt-2 font-serif text-lg text-foreground">
-          Arrastra tus fuentes o elige archivos
-        </p>
+        <UploadCloud className="mx-auto h-9 w-9 text-gold" aria-hidden="true" />
+        <p className="mt-3 font-serif text-xl text-foreground">Arrastra tus fuentes aquí</p>
+        <p className="mt-1 font-sans text-sm text-muted-foreground">o pulsa para elegir archivos</p>
         <p className="mt-1 font-mono text-[11px] leading-relaxed text-muted-foreground">
           {`${ACCEPTED_LABEL} · hasta ${formatBytes(MAX_FILE_BYTES)} por archivo · máx. ${MAX_DOCUMENTS} fuentes`}
         </p>
@@ -125,25 +126,28 @@ export function SourceUploader({ corpus, compact = false }: Props) {
         />
         <button
           type="button"
-          onClick={() => inputRef.current?.click()}
+          onClick={(event) => {
+            event.stopPropagation();
+            inputRef.current?.click();
+          }}
           disabled={corpus.upload !== null || platformBusy}
-          className="mt-4 inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-2 font-mono text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-60"
+          className="mt-4 inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-5 py-2.5 font-sans text-sm font-bold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-60"
         >
           {corpus.upload ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
           ) : (
             <FileUp className="h-3.5 w-3.5" aria-hidden="true" />
           )}
-          {corpus.upload || platformBusy ? "Procesando…" : "Elegir archivos"}
+          {corpus.upload || platformBusy ? "Preparando…" : "Elegir archivos"}
         </button>
 
         <p className="mt-3 font-mono text-[11px] text-muted-foreground" aria-live="polite">
           {corpus.upload
-            ? `${corpus.upload.stage === "leyendo" ? "Leyendo" : "Indexando"} «${corpus.upload.name}»…`
+            ? `${corpus.upload.stage === "leyendo" ? "Leyendo" : "Preparando la búsqueda de"} «${corpus.upload.name}»…`
             : (platformMessage ??
               (platform.ready && platform.tenant
-                ? "El texto se guarda en tu centro y se analiza automáticamente."
-                : "El texto se procesa en tu dispositivo. Nada se envía al servidor."))}
+                ? "La fuente se guarda en tu centro y se prepara automáticamente."
+                : "La fuente se prepara en tu dispositivo. Nada se envía al servidor."))}
         </p>
       </div>
 
