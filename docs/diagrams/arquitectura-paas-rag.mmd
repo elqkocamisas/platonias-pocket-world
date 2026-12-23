@@ -1,0 +1,61 @@
+flowchart LR
+  subgraph U[Usuarios]
+    direction TB
+    A[Alumno]
+    T[Tutor de centro]
+    G[Administrador global único]
+  end
+
+  subgraph UI[PWA · TanStack Start]
+    direction TB
+    S["/sources<br/>Biblioteca"]
+    D["/dialogues<br/>Tutor mayéutico"]
+    E["/study<br/>Preguntas auditadas"]
+    M["/semantics<br/>Mapa conceptual"]
+    AD["/admin<br/>Centros + Auditoría"]
+  end
+
+  subgraph L[RAG local · navegador]
+    direction TB
+    IDB["IndexedDB por cuenta"]
+    BM["BM25 · citas · preguntas"]
+  end
+
+  subgraph SF[Server functions]
+    direction TB
+    P["platform.functions.ts<br/>bootstrap · upload · process · review"]
+    Q["analysis_jobs<br/>claim por trabajo"]
+  end
+
+  subgraph SB[Supabase]
+    direction TB
+    DB["Postgres + RLS<br/>tenants · sources · sections<br/>concepts · questions · audit"]
+    ST["Storage privado<br/>sources/tenant/owner/doc/original"]
+  end
+
+  subgraph AI[IA de Lovable]
+    direction TB
+    GW["LLM Gateway<br/>LOVABLE_API_KEY"]
+  end
+
+  A -->|"1 sube"| S
+  T -->|"1 sube"| S
+  T -->|"consulta"| D
+  G -->|"5 audita"| AD
+  S -->|"2 indexa"| IDB
+  IDB --> BM
+  BM -.->|"contexto"| D
+  BM -.->|"contexto"| E
+  BM -.->|"contexto"| M
+  S -->|"3 server fn"| P
+  S -->|"3 original"| ST
+  P -->|"4 guarda"| DB
+  P -->|"4 encola"| Q
+  Q -->|"4 analiza"| GW
+  GW -->|"conceptos + preguntas + citas"| Q
+  Q -->|"estado"| DB
+  DB -->|"pending_audit"| AD
+  AD -->|"6 approved"| E
+  AD -->|"6 approved"| M
+  AD -->|"6 rejected"| S
+  DB -.->|"RLS por tenant"| P
