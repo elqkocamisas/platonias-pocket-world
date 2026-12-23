@@ -54,7 +54,7 @@ export function useLlmConsent(documentId: string | null | undefined) {
     queryKey: ["llm-consent", documentId ?? "none"],
     queryFn: async () => {
       if (!documentId) return false;
-      const result = await fetchStatus({ data: [documentId] });
+      const result = await fetchStatus({ data: { documentIds: [documentId] } });
       return Boolean(result[documentId]);
     },
     enabled: !loading && Boolean(session) && Boolean(documentId),
@@ -70,7 +70,7 @@ export function useLlmConsentMap(documentIds: readonly string[]) {
 
   return useQuery<Record<string, boolean>>({
     queryKey: ["llm-consent", "map", key],
-    queryFn: () => fetchStatus({ data: ids }),
+    queryFn: () => fetchStatus({ data: { documentIds: ids } }),
     enabled: !loading && Boolean(session) && ids.length > 0,
     retry: false,
   });

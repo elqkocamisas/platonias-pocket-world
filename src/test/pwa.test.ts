@@ -39,8 +39,12 @@ describe("Instalable desde el navegador", () => {
     }
   });
 
-  it("sirve una página de sin conexión y el service worker", () => {
+  it("retira el antiguo caché sin guardar páginas privadas", () => {
     expect(readFileSync(path.join(PUBLIC, "offline.html"), "utf8")).toContain("No hay conexión");
-    expect(readFileSync(path.join(PUBLIC, "sw.js"), "utf8")).toContain("lagrange-v1");
+    const worker = readFileSync(path.join(PUBLIC, "sw.js"), "utf8");
+    expect(worker).toContain('key === "lagrange-v1"');
+    expect(worker).toContain("self.registration.unregister()");
+    expect(worker).not.toContain('addEventListener("fetch"');
+    expect(readFileSync(path.join(process.cwd(), "src/lib/pwa.ts"), "utf8")).not.toContain('serviceWorker.register(');
   });
 });

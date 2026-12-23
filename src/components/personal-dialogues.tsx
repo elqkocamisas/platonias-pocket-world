@@ -30,7 +30,7 @@ export function PersonalDialogues({
           </h2>
         </div>
         <Link
-          to="/lab"
+          to="/dialogues"
           className="inline-flex items-center gap-1.5 font-mono text-xs text-gold underline-offset-4 hover:underline"
         >
           Nuevo diálogo
@@ -49,7 +49,7 @@ export function PersonalDialogues({
         <div className="mt-4 rounded-xl border border-dashed border-gold/25 bg-surface p-5">
           <p className="font-serif text-lg text-foreground">Aún no has guardado ningún diálogo.</p>
           <p className="mt-1 font-serif text-base text-muted-foreground">
-            Cuando guardes una conversación del Laboratorio, podrás retomarla desde aquí.
+            Guarda una conversación desde Tutor o Laboratorio para consultarla aquí.
           </p>
         </div>
       ) : (

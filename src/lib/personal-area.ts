@@ -1,4 +1,5 @@
 import type { StudySession } from "@/lib/academy/types";
+import type { AcademyCourse, AcademyState } from "@/lib/academia/types";
 import type { RagDocument } from "@/lib/rag";
 
 export type PersonalDialogueSummary = {
@@ -25,6 +26,8 @@ export function buildPersonalActivity(
     documents: readonly RagDocument[];
     dialogues: readonly PersonalDialogueSummary[];
     sessions: readonly StudySession[];
+    academyState?: AcademyState;
+    courses?: readonly AcademyCourse[];
   },
   limit = 8,
 ): PersonalActivityItem[] {
@@ -53,7 +56,18 @@ export function buildPersonalActivity(
     occurredAt: session.endedAt ?? session.startedAt,
   }));
 
-  return [...documents, ...dialogues, ...sessions]
+  const lessons: PersonalActivityItem[] = Object.values(input.academyState?.enrollments ?? {}).flatMap((enrollment) => {
+    const course = input.courses?.find((item) => item.id === enrollment.courseId);
+    return [
+      { id: `enrollment-${enrollment.courseId}`, kind: "study", title: "Inscripción en curso", detail: course?.title ?? enrollment.courseId, occurredAt: enrollment.enrolledAt },
+      ...Object.entries(enrollment.lessons).map(([lessonId, result]) => ({
+        id: `lesson-${enrollment.courseId}-${lessonId}`, kind: "study" as const,
+        title: "Módulo evaluado", detail: `${course?.lessons.find((lesson) => lesson.id === lessonId)?.title ?? lessonId} · ${result.score}/100`, occurredAt: result.completedAt,
+      })),
+    ];
+  });
+
+  return [...documents, ...dialogues, ...sessions, ...lessons]
     .sort(
       (left, right) =>
         right.occurredAt.localeCompare(left.occurredAt) || left.id.localeCompare(right.id),

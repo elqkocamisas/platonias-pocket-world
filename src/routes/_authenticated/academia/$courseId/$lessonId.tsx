@@ -199,6 +199,7 @@ function LessonPage() {
             onChange={(event) => setAnswer(event.target.value)}
             rows={7}
             maxLength={6000}
+            aria-label="Tu respuesta al módulo"
             placeholder="Escribe tu respuesta…"
             className="mt-4 w-full rounded-lg border border-line bg-background px-4 py-3 font-serif text-lg leading-relaxed text-foreground outline-none transition-colors placeholder:text-muted-foreground/60 focus:border-gold/50"
           />

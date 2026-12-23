@@ -98,7 +98,7 @@ function InstallBanner() {
 }
 
 export function SiteShell({ children }: { children: ReactNode }) {
-  const { canInstall, installed, platform, install } = useInstallPrompt();
+  const { canInstall, installed, install } = useInstallPrompt();
   const { session } = useAuth();
 
   return (
@@ -110,7 +110,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
           </Link>
 
           <div className="flex items-center gap-3">
-            {!installed && (canInstall || platform === "android") ? (
+            {!installed && canInstall ? (
               <button
                 type="button"
                 onClick={() => void install()}
@@ -122,6 +122,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
             ) : null}
             <Link
               to="/account"
+              aria-label={session ? "Mi espacio" : "Entrar"}
               className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-primary px-3.5 py-2.5 font-sans text-xs font-bold text-primary-foreground transition-colors hover:bg-primary/90 sm:px-4"
             >
               <CircleUserRound className="h-4 w-4" aria-hidden="true" />

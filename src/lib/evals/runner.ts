@@ -1,3 +1,4 @@
+import { LlmProviderError } from "@/lib/llm/errors";
 import type { LlmProvider } from "@/lib/llm/provider";
 import { validateTaskData } from "@/lib/llm/schemas";
 import { CONSENT_VERSION, type LlmGatewayResponse } from "@/lib/llm/types";
@@ -105,8 +106,8 @@ async function evaluateCase(
       ...(focus ? { focus } : {}),
       answer: item.answer,
     });
-  } catch {
-    return resultFor(item, "incorrect", { providerError: "sin-conexion" });
+  } catch (error) {
+    return resultFor(item, "incorrect", { providerError: error instanceof LlmProviderError ? error.code : "sin-conexion" });
   }
 
   if (!response.ok) {

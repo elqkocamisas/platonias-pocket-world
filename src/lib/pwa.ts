@@ -12,16 +12,16 @@ let deferredPrompt: BeforeInstallPromptEvent | null = null;
 export function registerServiceWorker() {
   if (typeof window === "undefined") return;
   if (!("serviceWorker" in navigator)) return;
-  if (!import.meta.env.PROD) return;
-  // The APK loads the live PWA, so the native shell should always receive the
-  // current deployment instead of a cached navigation.
-  if (isNativeShell()) return;
-
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {
-      /* la app sigue funcionando sin el service worker */
-    });
-  });
+  // Instalación por manifiesto. No guardar HTML privado ni registrar cachés
+  // de navegación en desarrollo, previsualizaciones o en el cliente nativo.
+  void navigator.serviceWorker.getRegistrations().then(async (registrations) => {
+    await Promise.allSettled(registrations.filter((registration) => {
+      const worker = registration.active ?? registration.waiting ?? registration.installing;
+      return worker && new URL(worker.scriptURL).pathname === "/sw.js";
+    }).map((registration) => registration.unregister()));
+    const keys = await caches.keys();
+    await Promise.allSettled(keys.filter((key) => key === "lagrange-v1").map((key) => caches.delete(key)));
+  }).catch(() => { /* La instalación por manifiesto no depende de esta limpieza. */ });
 }
 
 export function isStandalone(): boolean {
