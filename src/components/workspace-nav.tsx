@@ -108,7 +108,7 @@ function itemIsActive(pathname: string, hash: string | undefined, item: NavItem,
   if (pathname !== item.to) return false;
   const currentHash = (hash ?? "").replace(/^#/, "");
   if (item.hash) return currentHash === item.hash || (currentHash === "" && index === 0);
-  return currentHash === "" && index === 0;
+  return currentHash === "";
 }
 
 export function WorkspaceNav() {
