@@ -184,7 +184,7 @@ function LessonPage() {
             <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-gold">Ejercicio</p>
             {citations.length > 0 ? (
               <span className="rounded-full border border-gold/30 bg-gold/10 px-2 py-0.5 font-mono text-[9px] uppercase tracking-widest text-gold">
-                RAG
+                Fuentes
               </span>
             ) : null}
           </div>

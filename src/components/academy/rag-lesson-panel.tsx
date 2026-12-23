@@ -34,11 +34,11 @@ export function RagLessonPanel({
         <div className="flex min-w-0 items-center gap-2">
           <Database className="h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
           <p className="min-w-0 truncate font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-            RAG local ·{" "}
+            Búsqueda en tus fuentes ·{" "}
             {hasSources
               ? `${formatNumber(corpus.stats.activeDocuments)} ${
                   corpus.stats.activeDocuments === 1 ? "fuente" : "fuentes"
-                } · ${formatNumber(corpus.stats.chunks)} fragmentos`
+                } · ${formatNumber(corpus.stats.chunks)} pasajes`
               : "sin fuentes"}
           </p>
         </div>
@@ -67,7 +67,7 @@ export function RagLessonPanel({
       {!hasSources ? (
         <div className="mt-3">
           <p className="font-serif text-sm leading-relaxed text-muted-foreground">
-            Sube un texto para que este módulo recupere pasajes concretos.
+            Sube un texto para que este módulo encuentre pasajes concretos.
           </p>
           <div className="mt-3">
             <SourceUploader corpus={corpus} compact />
@@ -98,7 +98,7 @@ export function RagLessonPanel({
                       className="rounded-md border border-line bg-background p-2"
                     >
                       <p className="text-gold">
-                        {citation.docName} · relevancia {citation.score.toFixed(2)}
+                        {citation.docName} · coincidencia {citation.score.toFixed(2)}
                       </p>
                       <p className="mt-1 font-serif text-xs italic leading-snug text-muted-foreground">
                         “{citation.quote}”
@@ -114,8 +114,8 @@ export function RagLessonPanel({
           </div>
         ) : (
           <p className="mt-3 font-serif text-sm leading-relaxed text-muted-foreground">
-            No hay pasajes relacionados con «{lesson.title}». Prueba con otra fuente o desactiva el
-            RAG para responder en general.
+            No hay pasajes relacionados con «{lesson.title}». Prueba con otra fuente o desactiva la
+            búsqueda en tus fuentes para responder en general.
           </p>
         )
       ) : null}

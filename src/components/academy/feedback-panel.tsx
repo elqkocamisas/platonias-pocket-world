@@ -7,12 +7,12 @@ const VERDICT = {
   correct: {
     label: "Correcto",
     Icon: CheckCircle2,
-    className: "border-emerald-500/30 bg-emerald-500/10 text-emerald-200",
+    className: "border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200",
   },
   partial: {
     label: "Parcial",
     Icon: AlertCircle,
-    className: "border-amber-500/30 bg-amber-500/10 text-amber-100",
+    className: "border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-200",
   },
   incorrect: {
     label: "Incorrecto",
@@ -44,7 +44,7 @@ export function FeedbackPanel({ evaluation }: { evaluation: AnswerEvaluation }) 
             «{evaluation.citation.quote}»
           </p>
           <div className="mt-2 pl-3">
-            <EvidenceButton citation={evaluation.citation} label="Abrir evidencia" />
+            <EvidenceButton citation={evaluation.citation} label="Abrir cita" />
           </div>
         </div>
       ) : null}

@@ -101,7 +101,7 @@ export function PersonalDocuments({
                 </button>
               </div>
               <p className="mt-3 font-mono text-[10px] leading-relaxed text-muted-foreground">
-                {formatNumber(document.chunks.length)} fragmentos · {formatDate(document.addedAt)}
+                {formatNumber(document.chunks.length)} pasajes · {formatDate(document.addedAt)}
               </p>
               <p className="mt-2 font-mono text-[10px] uppercase tracking-widest text-gold">
                 {document.active ? "Activo en el diálogo" : "Excluido del diálogo"}

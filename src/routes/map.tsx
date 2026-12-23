@@ -9,13 +9,13 @@ import { useWorkspaceSync } from "@/components/workspace/workspace-context";
 export const Route = createFileRoute("/map")({
   head: () => ({
     meta: [
-      { title: "Mapa Dialéctico · Sistema Lagrange" },
+      { title: "Mapa de debate · Lagrange Academia" },
       {
         name: "description",
         content:
           "Un grafo de tensiones. Los nodos no representan conceptos estáticos, sino campos de fuerza que se intensifican con tu interacción.",
       },
-      { property: "og:title", content: "Mapa Dialéctico · Sistema Lagrange" },
+      { property: "og:title", content: "Mapa de debate · Lagrange Academia" },
       {
         property: "og:description",
         content:
@@ -84,7 +84,7 @@ function nodo(id: string): Nodo {
 }
 
 function Mapa() {
-  useWorkspaceSync({ document: null, concept: "Mapa dialéctico", nextReviewAt: null });
+  useWorkspaceSync({ document: null, concept: "Mapa de debate", nextReviewAt: null });
   const [foco, setFoco] = useState<string | null>(null);
   const [zoom, setZoom] = useState(1);
 
@@ -93,7 +93,7 @@ function Mapa() {
   return (
     <SiteShell>
       <section className="pt-10 text-center">
-        <h1 className="font-serif text-4xl text-foreground sm:text-5xl">Mapa Dialéctico</h1>
+        <h1 className="font-serif text-4xl text-foreground sm:text-5xl">Mapa de debate</h1>
         <p className="mx-auto mt-4 max-w-xl font-serif text-lg leading-relaxed text-muted-foreground">
           Un grafo de tensiones. Los nodos no representan conceptos estáticos, sino campos de fuerza
           que se intensifican con tu interacción.

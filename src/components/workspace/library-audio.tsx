@@ -145,7 +145,7 @@ export function LibraryAudio({ documents }: { documents: readonly RagDocument[] 
           <p className="font-mono text-[10px] uppercase tracking-widest text-gold">Fuente activa</p>
           <h3 className="mt-1 truncate font-serif text-xl text-foreground">{selected.name}</h3>
           <p className="mt-1 font-mono text-[10px] text-muted-foreground">
-            {formatNumber(selected.chunks.length)} fragmentos ·{" "}
+            {formatNumber(selected.chunks.length)} pasajes ·{" "}
             {formatNumber(Math.min(MAX_AUDIO_CHARS, selected.chars))} caracteres de escucha
           </p>
 

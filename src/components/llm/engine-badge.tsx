@@ -18,39 +18,39 @@ export function EngineBadge({ documentId }: EngineBadgeProps) {
         className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 font-mono text-[11px] text-muted-foreground"
         role="status"
       >
-        Comprobando motor…
+        Comprobando cómo responder…
       </div>
     );
   }
 
   let semantic = false;
-  let label = "Modo local";
-  let reason = "No hay un documento activo.";
+  let label = "En tu dispositivo";
+  let reason = "No hay una fuente activa.";
   let action: { label: string; to: string; search?: { redirect: string } } | null = null;
 
   if (!online) {
     reason = "Sin conexión: todo se queda en tu dispositivo.";
   } else if (!session) {
-    reason = "Inicia sesión para poder autorizar la IA semántica.";
+    reason = "Inicia sesión para usar la IA.";
     action = { label: "Iniciar sesión", to: "/auth", search: { redirect: "/dialogues" } };
   } else if (health.isError) {
-    reason = "No se pudo comprobar el servidor; el motor local sigue disponible.";
-    action = { label: "Ver diagnóstico", to: "/account" };
+    reason = "No pudimos comprobar la conexión. Puedes seguir en tu dispositivo.";
+    action = { label: "Revisar ajustes", to: "/account" };
   } else if (!health.data?.providerConfigured) {
-    reason = "El proveedor de IA no está configurado en el servidor.";
-    action = { label: "Ver diagnóstico", to: "/account" };
+    reason = "La IA no está disponible ahora.";
+    action = { label: "Revisar ajustes", to: "/account" };
   } else if (!documentId) {
-    reason = "Selecciona un documento para poder autorizarlo.";
+    reason = "Selecciona una fuente para usar la IA.";
   } else if (consent.isError) {
-    reason = "No se pudo verificar el consentimiento; el motor local sigue disponible.";
-    action = { label: "Gestionar consentimiento", to: "/account" };
+    reason = "No pudimos comprobar tu permiso. Puedes seguir en tu dispositivo.";
+    action = { label: "Revisar permisos", to: "/account" };
   } else if (!consent.data) {
-    reason = "Falta tu consentimiento para este documento.";
-    action = { label: "Autorizar documento", to: "/account" };
+    reason = "Falta tu permiso para esta fuente.";
+    action = { label: "Permitir IA en esta fuente", to: "/account" };
   } else {
     semantic = true;
-    label = "IA semántica";
-    reason = "Documento autorizado y proveedor disponible.";
+    label = "Con IA";
+    reason = "Fuente autorizada y lista.";
   }
 
   return (

@@ -3,12 +3,12 @@ import { CONSENT_VERSION } from "./types";
 
 export const CONSENT_COPY = {
   version: CONSENT_VERSION,
-  title: "Enviar este documento a la IA semántica",
+  title: "Permitir que la IA use esta fuente",
   providerName: PUBLIC_LLM_PROVIDER.name,
   providerPolicyUrl: PUBLIC_LLM_PROVIDER.policyUrl,
-  summary: `Si lo autorizas, Lagrange enviará el texto del documento seleccionado y tus respuestas a ${PUBLIC_LLM_PROVIDER.name}, a través del servidor de Lagrange. No se envían otros documentos ni tus datos de cuenta.`,
+  summary: `Si lo permites, Lagrange enviará el texto de esta fuente y tus respuestas a ${PUBLIC_LLM_PROVIDER.name}, a través de nuestro servidor. No se envían otras fuentes ni tus datos de cuenta.`,
   warning:
-    "Algunos planes gratuitos de proveedores de IA pueden usar el contenido enviado para mejorar sus productos. Si no quieres asumir ese riesgo, deja este documento en modo local.",
+    "Algunos servicios de IA gratuitos pueden usar el contenido enviado para mejorar sus productos. Si no quieres asumir ese riesgo, deja esta fuente solo en tu dispositivo.",
   revoke:
-    "Puedes revocar el consentimiento en cualquier momento desde Mi cuenta. Al revocarlo, ese documento deja de enviarse a la IA.",
+    "Puedes quitar el permiso cuando quieras desde Mi espacio. Al quitarlo, esta fuente dejará de enviarse a la IA.",
 } as const;

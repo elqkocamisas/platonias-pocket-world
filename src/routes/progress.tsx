@@ -90,7 +90,7 @@ function Progreso() {
 
   useWorkspaceSync({
     document: activeDocument ? { id: activeDocument.id, name: activeDocument.name } : null,
-    concept: "Repaso SM-2",
+    concept: "Repaso",
     nextReviewAt,
   });
   const recentSessions = [...academy.sessions]

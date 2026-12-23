@@ -54,7 +54,7 @@ export function CorpusList({ documents, onToggle, onRemove, onClear }: Props) {
                 </div>
                 <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 font-mono text-[11px] text-muted-foreground">
                   <span>{KIND_LABEL[document.kind]}</span>
-                  <span>{formatNumber(document.chunks.length)} fragmentos</span>
+                  <span>{formatNumber(document.chunks.length)} pasajes</span>
                   <span>{formatNumber(document.chars)} caracteres</span>
                   <span>{formatBytes(document.size)}</span>
                   <span>{formatDate(document.addedAt)}</span>
@@ -85,7 +85,7 @@ export function CorpusList({ documents, onToggle, onRemove, onClear }: Props) {
             <div className="mt-3 flex flex-wrap items-center gap-3">
               <details className="min-w-0 flex-1">
                 <summary className="cursor-pointer font-mono text-xs text-gold">
-                  Ver fragmentos indexados
+                  Ver pasajes
                 </summary>
                 <ol className="mt-2 space-y-2">
                   {document.chunks.slice(0, 3).map((chunk) => (
@@ -103,7 +103,7 @@ export function CorpusList({ documents, onToggle, onRemove, onClear }: Props) {
                 </ol>
                 {document.chunks.length > 3 ? (
                   <p className="mt-1.5 font-mono text-[10px] text-muted-foreground">
-                    + {formatNumber(document.chunks.length - 3)} fragmentos más
+                    + {formatNumber(document.chunks.length - 3)} pasajes más
                   </p>
                 ) : null}
               </details>
@@ -140,14 +140,14 @@ export function CorpusList({ documents, onToggle, onRemove, onClear }: Props) {
           onClick={() => {
             if (confirmClear) {
               setConfirmClear(false);
-              run(onClear(), "No se pudo vaciar el corpus.");
+              run(onClear(), "No se pudo vaciar la biblioteca.");
             } else {
               setConfirmClear(true);
             }
           }}
           className="font-mono text-[11px] text-muted-foreground underline-offset-4 hover:text-destructive hover:underline"
         >
-          {confirmClear ? "Confirmar: borrar todo el corpus" : "Vaciar corpus"}
+          {confirmClear ? "Confirmar: borrar todas las fuentes" : "Vaciar biblioteca"}
         </button>
       </div>
     </div>

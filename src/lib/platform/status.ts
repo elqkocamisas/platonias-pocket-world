@@ -10,37 +10,37 @@ export const SOURCE_STATUS_META: Record<
 > = {
   uploading: {
     label: "Subiendo",
-    description: "La fuente se está guardando en el centro.",
+    description: "Estamos guardando la fuente en tu centro.",
     tone: "progress",
   },
   queued: {
-    label: "En cola",
-    description: "La fuente espera el turno de análisis IA.",
+    label: "Preparando análisis",
+    description: "La fuente espera su turno para preparar conceptos y preguntas.",
     tone: "neutral",
   },
   analyzing: {
     label: "En análisis",
-    description: "La IA está extrayendo conceptos, preguntas y citas.",
+    description: "Estamos preparando conceptos, preguntas y citas.",
     tone: "progress",
   },
   pending_audit: {
-    label: "Pendiente de auditoría",
-    description: "El análisis ha terminado y espera al tutor superior.",
+    label: "Pendiente de revisión",
+    description: "El análisis ha terminado y espera la revisión del administrador.",
     tone: "warning",
   },
   approved: {
-    label: "Aprobada",
-    description: "La fuente y su análisis han sido aprobados.",
+    label: "Publicada",
+    description: "La fuente y sus preguntas ya están disponibles para estudiar.",
     tone: "success",
   },
   rejected: {
-    label: "Rechazada",
-    description: "El tutor superior ha rechazado la fuente o su análisis.",
+    label: "Necesita cambios",
+    description: "La revisión ha pedido cambios. Puedes volver a intentarlo.",
     tone: "danger",
   },
   failed: {
-    label: "Con error",
-    description: "El análisis no pudo completarse. Se puede reintentar.",
+    label: "No se pudo analizar",
+    description: "No se pudo completar el análisis. Puedes reintentarlo.",
     tone: "danger",
   },
   archived: {

@@ -2,23 +2,23 @@ import type { LlmErrorCode, LlmGatewayFailure } from "./types";
 
 export const LLM_ERROR_REASONS: Record<LlmErrorCode, string> = {
   "sin-sesion":
-    "Inicia sesión para usar la IA semántica. Mientras tanto, el estudio sigue en modo local.",
+    "Inicia sesión para usar la IA con tus fuentes. Mientras tanto, puedes seguir estudiando en tu dispositivo.",
   "sesion-caducada":
-    "Tu sesión ha caducado. Vuelve a entrar y reintenta; el modo local sigue disponible.",
-  "sin-conexion": "No hay conexión con el servidor. Lagrange sigue funcionando en modo local.",
+    "Tu sesión ha caducado. Vuelve a entrar y reinténtalo; puedes seguir en tu dispositivo.",
+  "sin-conexion": "No hay conexión con el servidor. Lagrange sigue funcionando en tu dispositivo.",
   "cuota-proveedor":
-    "El proveedor ha limitado las peticiones. Espera un momento o continúa en modo local.",
+    "El servicio de IA ha limitado las consultas. Espera un momento o continúa en tu dispositivo.",
   "cuota-diaria":
-    "Has alcanzado el límite diario de IA. El modo local seguirá disponible hasta mañana.",
+    "Has alcanzado el límite diario de IA. Puedes seguir en tu dispositivo hasta mañana.",
   "respuesta-invalida":
-    "El proveedor devolvió una respuesta que no se pudo validar. Se usa el motor local.",
+    "El servicio de IA devolvió una respuesta que no pudimos comprobar. Usamos tu dispositivo.",
   "proveedor-ausente":
-    "La IA semántica no está configurada en el servidor. El modo local sigue activo.",
+    "La IA no está disponible en este momento. Puedes seguir estudiando en tu dispositivo.",
   "servicio-no-configurado":
-    "El servicio de cuota de IA no está configurado. El modo local sigue activo y puedes reintentar.",
+    "El límite de IA no está disponible. Puedes seguir en tu dispositivo y reintentar.",
   "sin-consentimiento":
-    "No has autorizado el envío de este documento. El estudio sigue en modo local.",
-  "solicitud-invalida": "La solicitud de IA no es válida. El estudio sigue en modo local.",
+    "No has dado permiso para enviar esta fuente. El estudio sigue en tu dispositivo.",
+  "solicitud-invalida": "La solicitud de IA no es válida. El estudio sigue en tu dispositivo.",
 };
 
 export function failure(code: LlmErrorCode, retryAfterMs?: number): LlmGatewayFailure {

@@ -21,10 +21,10 @@ describe("estados del panel de diagnóstico", () => {
     expect(screen.getAllByText("Comprobando…").length).toBeGreaterThan(0);
   });
 
-  it("muestra el error sin ocultar el modo local", () => {
+  it("muestra el error sin ocultar que sigue en el dispositivo", () => {
     health.mockReturnValue({ isLoading: false, isError: true, data: undefined });
     render(<DiagnosticPanel documents={[]} />);
-    expect(screen.getByText(/No se pudo consultar el servidor/)).toBeInTheDocument();
+    expect(screen.getByText(/No pudimos consultar el servidor/)).toBeInTheDocument();
     expect(screen.getAllByText("No disponible").length).toBeGreaterThan(0);
   });
 
@@ -44,6 +44,6 @@ describe("estados del panel de diagnóstico", () => {
       },
     });
     render(<DiagnosticPanel documents={[]} />);
-    expect(screen.getByText(/Faltan: función consume_llm_quota/)).toBeInTheDocument();
+    expect(screen.getByText(/Pendiente: función consume_llm_quota/)).toBeInTheDocument();
   });
 });

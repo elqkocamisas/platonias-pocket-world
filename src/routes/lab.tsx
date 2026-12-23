@@ -34,7 +34,7 @@ export const Route = createFileRoute("/lab")({
       {
         name: "description",
         content:
-          "Un espejo dialéctico que te devuelve preguntas incómodas, no respuestas tranquilizadoras.",
+          "Un espacio para pensar a contracorriente: te devuelve preguntas incómodas, no respuestas tranquilizadoras.",
       },
       { property: "og:title", content: "El Laboratorio · Sistema Lagrange" },
       {
@@ -215,16 +215,16 @@ function Laboratorio() {
         {corpus.loading ? (
           <p className="mt-3 flex items-center gap-2 font-mono text-xs text-muted-foreground">
             <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-            Cargando tu corpus local…
+            Cargando tus fuentes…
           </p>
         ) : hasSources ? (
           <>
             <p className="mt-2 font-serif text-base leading-relaxed text-muted-foreground">
               {`${formatNumber(corpus.stats.activeDocuments)} ${
                 corpus.stats.activeDocuments === 1 ? "fuente activa" : "fuentes activas"
-              } · ${formatNumber(corpus.stats.chunks)} fragmentos · ${formatNumber(
+              } · ${formatNumber(corpus.stats.chunks)} pasajes · ${formatNumber(
                 corpus.stats.chars,
-              )} caracteres indexados en este dispositivo.`}
+              )} caracteres preparados en este dispositivo.`}
             </p>
             <ul className="mt-3 flex flex-wrap gap-2">
               {corpus.documents
@@ -287,7 +287,7 @@ function Laboratorio() {
           Práctica
         </h2>
         <p className="mt-2 font-serif text-sm leading-relaxed text-muted-foreground">
-          Cada pregunta recupera pasajes y los cita. Sin fuentes, la pregunta es general.
+          Cada pregunta busca en tus pasajes y los cita. Sin fuentes, la pregunta es general.
         </p>
 
         {turnos.length > 0 ? (
@@ -305,7 +305,7 @@ function Laboratorio() {
                   <p className="min-w-0 flex-1">{turno.texto}</p>
                   {turno.autor === "oraculo" && turno.citas && turno.citas.length > 0 ? (
                     <span className="shrink-0 rounded-full border border-gold/30 bg-gold/10 px-2 py-0.5 font-mono text-[9px] uppercase tracking-widest text-gold">
-                      RAG
+                      Fuentes
                     </span>
                   ) : null}
                 </div>
@@ -313,7 +313,7 @@ function Laboratorio() {
                 {turno.autor === "oraculo" && turno.citas && turno.citas.length > 0 ? (
                   <details className="mt-2 border-t border-gold/20 pt-2">
                     <summary className="cursor-pointer font-mono text-[10px] uppercase tracking-widest text-gold/80">
-                      {`Fundamento: ${turno.recuperados ?? turno.citas.length} fragmentos de ${
+                      {`Basado en ${turno.recuperados ?? turno.citas.length} pasajes de ${
                         turno.fuentes ?? 1
                       } ${(turno.fuentes ?? 1) === 1 ? "fuente" : "fuentes"}`}
                     </summary>
@@ -324,7 +324,7 @@ function Laboratorio() {
                           className="rounded-md border border-gold/15 bg-surface/60 p-2"
                         >
                           <p className="font-mono text-[10px] text-gold">
-                            {cita.docName} · relevancia {cita.score.toFixed(2)}
+                            {cita.docName} · coincidencia {cita.score.toFixed(2)}
                           </p>
                           <p className="mt-1 font-serif text-sm italic leading-snug text-muted-foreground">
                             “{cita.quote}”
@@ -398,7 +398,7 @@ function Laboratorio() {
 
         <p className="mt-3 font-mono text-[11px] leading-relaxed text-muted-foreground">
           {sourcesEnabled
-            ? "RAG local: las fuentes no salen de este dispositivo."
+            ? "Búsqueda local: las fuentes no salen de este dispositivo."
             : hasSources
               ? "El diálogo sobre fuentes está desactivado."
               : "Preguntas generales hasta que subas una fuente."}

@@ -257,7 +257,7 @@ async function requestIntegratedModel(request: LlmGatewayRequest): Promise<LlmGa
 export async function callProvider(request: LlmGatewayRequest): Promise<LlmGatewayResponse> {
   const config = readProviderConfig();
   if (!config)
-    throw new LlmProviderError("proveedor-ausente", "La IA semántica no está configurada.");
+    throw new LlmProviderError("proveedor-ausente", "La IA no está disponible en este momento.");
   if (config.kind === "lovable") return requestIntegratedModel(request);
 
   let lastQuota: LlmProviderError | undefined;

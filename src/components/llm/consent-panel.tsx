@@ -29,7 +29,7 @@ export function ConsentPanel({ documents }: ConsentPanelProps) {
       await invalidate();
     },
     onError: (cause) =>
-      setError(cause instanceof Error ? cause.message : "No se pudo guardar el consentimiento."),
+      setError(cause instanceof Error ? cause.message : "No se pudo guardar el permiso."),
     onSettled: () => setPendingId(null),
   });
 
@@ -41,14 +41,14 @@ export function ConsentPanel({ documents }: ConsentPanelProps) {
       await invalidate();
     },
     onError: (cause) =>
-      setError(cause instanceof Error ? cause.message : "No se pudo revocar el consentimiento."),
+      setError(cause instanceof Error ? cause.message : "No se pudo quitar el permiso."),
     onSettled: () => setPendingId(null),
   });
 
   if (!session) {
     return (
       <p className="font-serif text-muted-foreground">
-        Inicia sesión para gestionar el consentimiento de IA.
+        Inicia sesión para gestionar el permiso de IA.
       </p>
     );
   }
@@ -82,7 +82,7 @@ export function ConsentPanel({ documents }: ConsentPanelProps) {
 
       {documents.length === 0 ? (
         <p className="rounded-lg border border-line bg-background p-4 font-serif text-sm text-muted-foreground">
-          No hay documentos importados. La IA semántica solo puede autorizarse por documento.
+          No hay fuentes importadas. El permiso de IA se da fuente por fuente.
         </p>
       ) : (
         <ul className="space-y-2">
@@ -97,7 +97,7 @@ export function ConsentPanel({ documents }: ConsentPanelProps) {
                 <div className="min-w-0">
                   <p className="truncate font-serif text-sm text-foreground">{document.name}</p>
                   <p className="font-mono text-[10px] text-muted-foreground">
-                    {granted ? "Autorizado para IA semántica" : "Solo motor local"}
+                    {granted ? "IA permitida" : "Solo en tu dispositivo"}
                   </p>
                 </div>
                 <button
@@ -106,13 +106,13 @@ export function ConsentPanel({ documents }: ConsentPanelProps) {
                   onClick={() =>
                     granted ? revokeMutation.mutate(document.id) : grantMutation.mutate(document.id)
                   }
-                  className={`shrink-0 rounded-md border px-3 py-1.5 font-mono text-[11px] disabled:opacity-50 ${
+                  className={`shrink-0 rounded-xl border px-3 py-2.5 font-sans text-xs font-bold disabled:opacity-50 ${
                     granted
                       ? "border-line text-muted-foreground hover:text-foreground"
                       : "border-gold/40 bg-gold/10 text-gold"
                   }`}
                 >
-                  {busy ? "Guardando…" : granted ? "Revocar" : "Autorizar"}
+                  {busy ? "Guardando…" : granted ? "Quitar permiso" : "Permitir"}
                 </button>
               </li>
             );
@@ -122,7 +122,7 @@ export function ConsentPanel({ documents }: ConsentPanelProps) {
 
       {consent.isError ? (
         <p className="font-mono text-[11px] text-destructive" role="alert">
-          No se pudo verificar el consentimiento en el servidor. La app sigue en modo local.
+          No pudimos comprobar tu permiso. Puedes seguir usando la app en tu dispositivo.
         </p>
       ) : null}
       {error ? (

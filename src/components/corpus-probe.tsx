@@ -32,7 +32,7 @@ export function CorpusProbe({ index }: Props) {
         Buscar en tus fuentes
       </h2>
       <p className="mt-2 font-serif text-sm leading-relaxed text-muted-foreground">
-        Comprueba qué pasajes recupera el tutor antes de preguntar.
+        Comprueba qué pasajes de tus fuentes encuentra el tutor antes de preguntar.
       </p>
 
       <form onSubmit={search} className="mt-4 flex flex-col gap-2 sm:flex-row">
@@ -40,7 +40,7 @@ export function CorpusProbe({ index }: Props) {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Ej.: obediencia y miedo a la autoridad"
-          aria-label="Texto para probar la recuperación"
+          aria-label="Texto para buscar en tus fuentes"
           className="min-w-0 flex-1 rounded-md border border-input bg-background px-3 py-2.5 font-serif text-base text-foreground outline-none placeholder:text-muted-foreground focus:border-gold/50"
         />
         <button
@@ -48,13 +48,13 @@ export function CorpusProbe({ index }: Props) {
           disabled={index.chunks.length === 0}
           className="rounded-md border border-gold/30 px-4 py-2.5 font-mono text-xs text-gold transition-colors hover:bg-gold/10 disabled:opacity-50"
         >
-          Recuperar
+          Buscar
         </button>
       </form>
 
       {index.chunks.length === 0 ? (
         <p className="mt-3 font-mono text-xs text-muted-foreground">
-          Añade al menos una fuente activa para probar la recuperación.
+          Añade al menos una fuente activa para buscar en tus fuentes.
         </p>
       ) : null}
 
@@ -70,10 +70,10 @@ export function CorpusProbe({ index }: Props) {
               <li key={hit.chunk.id} className="rounded-lg border border-gold/20 bg-background p-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="truncate font-mono text-[11px] text-gold">
-                    {hit.chunk.docName} · fragmento {hit.chunk.index + 1}
+                    {hit.chunk.docName} · pasaje {hit.chunk.index + 1}
                   </span>
                   <span className="font-mono text-[10px] text-muted-foreground">
-                    relevancia {hit.score.toFixed(2)}
+                    coincidencia {hit.score.toFixed(2)}
                   </span>
                 </div>
                 <p className="mt-1.5 font-serif text-base leading-snug text-foreground">

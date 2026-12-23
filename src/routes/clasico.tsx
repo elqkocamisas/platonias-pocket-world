@@ -187,13 +187,13 @@ function Interlocutor() {
           <span className="inline-flex items-center gap-1.5">
             <BookOpen className="h-3.5 w-3.5 text-gold" aria-hidden="true" />
             {corpus.loading
-              ? "Cargando corpus…"
+              ? "Cargando fuentes…"
               : corpus.stats.activeDocuments === 0
                 ? "Sin fuentes: el sistema pregunta en abstracto"
                 : usarFuentes
                   ? `${formatNumber(corpus.stats.activeDocuments)} ${
                       corpus.stats.activeDocuments === 1 ? "fuente" : "fuentes"
-                    } · ${formatNumber(corpus.stats.chunks)} fragmentos`
+                    } · ${formatNumber(corpus.stats.chunks)} pasajes`
                   : "Fundamentación desactivada"}
           </span>
           <div className="flex items-center gap-3">

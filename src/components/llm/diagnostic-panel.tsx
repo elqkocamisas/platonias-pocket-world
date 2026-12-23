@@ -32,15 +32,15 @@ export function DiagnosticPanel({ documents }: DiagnosticPanelProps) {
     : health.isError
       ? "No disponible"
       : health.data?.providerConfigured
-        ? `Configurado (${health.data.modelCount} modelo${health.data.modelCount === 1 ? "" : "s"})`
-        : "No configurado";
+        ? `Disponible (${health.data.modelCount} modelo${health.data.modelCount === 1 ? "" : "s"})`
+        : "No disponible";
   const schema = health.isLoading
     ? "Comprobando…"
     : health.isError
       ? "No disponible"
       : health.data?.schemaReady
         ? "Listo"
-        : `Faltan: ${health.data?.schemaMissing.join(", ") || "datos de esquema"}`;
+        : `Pendiente: ${health.data?.schemaMissing.join(", ") || "datos por preparar"}`;
 
   return (
     <section
@@ -48,24 +48,24 @@ export function DiagnosticPanel({ documents }: DiagnosticPanelProps) {
       aria-labelledby="llm-diagnostics-title"
     >
       <h2 id="llm-diagnostics-title" className="font-serif text-2xl text-foreground">
-        Motor de IA
+        Conexión con la IA
       </h2>
       <p className="mt-2 font-serif text-sm leading-relaxed text-muted-foreground">
-        Diagnóstico de la pasarela. Ninguna clave se muestra en el navegador. Si algo falla, el
-        estudio sigue en modo local.
+        Estado de la conexión. Ninguna clave se muestra en el navegador. Si algo falla, puedes
+        seguir estudiando en tu dispositivo.
       </p>
 
       <dl className="mt-4">
         <Row label="Conexión" value={online ? "En línea" : "Sin conexión"} />
         <Row label="Sesión" value={session ? "Iniciada" : "Sin sesión"} />
         <Row label="Servidor" value={server} />
-        <Row label="Proveedor" value={provider} />
-        <Row label="Esquema" value={schema} />
+        <Row label="Servicio de IA" value={provider} />
+        <Row label="Preparación" value={schema} />
         <Row
-          label="Cuota diaria"
+          label="Límite diario"
           value={
             health.data
-              ? `${health.data.dailyRequestLimit} peticiones · ${health.data.dailyCharLimit.toLocaleString("es")} caracteres`
+              ? `${health.data.dailyRequestLimit} consultas · ${health.data.dailyCharLimit.toLocaleString("es")} caracteres`
               : "No disponible"
           }
         />
@@ -73,7 +73,7 @@ export function DiagnosticPanel({ documents }: DiagnosticPanelProps) {
 
       {health.isError ? (
         <p className="mt-3 font-mono text-[11px] text-muted-foreground" role="status">
-          No se pudo consultar el servidor. El motor local sigue activo.
+          No pudimos consultar el servidor. Puedes seguir en tu dispositivo.
         </p>
       ) : null}
 
