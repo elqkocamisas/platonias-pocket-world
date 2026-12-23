@@ -48,7 +48,9 @@ export const adminSetPermission = createServerFn({ method: "POST" })
           .eq("user_id", data.user_id)
           .eq("role", "admin");
     if (result.error)
-      throw new Error("No se pudo cambiar el permiso. Debe quedar al menos un administrador.");
+      throw new Error(
+        "No se pudo cambiar el permiso: la cuenta de administrador global es única y debe quedar al menos una.",
+      );
     return { ok: true };
   });
 

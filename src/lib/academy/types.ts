@@ -23,6 +23,7 @@ export type StudyQuestion = {
   referenceTerms: string[];
   sourceChunkId: string;
   createdAt: string;
+  audited?: boolean;
 };
 
 export type Verdict = "correct" | "partial" | "incorrect";

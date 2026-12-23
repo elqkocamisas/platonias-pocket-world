@@ -14,6 +14,7 @@ import {
   MessagesSquare,
   Network,
   Settings,
+  ShieldCheck,
   UserRound,
 } from "lucide-react";
 
@@ -27,6 +28,7 @@ import {
   CommandShortcut,
 } from "@/components/ui/command";
 import { useWorkspace } from "@/components/workspace/workspace-context";
+import { usePlatform } from "@/lib/platform/use-platform";
 
 type CommandAction = {
   id: string;
@@ -34,7 +36,7 @@ type CommandAction = {
   hint: string;
   Icon: typeof Home;
   to: string;
-  search?: { vista: "audio" };
+  search?: { vista?: "audio"; seccion?: string };
   hash?: string;
 };
 
@@ -166,10 +168,19 @@ const DRAWER_ACTIONS: readonly CommandAction[] = [
     Icon: ChartNoAxesCombined,
     to: "/progress",
   },
+  {
+    id: "auditoria",
+    label: "Auditoría",
+    hint: "Fuentes pendientes del tutor superior",
+    Icon: ShieldCheck,
+    to: "/admin",
+    search: { seccion: "auditoria" },
+  },
 ];
 
 export function WorkspaceCommand() {
   const { commandOpen, setCommandOpen, setDrawerOpen } = useWorkspace();
+  const platform = usePlatform();
   const navigate = useNavigate();
 
   const go = (action: CommandAction) => {
@@ -213,26 +224,28 @@ export function WorkspaceCommand() {
           ))}
         </CommandGroup>
         <CommandGroup heading="Tu espacio">
-          {DRAWER_ACTIONS.map((action) => (
-            <CommandItem
-              key={action.id}
-              value={`${action.label} ${action.hint}`}
-              onSelect={() => {
-                if (action.id === "cuenta") {
-                  setDrawerOpen(true);
-                  setCommandOpen(false);
-                  return;
-                }
-                go(action);
-              }}
-            >
-              <action.Icon aria-hidden="true" />
-              <span>{action.label}</span>
-              <span className="ml-auto truncate font-mono text-[10px] text-muted-foreground">
-                {action.hint}
-              </span>
-            </CommandItem>
-          ))}
+          {DRAWER_ACTIONS.filter((action) => action.id !== "auditoria" || platform.isAdmin).map(
+            (action) => (
+              <CommandItem
+                key={action.id}
+                value={`${action.label} ${action.hint}`}
+                onSelect={() => {
+                  if (action.id === "cuenta") {
+                    setDrawerOpen(true);
+                    setCommandOpen(false);
+                    return;
+                  }
+                  go(action);
+                }}
+              >
+                <action.Icon aria-hidden="true" />
+                <span>{action.label}</span>
+                <span className="ml-auto truncate font-mono text-[10px] text-muted-foreground">
+                  {action.hint}
+                </span>
+              </CommandItem>
+            ),
+          )}
         </CommandGroup>
       </CommandList>
       <div className="flex items-center justify-between border-t px-3 py-2 font-mono text-[10px] text-muted-foreground">

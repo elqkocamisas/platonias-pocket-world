@@ -7,6 +7,7 @@ import { z } from "zod";
 
 import { CorpusList } from "@/components/corpus-list";
 import { CorpusProbe } from "@/components/corpus-probe";
+import { PlatformSourceList } from "@/components/platform/platform-source-list";
 import { SiteShell } from "@/components/site-shell";
 import { SourceUploader } from "@/components/source-uploader";
 import { LibraryAudio } from "@/components/workspace/library-audio";
@@ -15,6 +16,7 @@ import { useWorkspaceSync } from "@/components/workspace/workspace-context";
 import { formatNumber } from "@/lib/format";
 import { deleteLlmConsent } from "@/lib/llm-gateway.functions";
 import { useLlmSession } from "@/lib/llm/hooks";
+import { usePlatform } from "@/lib/platform/use-platform";
 import { useRagCorpus } from "@/lib/rag-store";
 
 export const Route = createFileRoute("/sources")({
@@ -42,6 +44,7 @@ function Biblioteca() {
   const corpus = useRagCorpus();
   const { vista = "lista" } = Route.useSearch();
   const { session } = useLlmSession();
+  const platform = usePlatform();
   const removeConsent = useServerFn(deleteLlmConsent);
 
   const activeDocument = useMemo(
@@ -88,7 +91,11 @@ function Biblioteca() {
 
       <section className="mt-4 flex items-start gap-2 rounded-xl border border-gold/25 bg-gold/5 p-3 font-mono text-[11px] leading-relaxed text-gold">
         <Lock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-        <p>El texto se extrae e indexa en este navegador. No se envía a ningún servidor.</p>
+        <p>
+          {platform.ready && platform.tenant
+            ? `La fuente se guarda en ${platform.tenant.name} y se analiza automáticamente. El tutor superior audita el resultado antes de publicarlo.`
+            : "El texto se extrae e indexa en este navegador. No se envía a ningún servidor."}
+        </p>
       </section>
 
       <section className="mt-4 grid grid-cols-3 gap-3">
@@ -138,7 +145,7 @@ function Biblioteca() {
             <section className="rounded-xl border border-line bg-surface p-4">
               <h2 className="flex items-center gap-2 font-serif text-xl text-foreground">
                 <FileSearch className="h-4 w-4 text-gold" aria-hidden="true" />
-                Indexadas
+                Indexadas en este dispositivo
               </h2>
               <div className="mt-3">
                 {corpus.loading ? (
@@ -154,6 +161,19 @@ function Biblioteca() {
               </div>
             </section>
           </div>
+
+          <section className="mt-6 rounded-xl border border-line bg-surface p-4">
+            <h2 className="flex items-center gap-2 font-serif text-xl text-foreground">
+              <Database className="h-4 w-4 text-gold" aria-hidden="true" />
+              Expedientes del centro
+            </h2>
+            <p className="mt-1 font-sans text-xs leading-relaxed text-muted-foreground">
+              Fuentes guardadas en servidor, análisis IA y estado de auditoría.
+            </p>
+            <div className="mt-4">
+              <PlatformSourceList />
+            </div>
+          </section>
 
           <CorpusProbe index={corpus.index} />
         </>
