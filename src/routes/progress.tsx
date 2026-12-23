@@ -5,6 +5,8 @@ import { useMemo } from "react";
 import { GapList } from "@/components/academy/gap-list";
 import { ReviewQueue } from "@/components/academy/review-queue";
 import { SiteShell } from "@/components/site-shell";
+import { StudyTabs } from "@/components/workspace/surface-tabs";
+import { useWorkspaceSync } from "@/components/workspace/workspace-context";
 import { isDue } from "@/lib/academy";
 import { useAcademyStore } from "@/lib/academy-store";
 import { formatDate, formatNumber } from "@/lib/format";
@@ -80,6 +82,17 @@ function Progreso() {
   const correctAttempts = academy.attempts.filter(
     (attempt) => attempt.evaluation.verdict === "correct",
   ).length;
+  const activeDocument =
+    corpus.documents.find((document) => document.active) ?? corpus.documents[0] ?? null;
+  const nextReviewAt =
+    [...activeReviews].sort((left, right) => left.dueAt.localeCompare(right.dueAt))[0]?.dueAt ??
+    null;
+
+  useWorkspaceSync({
+    document: activeDocument ? { id: activeDocument.id, name: activeDocument.name } : null,
+    concept: "Repaso SM-2",
+    nextReviewAt,
+  });
   const recentSessions = [...academy.sessions]
     .sort((left, right) => right.startedAt.localeCompare(left.startedAt))
     .slice(0, 5);
@@ -96,6 +109,9 @@ function Progreso() {
         <p className="mx-auto mt-3 max-w-xl font-serif text-base leading-relaxed text-muted-foreground">
           Repaso pendiente y lagunas por revisar.
         </p>
+        <div className="flex justify-center">
+          <StudyTabs current="repaso" />
+        </div>
       </section>
 
       {busy ? (

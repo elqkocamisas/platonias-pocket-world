@@ -13,6 +13,9 @@ import { toast } from "sonner";
 
 import { SiteShell } from "@/components/site-shell";
 import { SourceUploader } from "@/components/source-uploader";
+import { EvidenceButton } from "@/components/workspace/evidence-sheet";
+import { TutorTabs } from "@/components/workspace/surface-tabs";
+import { useWorkspaceSync } from "@/components/workspace/workspace-context";
 import { formatNumber } from "@/lib/format";
 import { DISCIPLINAS } from "@/lib/lagrange";
 import {
@@ -56,6 +59,13 @@ type Turno = {
 
 function Laboratorio() {
   const corpus = useRagCorpus();
+  const activeDocument =
+    corpus.documents.find((document) => document.active) ?? corpus.documents[0] ?? null;
+  useWorkspaceSync({
+    document: activeDocument ? { id: activeDocument.id, name: activeDocument.name } : null,
+    concept: "Tutor · laboratorio",
+    nextReviewAt: null,
+  });
   const [usarFuentes, setUsarFuentes] = useCorpusEnabled();
   const [disciplinaId, setDisciplinaId] = useState(DISCIPLINAS[0]?.id ?? "miedo");
   const [turnos, setTurnos] = useState<Turno[]>([]);
@@ -128,6 +138,9 @@ function Laboratorio() {
         <p className="mx-auto mt-3 max-w-xl font-serif text-base leading-relaxed text-muted-foreground">
           Pregunta sobre un tema o sobre tus fuentes. Recibe una pregunta con evidencia.
         </p>
+        <div className="flex justify-center">
+          <TutorTabs current="laboratorio" />
+        </div>
       </section>
 
       <section className="mt-8">
@@ -316,6 +329,9 @@ function Laboratorio() {
                           <p className="mt-1 font-serif text-sm italic leading-snug text-muted-foreground">
                             “{cita.quote}”
                           </p>
+                          <div className="mt-2">
+                            <EvidenceButton citation={cita} />
+                          </div>
                         </li>
                       ))}
                     </ul>

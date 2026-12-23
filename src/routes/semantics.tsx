@@ -14,6 +14,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import { EngineBadge } from "@/components/llm/engine-badge";
 import { SiteShell } from "@/components/site-shell";
+import { StudyTabs } from "@/components/workspace/surface-tabs";
+import { useWorkspaceSync } from "@/components/workspace/workspace-context";
 import { createLlmProvider } from "@/lib/llm/create-provider";
 import { llmGateway } from "@/lib/llm-gateway.functions";
 import { useLlmConsent, useLlmHealth, useLlmSession, useOnlineStatus } from "@/lib/llm/hooks";
@@ -103,6 +105,11 @@ function SemanticsPage() {
   const estimate = useMemo(() => estimateSemanticRun(sections), [sections]);
   const semantic = useSemanticData(document?.id ?? null);
   const graph = useMemo(() => buildTopicGraph(semantic.data.concepts), [semantic.data.concepts]);
+  useWorkspaceSync({
+    document: document ? { id: document.id, name: document.name } : null,
+    concept: "IA semántica",
+    nextReviewAt: null,
+  });
   const { session, loading: authLoading } = useLlmSession();
   const online = useOnlineStatus();
   const health = useLlmHealth();
@@ -227,6 +234,9 @@ function SemanticsPage() {
         </p>
         <div className="mt-4 flex justify-center">
           <EngineBadge documentId={document?.id ?? null} />
+        </div>
+        <div className="flex justify-center">
+          <StudyTabs current="conceptos" />
         </div>
       </section>
 

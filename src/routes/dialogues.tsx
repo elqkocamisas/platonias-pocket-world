@@ -9,6 +9,9 @@ import { supabase } from "@/integrations/supabase/client";
 
 import { SiteShell } from "@/components/site-shell";
 import { SourceUploader } from "@/components/source-uploader";
+import { EvidenceButton } from "@/components/workspace/evidence-sheet";
+import { TutorTabs } from "@/components/workspace/surface-tabs";
+import { useWorkspaceSync } from "@/components/workspace/workspace-context";
 import { saveMyDialogue } from "@/lib/account.functions";
 import { formatNumber } from "@/lib/format";
 import { DISCIPLINAS } from "@/lib/lagrange";
@@ -53,6 +56,13 @@ type Turno = {
 
 function DialoguesPage() {
   const corpus = useRagCorpus();
+  const activeDocument =
+    corpus.documents.find((document) => document.active) ?? corpus.documents[0] ?? null;
+  useWorkspaceSync({
+    document: activeDocument ? { id: activeDocument.id, name: activeDocument.name } : null,
+    concept: "Tutor · diálogo",
+    nextReviewAt: null,
+  });
   const { session } = useLlmSession();
   const [usarFuentes, setUsarFuentes] = useCorpusEnabled();
   const [turnos, setTurnos] = useState<Turno[]>([]);
@@ -136,6 +146,9 @@ function DialoguesPage() {
         <p className="mx-auto mt-3 max-w-xl font-serif text-base leading-relaxed text-muted-foreground">
           Pregunta sobre tus fuentes. Cada respuesta cita los pasajes que usa.
         </p>
+        <div className="flex justify-center">
+          <TutorTabs current="dialogo" />
+        </div>
       </section>
 
       <section className="mt-8 rounded-xl border border-line bg-surface p-5">
@@ -237,6 +250,9 @@ function DialoguesPage() {
                           <p className="mt-1 font-serif text-sm italic leading-snug text-muted-foreground">
                             “{cita.quote}”
                           </p>
+                          <div className="mt-2">
+                            <EvidenceButton citation={cita} />
+                          </div>
                         </li>
                       ))}
                     </ul>

@@ -1,29 +1,18 @@
 import { Link } from "@tanstack/react-router";
-import {
-  ArrowRight,
-  BookOpen,
-  CircleUserRound,
-  Download,
-  Headphones,
-  LibraryBig,
-  MessagesSquare,
-  Share,
-  X,
-} from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { ArrowRight, CircleUserRound, Download, Search, Share, X } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { Toaster } from "@/components/ui/sonner";
+import { ContextBar } from "@/components/workspace/context-bar";
+import { EvidenceSheet } from "@/components/workspace/evidence-sheet";
+import { WorkspaceCommand } from "@/components/workspace/workspace-command";
+import { useWorkspace } from "@/components/workspace/workspace-context";
+import { WorkspaceDrawer } from "@/components/workspace/workspace-drawer";
 import { WorkspaceNav } from "@/components/workspace-nav";
 import { useAuth } from "@/lib/auth-context";
 import { useInstallPrompt } from "@/lib/pwa";
 
-export const WORKSPACE_TABS = [
-  { to: "/academia", label: "Cursos", Icon: BookOpen },
-  { to: "/sources", label: "Biblioteca", Icon: LibraryBig },
-  { to: "/dialogues", label: "Tutor", Icon: MessagesSquare },
-  { to: "/podcast", label: "Podcast", Icon: Headphones },
-  { to: "/account", label: "Mi espacio", Icon: CircleUserRound },
-] as const;
+export { WORKSPACE_TABS } from "@/components/workspace-nav";
 
 function Brand({ compact = false }: { compact?: boolean }) {
   return (
@@ -98,79 +87,92 @@ function InstallBanner() {
 }
 
 export function SiteShell({ children }: { children: ReactNode }) {
-  const { canInstall, installed, install } = useInstallPrompt();
   const { session } = useAuth();
+  const { setCommandOpen, setDrawerOpen } = useWorkspace();
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setCommandOpen(true);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [setCommandOpen]);
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <header className="safe-top sticky top-0 z-30 border-b border-line/80 bg-background/95 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3 sm:px-8">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-3 py-3 sm:px-8">
           <Link to="/" aria-label="Lagrange Academia, inicio">
             <Brand />
           </Link>
 
-          <div className="flex items-center gap-3">
-            {!installed && canInstall ? (
-              <button
-                type="button"
-                onClick={() => void install()}
-                className="hidden items-center gap-1.5 rounded-lg border border-line px-3 py-2 font-sans text-xs font-bold text-foreground transition-colors hover:bg-accent xl:inline-flex"
-              >
-                <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                Instalar
-              </button>
-            ) : null}
-            <Link
-              to="/account"
-              aria-label={session ? "Mi espacio" : "Entrar"}
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setCommandOpen(true)}
+              aria-label="Abrir la paleta de acciones"
+              className="inline-flex items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2 font-sans text-xs font-semibold text-muted-foreground transition-colors hover:border-gold/40 hover:text-foreground"
+            >
+              <Search className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="hidden sm:inline">Buscar</span>
+              <kbd className="hidden rounded border border-line bg-background px-1.5 py-0.5 font-mono text-[9px] sm:inline">
+                ⌘K
+              </kbd>
+            </button>
+            <button
+              type="button"
+              onClick={() => setDrawerOpen(true)}
+              aria-label={session ? "Abrir mi espacio" : "Abrir acceso"}
               className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-primary px-3.5 py-2.5 font-sans text-xs font-bold text-primary-foreground transition-colors hover:bg-primary/90 sm:px-4"
             >
               <CircleUserRound className="h-4 w-4" aria-hidden="true" />
               <span className="hidden sm:inline">{session ? "Mi espacio" : "Entrar"}</span>
-            </Link>
+            </button>
           </div>
         </div>
         <WorkspaceNav />
+        <ContextBar />
       </header>
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-5 pb-16 sm:px-8">{children}</main>
 
-      <footer className="border-t border-line bg-surface px-5 py-10 sm:px-8">
-        <div className="mx-auto grid max-w-7xl gap-8 md:grid-cols-[1fr_auto] md:items-end">
-          <div>
-            <Link to="/" aria-label="Lagrange Academia, inicio">
-              <Brand />
-            </Link>
-            <p className="mt-4 max-w-sm font-sans text-sm leading-6 text-muted-foreground">
-              Aprende con método para la PAU, tus cursos y tus oposiciones. Tu progreso y tus
-              materiales, en un mismo espacio.
+      <footer className="border-t border-line bg-surface px-5 py-8 sm:px-8">
+        <div className="mx-auto flex max-w-7xl flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div className="flex items-center gap-3">
+            <Brand compact />
+            <p className="font-sans text-xs leading-5 text-muted-foreground">
+              Un shell. Cuatro superficies. Todo tu estudio en contexto.
             </p>
           </div>
-          <div>
-            <nav
-              aria-label="Enlaces de interés"
-              className="flex flex-wrap gap-x-5 gap-y-3 font-sans text-xs font-semibold"
-            >
-              <Link to="/privacidad" className="text-muted-foreground hover:text-primary">
-                Privacidad
-              </Link>
-              <Link to="/terminos" className="text-muted-foreground hover:text-primary">
-                Términos
-              </Link>
-              <Link to="/clasico" className="text-muted-foreground hover:text-primary">
-                Experiencia clásica
-              </Link>
-            </nav>
+          <nav
+            aria-label="Enlaces de interés"
+            className="flex flex-wrap gap-x-5 gap-y-2 font-sans text-xs font-semibold text-muted-foreground"
+          >
+            <Link to="/privacidad" className="hover:text-primary">
+              Privacidad
+            </Link>
+            <Link to="/terminos" className="hover:text-primary">
+              Términos
+            </Link>
+            <Link to="/clasico" className="hover:text-primary">
+              Experiencia clásica
+            </Link>
             <a
               href="mailto:sampayo@gmail.com"
-              className="mt-4 inline-flex items-center gap-2 font-sans text-xs font-semibold text-primary hover:underline"
+              className="inline-flex items-center gap-1.5 text-primary hover:underline"
             >
-              ¿Necesitas ayuda? Escríbenos <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              ¿Necesitas ayuda? <ArrowRight className="h-3 w-3" aria-hidden="true" />
             </a>
-          </div>
+          </nav>
         </div>
       </footer>
 
+      <WorkspaceCommand />
+      <WorkspaceDrawer />
+      <EvidenceSheet />
       <InstallBanner />
       <Toaster position="top-center" />
     </div>

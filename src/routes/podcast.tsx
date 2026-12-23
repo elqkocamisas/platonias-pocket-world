@@ -16,6 +16,8 @@ import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
 import { SiteShell } from "@/components/site-shell";
+import { TutorTabs } from "@/components/workspace/surface-tabs";
+import { useWorkspaceSync } from "@/components/workspace/workspace-context";
 import { getMyDialogues } from "@/lib/account.functions";
 import { dialogueTurnSchema } from "@/lib/content";
 import { grantLlmConsent, llmGateway } from "@/lib/llm-gateway.functions";
@@ -74,6 +76,7 @@ function turnCount(turns: unknown): number {
 
 function PodcastPage() {
   const { session } = useLlmSession();
+  useWorkspaceSync({ document: null, concept: "Tutor · podcast", nextReviewAt: null });
   const fetchDialogues = useServerFn(getMyDialogues);
   const requestSummary = useServerFn(llmGateway);
   const grantConsent = useServerFn(grantLlmConsent);
@@ -208,6 +211,9 @@ function PodcastPage() {
         <p className="mx-auto mt-3 max-w-xl font-serif text-base leading-relaxed text-muted-foreground">
           Tus diálogos guardados, resumidos por la IA como episodios breves.
         </p>
+        <div className="flex justify-center">
+          <TutorTabs current="podcast" />
+        </div>
       </section>
 
       <section className="mt-8 rounded-xl border border-gold/25 bg-gold/5 p-4">

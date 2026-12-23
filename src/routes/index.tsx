@@ -1,239 +1,279 @@
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import {
   ArrowRight,
-  BookOpenCheck,
-  Check,
-  Clock3,
+  BookOpen,
+  CalendarClock,
+  FileText,
   GraduationCap,
-  Play,
+  Loader2,
+  MessagesSquare,
   Target,
 } from "lucide-react";
+import { useMemo } from "react";
 
-import { CourseCard } from "@/components/academy/course-card";
+import { PersonalActivity } from "@/components/personal-activity";
 import { SiteShell } from "@/components/site-shell";
-import { ACADEMY_CATALOG, ACADEMY_TRACKS, findCourse } from "@/lib/academia/catalog";
+import { useWorkspaceSync } from "@/components/workspace/workspace-context";
+import { getMyDialogues } from "@/lib/account.functions";
+import { isDue } from "@/lib/academy";
+import { useAcademyStore } from "@/lib/academy-store";
+import { courseProgress } from "@/lib/academia/progress";
+import { useAcademy } from "@/lib/academia/use-academy";
+import { useAcademyCatalog } from "@/lib/academia/use-academy-catalog";
+import { formatNumber } from "@/lib/format";
 import { useLlmSession } from "@/lib/llm/hooks";
+import { buildPersonalActivity } from "@/lib/personal-area";
+import { useRagCorpus } from "@/lib/rag-store";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Lagrange Academia · PAU, cursos y oposiciones" },
+      { title: "Inicio · Lagrange Academia" },
       {
         name: "description",
-        content: "Cursos, práctica y progreso para PAU, formación continua y oposiciones.",
+        content: "Tu siguiente paso, tu actividad y tu progreso en un solo lugar.",
       },
-      { property: "og:title", content: "Lagrange Academia · Aprende con método" },
+      { property: "og:title", content: "Inicio · Lagrange Academia" },
       {
         property: "og:description",
-        content: "Cursos, práctica y progreso para PAU, formación continua y oposiciones.",
+        content: "Un shell, cuatro superficies y todo tu estudio en contexto.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: Index,
+  component: Inicio,
 });
 
-const TRACK_ICONS = {
-  pau: GraduationCap,
-  cursos: BookOpenCheck,
-  oposiciones: Target,
-} as const;
+function Inicio() {
+  const { session } = useLlmSession();
+  const corpus = useRagCorpus();
+  const courses = useAcademyCatalog();
+  const academyCourse = useAcademy();
+  const academy = useAcademyStore(corpus.documents, corpus.loading);
+  const fetchDialogues = useServerFn(getMyDialogues);
 
-const FEATURED_IDS = ["pau-comentario", "pau-lengua", "oposiciones-metodo"] as const;
+  const dialogues = useQuery({
+    queryKey: ["my-dialogues"],
+    queryFn: () => fetchDialogues(),
+    enabled: Boolean(session),
+  });
 
-function Index() {
-  const { session, loading } = useLlmSession();
-  const authed = Boolean(session);
-  const primaryTo = authed ? "/academia" : "/auth";
-  const featured = FEATURED_IDS.map((id) => findCourse(ACADEMY_CATALOG, id)).filter(
-    (course) => course !== undefined,
+  const activeDocuments = corpus.documents.filter((document) => document.active);
+  const activeDocument = activeDocuments[0] ?? corpus.documents[0] ?? null;
+  const dueReviews = academy.reviews.filter((review) => isDue(review));
+  const nextReviewAt =
+    [...academy.reviews].sort((left, right) => left.dueAt.localeCompare(right.dueAt))[0]?.dueAt ??
+    null;
+
+  const enrolled = courses
+    .map((course) => ({ course, progress: courseProgress(course, academyCourse.state) }))
+    .filter((item) => item.progress.enrolled);
+  const activeCourse =
+    enrolled.find((item) => !item.progress.completedAll) ??
+    enrolled[0] ??
+    (courses[0]
+      ? { course: courses[0], progress: courseProgress(courses[0], academyCourse.state) }
+      : null);
+  const nextLesson = activeCourse?.progress.nextLesson;
+
+  useWorkspaceSync({
+    document: activeDocument ? { id: activeDocument.id, name: activeDocument.name } : null,
+    concept: nextLesson?.title ?? activeCourse?.course.title ?? null,
+    nextReviewAt,
+  });
+
+  const activity = useMemo(
+    () =>
+      buildPersonalActivity({
+        documents: corpus.documents,
+        dialogues: dialogues.data ?? [],
+        sessions: academy.sessions,
+        academyState: academyCourse.state,
+        courses,
+      }),
+    [academy.sessions, academyCourse.state, corpus.documents, courses, dialogues.data],
   );
+
+  const busy = corpus.loading || academy.loading || !academyCourse.ready;
+  const hasSources = activeDocuments.length > 0;
+
+  const nextStep = busy
+    ? {
+        title: "Preparando tu espacio…",
+        detail: "Leyendo tus fuentes y tu progreso local.",
+        to: "/sources" as const,
+        label: "Biblioteca",
+        Icon: Loader2,
+        courseId: undefined,
+      }
+    : !hasSources
+      ? {
+          title: "Sube tu primera fuente",
+          detail: "La biblioteca alimenta las preguntas, las citas y el audio.",
+          to: "/sources" as const,
+          label: "Abrir biblioteca",
+          Icon: FileText,
+          courseId: undefined,
+        }
+      : dueReviews.length > 0
+        ? {
+            title: `Tienes ${formatNumber(dueReviews.length)} ${
+              dueReviews.length === 1 ? "repaso pendiente" : "repasos pendientes"
+            }`,
+            detail: "El repaso SM-2 prioriza lo que estás a punto de olvidar.",
+            to: "/study" as const,
+            label: "Empezar repaso",
+            Icon: CalendarClock,
+            courseId: undefined,
+          }
+        : activeCourse && nextLesson
+          ? {
+              title: `Continúa «${activeCourse.course.title}»`,
+              detail: `Siguiente módulo: ${nextLesson.title}`,
+              to: "/academia" as const,
+              label: "Continuar curso",
+              Icon: GraduationCap,
+              courseId: activeCourse.course.id,
+            }
+          : {
+              title: "Haz una pregunta a tus fuentes",
+              detail: "El tutor recupera pasajes y te devuelve una pregunta con evidencia.",
+              to: "/dialogues" as const,
+              label: "Abrir tutor",
+              Icon: MessagesSquare,
+              courseId: undefined,
+            };
+
+  const NextIcon = nextStep.Icon;
 
   return (
     <SiteShell>
-      <section className="grid gap-10 py-10 sm:py-14 lg:grid-cols-[1.08fr_0.92fr] lg:items-center lg:gap-16 lg:py-20">
-        <div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-secondary px-3 py-1.5 font-sans text-[11px] font-bold uppercase tracking-[0.14em] text-secondary-foreground">
-            <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" />
-            PAU · Cursos · Oposiciones
-          </div>
-          <h1 className="mt-6 max-w-3xl font-serif text-5xl font-medium leading-[0.98] tracking-[-0.035em] text-foreground text-balance sm:text-6xl lg:text-7xl">
-            Aprende con método. <span className="text-primary">Sin ruido.</span>
-          </h1>
-          <p className="mt-6 max-w-xl font-sans text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
-            Cursos breves, práctica guiada y tu progreso en un solo lugar.
-          </p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Link
-              to={primaryTo}
-              {...(authed ? {} : { search: { redirect: "/academia" } })}
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 font-sans text-sm font-bold text-primary-foreground transition-colors hover:bg-primary/90"
-            >
-              {loading
-                ? "Preparando tu espacio…"
-                : authed
-                  ? "Continuar aprendiendo"
-                  : "Explorar cursos"}
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-            <a
-              href="#itinerarios"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-line bg-surface px-6 py-3 font-sans text-sm font-bold text-foreground transition-colors hover:bg-accent"
-            >
-              Ver itinerarios
-            </a>
-          </div>
-          <ul className="mt-8 flex flex-wrap gap-x-5 gap-y-3 font-sans text-xs font-semibold text-muted-foreground">
-            {["3 itinerarios", `${ACADEMY_CATALOG.length} cursos`, "Progreso guardado"].map(
-              (item) => (
-                <li key={item} className="inline-flex items-center gap-1.5">
-                  <Check className="h-4 w-4 text-track-cursos" aria-hidden="true" />
-                  {item}
-                </li>
-              ),
-            )}
-          </ul>
-        </div>
+      <section className="pt-8 sm:pt-10">
+        <p className="font-mono text-[11px] uppercase tracking-widest text-gold">Inicio</p>
+        <h1 className="mt-2 font-serif text-4xl text-foreground sm:text-5xl">Tu siguiente paso</h1>
+        <p className="mt-2 max-w-xl font-serif text-base leading-relaxed text-muted-foreground">
+          Un shell, cuatro superficies y el contexto de tu estudio siempre a mano.
+        </p>
+      </section>
 
-        <div className="relative overflow-hidden rounded-3xl bg-hero p-6 text-hero-foreground shadow-paper sm:p-8">
-          <div
-            className="absolute -right-16 -top-16 h-48 w-48 rounded-full border-[32px] border-primary/30"
-            aria-hidden="true"
-          />
-          <div className="relative">
-            <div className="flex items-center justify-between gap-4">
-              <p className="font-sans text-[11px] font-bold uppercase tracking-[0.18em] text-hero-foreground/70">
-                Una lección tipo
-              </p>
-              <span className="rounded-full bg-hero-foreground/10 px-3 py-1 font-sans text-[10px] font-bold">
-                25 min
+      <div className="mt-6 grid gap-5 lg:grid-cols-[1.1fr_0.9fr]">
+        <div className="min-w-0">
+          <section className="rounded-2xl border border-gold/25 bg-gold/5 p-5">
+            <div className="flex items-start gap-4">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-gold/25 bg-surface">
+                <NextIcon
+                  className={`h-5 w-5 text-gold ${busy ? "animate-spin" : ""}`}
+                  aria-hidden="true"
+                />
               </span>
-            </div>
-            <h2 className="mt-8 max-w-sm font-serif text-4xl leading-tight text-hero-foreground">
-              Lee, responde y corrige.
-            </h2>
-            <div className="mt-8 rounded-2xl bg-hero-foreground p-5 text-foreground">
-              <div className="flex items-start gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary">
-                  <Play className="h-4 w-4 fill-current" aria-hidden="true" />
-                </span>
-                <div className="min-w-0">
-                  <p className="font-sans text-[10px] font-bold uppercase tracking-[0.16em] text-primary">
-                    Comentario de texto
-                  </p>
-                  <p className="mt-1 font-serif text-2xl leading-tight">
-                    Comentar un texto y detectar su tesis
-                  </p>
-                </div>
+              <div className="min-w-0">
+                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-gold">
+                  Siguiente paso
+                </p>
+                <h2 className="mt-1 font-serif text-3xl leading-tight text-foreground">
+                  {nextStep.title}
+                </h2>
+                <p className="mt-2 font-serif text-base leading-relaxed text-muted-foreground">
+                  {nextStep.detail}
+                </p>
+                {nextStep.courseId ? (
+                  <Link
+                    to="/academia/$courseId"
+                    params={{ courseId: nextStep.courseId }}
+                    className="mt-4 inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 font-sans text-xs font-bold text-primary-foreground transition-colors hover:bg-primary/90"
+                  >
+                    {nextStep.label}
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                ) : (
+                  <Link
+                    to={nextStep.to}
+                    className="mt-4 inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 font-sans text-xs font-bold text-primary-foreground transition-colors hover:bg-primary/90"
+                  >
+                    {nextStep.label}
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                )}
               </div>
-              <ol className="mt-5 space-y-3 border-t border-line pt-4">
-                {[
-                  ["01", "Lee", "Ideas principales."],
-                  ["02", "Responde", "Con tus palabras."],
-                  ["03", "Corrige", "Feedback y siguiente paso."],
-                ].map(([number, title, text]) => (
-                  <li key={number} className="grid grid-cols-[auto_minmax(0,1fr)] gap-3">
-                    <span className="pt-0.5 font-mono text-[10px] font-bold text-primary">
-                      {number}
-                    </span>
-                    <div>
-                      <p className="font-sans text-sm font-bold">{title}</p>
-                      <p className="mt-0.5 font-sans text-xs leading-5 text-muted-foreground">
-                        {text}
-                      </p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
             </div>
-          </div>
-        </div>
-      </section>
+          </section>
 
-      <section id="itinerarios" className="scroll-mt-40 py-14 sm:py-16">
-        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-          <div>
-            <p className="font-sans text-xs font-bold uppercase tracking-[0.18em] text-primary">
-              Itinerarios
-            </p>
-            <h2 className="mt-2 font-serif text-4xl leading-tight text-foreground sm:text-5xl">
-              Elige uno y empieza.
-            </h2>
-          </div>
-          <p className="max-w-xs font-sans text-sm leading-6 text-muted-foreground">
-            Tres caminos, una misma forma de estudiar.
-          </p>
+          <PersonalActivity
+            items={activity}
+            loading={busy || Boolean(session && dialogues.isLoading)}
+          />
         </div>
-        <div className="mt-8 grid gap-4 md:grid-cols-3">
-          {ACADEMY_TRACKS.map((track) => {
-            const Icon = TRACK_ICONS[track.id];
-            const count = ACADEMY_CATALOG.filter((course) => course.track === track.id).length;
-            return (
-              <Link
-                key={track.id}
-                to={primaryTo}
-                {...(authed ? {} : { search: { redirect: "/academia" } })}
-                className="group rounded-2xl border border-line bg-surface p-6 shadow-paper transition-[border-color,transform] hover:-translate-y-0.5 hover:border-primary/40"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-secondary text-primary">
-                    <Icon className="h-6 w-6" aria-hidden="true" />
-                  </span>
-                  <span className="font-sans text-xs font-bold text-muted-foreground">
-                    {count} {count === 1 ? "curso" : "cursos"}
-                  </span>
-                </div>
-                <p className="mt-6 font-sans text-[11px] font-bold uppercase tracking-[0.18em] text-primary">
-                  {track.label}
-                </p>
-                <h3 className="mt-2 font-serif text-3xl leading-tight text-foreground">
-                  {track.title}
-                </h3>
-                <p className="mt-3 font-sans text-sm leading-6 text-muted-foreground">
-                  {track.description}
-                </p>
-                <span className="mt-6 inline-flex items-center gap-2 font-sans text-sm font-bold text-primary">
-                  Entrar
-                  <ArrowRight
-                    className="h-4 w-4 transition-transform group-hover:translate-x-1"
-                    aria-hidden="true"
-                  />
-                </span>
-              </Link>
-            );
-          })}
-        </div>
-      </section>
 
-      <section id="cursos" className="scroll-mt-40 pb-4">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div>
-            <p className="font-sans text-xs font-bold uppercase tracking-[0.18em] text-primary">
-              Empieza por aquí
-            </p>
-            <h2 className="mt-2 font-serif text-4xl text-foreground sm:text-5xl">
-              Cursos destacados
-            </h2>
-          </div>
-          <Link
-            to={primaryTo}
-            {...(authed ? {} : { search: { redirect: "/academia" } })}
-            className="inline-flex items-center gap-2 font-sans text-sm font-bold text-primary hover:underline"
+        <aside className="space-y-4">
+          <section
+            aria-labelledby="progreso-widget"
+            className="rounded-2xl border border-line bg-surface p-5"
           >
-            Ver catálogo <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
-        </div>
-        <div className="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-          {featured.map((course) => (
-            <CourseCard key={course.id} course={course} />
-          ))}
-        </div>
-      </section>
+            <div className="flex items-center justify-between gap-3">
+              <h2 id="progreso-widget" className="font-serif text-2xl text-foreground">
+                Progreso
+              </h2>
+              <Link
+                to="/progress"
+                className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-widest text-gold hover:underline"
+              >
+                Ver todo
+                <ArrowRight className="h-3 w-3" aria-hidden="true" />
+              </Link>
+            </div>
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              {[
+                { label: "Repasos", value: dueReviews.length, Icon: CalendarClock },
+                { label: "Preguntas", value: academy.questions.length, Icon: Target },
+                {
+                  label: "Aciertos",
+                  value: academy.attempts.filter(
+                    (attempt) => attempt.evaluation.verdict === "correct",
+                  ).length,
+                  Icon: BookOpen,
+                },
+                { label: "Fuentes", value: activeDocuments.length, Icon: FileText },
+              ].map(({ label, value, Icon }) => (
+                <div key={label} className="rounded-xl border border-line bg-background p-3">
+                  <Icon className="h-3.5 w-3.5 text-gold" aria-hidden="true" />
+                  <p className="mt-1 font-serif text-2xl text-gold">{formatNumber(value)}</p>
+                  <p className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground">
+                    {label}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
 
-      <div className="flex items-center justify-center gap-2 py-10 font-sans text-xs font-semibold text-muted-foreground">
-        <Clock3 className="h-4 w-4 text-primary" aria-hidden="true" />
-        Una primera lección dura unos 25 minutos.
+          <section className="rounded-2xl border border-line bg-surface p-5">
+            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-gold">Cursos</p>
+            <h2 className="mt-1 font-serif text-2xl text-foreground">
+              {courses.length} cursos disponibles
+            </h2>
+            <p className="mt-2 font-serif text-sm leading-relaxed text-muted-foreground">
+              PAU, formación continua y oposiciones. Tu curso activo sigue disponible desde aquí.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <Link
+                to="/academia"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 font-sans text-xs font-bold text-primary-foreground"
+              >
+                <GraduationCap className="h-3.5 w-3.5" aria-hidden="true" />
+                Catálogo
+              </Link>
+              <Link
+                to="/study"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-2 font-sans text-xs font-bold text-foreground hover:bg-accent"
+              >
+                <MessagesSquare className="h-3.5 w-3.5 text-gold" aria-hidden="true" />
+                Practicar
+              </Link>
+            </div>
+          </section>
+        </aside>
       </div>
     </SiteShell>
   );

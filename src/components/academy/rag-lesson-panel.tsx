@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { Database, Lock, Search } from "lucide-react";
 
 import { SourceUploader } from "@/components/source-uploader";
+import { EvidenceButton } from "@/components/workspace/evidence-sheet";
 import type { AcademyLesson } from "@/lib/academia/types";
 import { formatNumber } from "@/lib/format";
 import type { RagCitation, RagHit } from "@/lib/rag";
@@ -79,9 +80,12 @@ export function RagLessonPanel({
               “{first.quote}”
             </p>
             <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-              <p className="font-mono text-[10px] text-gold">
-                {first.docName} · {hits.length} {hits.length === 1 ? "pasaje" : "pasajes"}
-              </p>
+              <div className="flex flex-wrap items-center gap-3">
+                <p className="font-mono text-[10px] text-gold">
+                  {first.docName} · {hits.length} {hits.length === 1 ? "pasaje" : "pasajes"}
+                </p>
+                <EvidenceButton citation={first} />
+              </div>
               <details className="font-mono text-[10px] text-muted-foreground">
                 <summary className="inline-flex cursor-pointer items-center gap-1 hover:text-gold">
                   <Search className="h-3 w-3" aria-hidden="true" />
@@ -99,6 +103,9 @@ export function RagLessonPanel({
                       <p className="mt-1 font-serif text-xs italic leading-snug text-muted-foreground">
                         “{citation.quote}”
                       </p>
+                      <div className="mt-2">
+                        <EvidenceButton citation={citation} />
+                      </div>
                     </li>
                   ))}
                 </ul>

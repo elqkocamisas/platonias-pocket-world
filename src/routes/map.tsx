@@ -3,6 +3,8 @@ import { Minus, Plus, RotateCcw } from "lucide-react";
 import { useState } from "react";
 
 import { SiteShell } from "@/components/site-shell";
+import { LibraryTabs } from "@/components/workspace/surface-tabs";
+import { useWorkspaceSync } from "@/components/workspace/workspace-context";
 
 export const Route = createFileRoute("/map")({
   head: () => ({
@@ -82,6 +84,7 @@ function nodo(id: string): Nodo {
 }
 
 function Mapa() {
+  useWorkspaceSync({ document: null, concept: "Mapa dialéctico", nextReviewAt: null });
   const [foco, setFoco] = useState<string | null>(null);
   const [zoom, setZoom] = useState(1);
 
@@ -92,9 +95,12 @@ function Mapa() {
       <section className="pt-10 text-center">
         <h1 className="font-serif text-4xl text-foreground sm:text-5xl">Mapa Dialéctico</h1>
         <p className="mx-auto mt-4 max-w-xl font-serif text-lg leading-relaxed text-muted-foreground">
-          Un grafo de tensiones. Los nodos no representan conceptos estáticos, sino campos de
-          fuerza que se intensifican con tu interacción.
+          Un grafo de tensiones. Los nodos no representan conceptos estáticos, sino campos de fuerza
+          que se intensifican con tu interacción.
         </p>
+        <div className="flex justify-center">
+          <LibraryTabs current="mapa" />
+        </div>
       </section>
 
       <section className="mt-8 rounded-xl border border-line bg-surface p-3">

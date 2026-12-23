@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { AuthProvider } from "../lib/auth-provider";
+import { WorkspaceProvider } from "../components/workspace/workspace-context";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { configureNativeShell } from "../lib/native";
 import { registerServiceWorker } from "../lib/pwa";
@@ -80,7 +81,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "Lagrange Academia" },
       {
         name: "description",
-        content: "Aprende con método: preparación de PAU, cursos y oposiciones en un mismo espacio.",
+        content:
+          "Aprende con método: preparación de PAU, cursos y oposiciones en un mismo espacio.",
       },
       { name: "author", content: "Lagrange Academia" },
       { name: "theme-color", content: "#f8f7f3" },
@@ -147,7 +149,9 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <Outlet />
+        <WorkspaceProvider>
+          <Outlet />
+        </WorkspaceProvider>
       </AuthProvider>
     </QueryClientProvider>
   );

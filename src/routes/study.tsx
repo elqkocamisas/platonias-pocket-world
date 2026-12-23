@@ -7,6 +7,8 @@ import { SessionProgress } from "@/components/academy/session-progress";
 import { StudyCard } from "@/components/academy/study-card";
 import { EngineBadge } from "@/components/llm/engine-badge";
 import { SiteShell } from "@/components/site-shell";
+import { StudyTabs } from "@/components/workspace/surface-tabs";
+import { useWorkspaceSync } from "@/components/workspace/workspace-context";
 import {
   buildExplanation,
   buildHints,
@@ -174,6 +176,20 @@ function Estudio() {
   const currentSemantic = current
     ? (semanticQuestions.find((question) => question.id === current.id) ?? null)
     : null;
+  const nextReviewAt =
+    [...academy.reviews].sort((left, right) => left.dueAt.localeCompare(right.dueAt))[0]?.dueAt ??
+    null;
+
+  useWorkspaceSync({
+    document: current
+      ? { id: current.docId, name: current.docName }
+      : (() => {
+          const document = corpus.documents.find((item) => item.active) ?? corpus.documents[0];
+          return document ? { id: document.id, name: document.name } : null;
+        })(),
+    concept: current?.conceptLabel ?? null,
+    nextReviewAt,
+  });
 
   useEffect(() => {
     if (ordered.length === 0) {
@@ -294,7 +310,7 @@ function Estudio() {
     <SiteShell>
       <section className="pt-10 text-center">
         <span className="inline-block rounded-full border border-gold/30 bg-gold/10 px-3 py-1 font-mono text-[11px] uppercase tracking-widest text-gold">
-          Biblioteca
+          Estudio
         </span>
         <h1 className="mt-4 font-serif text-4xl text-foreground sm:text-5xl">Estudio</h1>
         <p className="mx-auto mt-3 max-w-xl font-serif text-base leading-relaxed text-muted-foreground">
@@ -302,6 +318,9 @@ function Estudio() {
         </p>
         <div className="mt-4 flex justify-center">
           <EngineBadge documentId={current?.docId ?? null} />
+        </div>
+        <div className="flex justify-center">
+          <StudyTabs current="preguntas" />
         </div>
       </section>
 

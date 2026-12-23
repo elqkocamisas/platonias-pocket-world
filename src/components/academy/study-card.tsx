@@ -2,6 +2,7 @@ import { BookOpen, HelpCircle, MessageCircle, Quote } from "lucide-react";
 import type { FormEvent } from "react";
 
 import type { AnswerEvaluation, Explanation, Hint, Reprompt, StudyQuestion } from "@/lib/academy";
+import { EvidenceButton } from "@/components/workspace/evidence-sheet";
 
 import { FeedbackPanel } from "./feedback-panel";
 import { HintList } from "./hint-list";
@@ -62,6 +63,9 @@ export function StudyCard({
           <Quote className="mb-1 h-4 w-4 text-gold/70" aria-hidden="true" />
           {question.citation.quote}
         </blockquote>
+        <div className="mt-2 pl-3">
+          <EvidenceButton citation={question.citation} />
+        </div>
       </details>
 
       <form onSubmit={submit} className="mt-4">
@@ -139,9 +143,12 @@ export function StudyCard({
           <p className="mt-2 font-serif text-base leading-relaxed text-foreground">
             {explanation.text}
           </p>
-          <p className="mt-2 font-mono text-[10px] text-muted-foreground">
-            Fuente: {explanation.citation.docName}
-          </p>
+          <div className="mt-2 flex flex-wrap items-center gap-3">
+            <p className="font-mono text-[10px] text-muted-foreground">
+              Fuente: {explanation.citation.docName}
+            </p>
+            <EvidenceButton citation={explanation.citation} />
+          </div>
         </section>
       ) : null}
     </article>

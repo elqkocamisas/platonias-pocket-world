@@ -1,6 +1,7 @@
 import { AlertCircle, CheckCircle2, XCircle } from "lucide-react";
 
 import type { AnswerEvaluation } from "@/lib/academy";
+import { EvidenceButton } from "@/components/workspace/evidence-sheet";
 
 const VERDICT = {
   correct: {
@@ -38,9 +39,14 @@ export function FeedbackPanel({ evaluation }: { evaluation: AnswerEvaluation }) 
       </div>
       <p className="mt-2 font-serif text-base leading-relaxed">{evaluation.reasoning}</p>
       {evaluation.citation ? (
-        <p className="mt-2 border-l-2 border-current pl-3 font-serif text-sm italic opacity-90">
-          «{evaluation.citation.quote}»
-        </p>
+        <div className="mt-2">
+          <p className="border-l-2 border-current pl-3 font-serif text-sm italic opacity-90">
+            «{evaluation.citation.quote}»
+          </p>
+          <div className="mt-2 pl-3">
+            <EvidenceButton citation={evaluation.citation} label="Abrir evidencia" />
+          </div>
+        </div>
       ) : null}
     </section>
   );

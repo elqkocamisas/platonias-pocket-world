@@ -1,18 +1,24 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { Database, FileSearch, Lock } from "lucide-react";
+import { useMemo } from "react";
 import { toast } from "sonner";
+import { z } from "zod";
 
 import { CorpusList } from "@/components/corpus-list";
 import { CorpusProbe } from "@/components/corpus-probe";
 import { SiteShell } from "@/components/site-shell";
 import { SourceUploader } from "@/components/source-uploader";
+import { LibraryAudio } from "@/components/workspace/library-audio";
+import { LibraryTabs } from "@/components/workspace/surface-tabs";
+import { useWorkspaceSync } from "@/components/workspace/workspace-context";
 import { formatNumber } from "@/lib/format";
 import { deleteLlmConsent } from "@/lib/llm-gateway.functions";
 import { useLlmSession } from "@/lib/llm/hooks";
 import { useRagCorpus } from "@/lib/rag-store";
 
 export const Route = createFileRoute("/sources")({
+  validateSearch: z.object({ vista: z.enum(["lista", "audio"]).optional() }),
   head: () => ({
     meta: [
       { title: "Biblioteca · Lagrange Academia" },
@@ -29,13 +35,25 @@ export const Route = createFileRoute("/sources")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: Fuentes,
+  component: Biblioteca,
 });
 
-function Fuentes() {
+function Biblioteca() {
   const corpus = useRagCorpus();
+  const { vista = "lista" } = Route.useSearch();
   const { session } = useLlmSession();
   const removeConsent = useServerFn(deleteLlmConsent);
+
+  const activeDocument = useMemo(
+    () => corpus.documents.find((document) => document.active) ?? corpus.documents[0] ?? null,
+    [corpus.documents],
+  );
+
+  useWorkspaceSync({
+    document: activeDocument ? { id: activeDocument.id, name: activeDocument.name } : null,
+    concept: null,
+    nextReviewAt: null,
+  });
 
   const remove = async (id: string) => {
     await corpus.remove(id);
@@ -61,13 +79,14 @@ function Fuentes() {
     <SiteShell>
       <section className="pt-8 sm:pt-10">
         <p className="font-mono text-[11px] uppercase tracking-widest text-gold">Biblioteca</p>
-        <h1 className="mt-2 font-serif text-4xl text-foreground sm:text-5xl">Fuentes</h1>
+        <h1 className="mt-2 font-serif text-4xl text-foreground sm:text-5xl">Biblioteca</h1>
         <p className="mt-2 max-w-xl font-serif text-base leading-relaxed text-muted-foreground">
-          Sube apuntes o temarios para que el tutor y los cursos citen pasajes concretos.
+          Tus fuentes son el contexto del tutor y del estudio. Lista, mapa o audio por fuente.
         </p>
+        <LibraryTabs current={vista === "audio" ? "audio" : "lista"} />
       </section>
 
-      <section className="mt-5 flex items-start gap-2 rounded-xl border border-gold/25 bg-gold/5 p-3 font-mono text-[11px] leading-relaxed text-gold">
+      <section className="mt-4 flex items-start gap-2 rounded-xl border border-gold/25 bg-gold/5 p-3 font-mono text-[11px] leading-relaxed text-gold">
         <Lock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
         <p>El texto se extrae e indexa en este navegador. No se envía a ningún servidor.</p>
       </section>
@@ -93,41 +112,52 @@ function Fuentes() {
         ))}
       </section>
 
-      <div className="mt-6 grid gap-4 lg:grid-cols-2">
-        <section className="rounded-xl border border-line bg-surface p-4">
-          <h2 className="flex items-center gap-2 font-serif text-xl text-foreground">
-            <Database className="h-4 w-4 text-gold" aria-hidden="true" />
-            Añadir
-          </h2>
-          <p className="mt-1 font-sans text-xs text-muted-foreground">
-            PDF, texto, Markdown, CSV, JSON o HTML.
-          </p>
-          <div className="mt-4">
-            <SourceUploader corpus={corpus} />
-          </div>
-        </section>
+      {vista === "audio" ? (
+        <div className="mt-6">
+          <LibraryAudio documents={corpus.documents} />
+        </div>
+      ) : (
+        <>
+          <div className="mt-6 grid gap-4 lg:grid-cols-2">
+            <section
+              id="anadir"
+              className="scroll-mt-40 rounded-xl border border-line bg-surface p-4"
+            >
+              <h2 className="flex items-center gap-2 font-serif text-xl text-foreground">
+                <Database className="h-4 w-4 text-gold" aria-hidden="true" />
+                Añadir
+              </h2>
+              <p className="mt-1 font-sans text-xs text-muted-foreground">
+                PDF, texto, Markdown, CSV, JSON o HTML.
+              </p>
+              <div className="mt-4">
+                <SourceUploader corpus={corpus} />
+              </div>
+            </section>
 
-        <section className="rounded-xl border border-line bg-surface p-4">
-          <h2 className="flex items-center gap-2 font-serif text-xl text-foreground">
-            <FileSearch className="h-4 w-4 text-gold" aria-hidden="true" />
-            Indexadas
-          </h2>
-          <div className="mt-3">
-            {corpus.loading ? (
-              <p className="font-serif text-sm text-muted-foreground">Cargando…</p>
-            ) : (
-              <CorpusList
-                documents={corpus.documents}
-                onToggle={corpus.toggle}
-                onRemove={remove}
-                onClear={clear}
-              />
-            )}
+            <section className="rounded-xl border border-line bg-surface p-4">
+              <h2 className="flex items-center gap-2 font-serif text-xl text-foreground">
+                <FileSearch className="h-4 w-4 text-gold" aria-hidden="true" />
+                Indexadas
+              </h2>
+              <div className="mt-3">
+                {corpus.loading ? (
+                  <p className="font-serif text-sm text-muted-foreground">Cargando…</p>
+                ) : (
+                  <CorpusList
+                    documents={corpus.documents}
+                    onToggle={corpus.toggle}
+                    onRemove={remove}
+                    onClear={clear}
+                  />
+                )}
+              </div>
+            </section>
           </div>
-        </section>
-      </div>
 
-      <CorpusProbe index={corpus.index} />
+          <CorpusProbe index={corpus.index} />
+        </>
+      )}
     </SiteShell>
   );
 }

@@ -87,14 +87,9 @@ describe("App routing", () => {
     );
   });
 
-  it("expone el frontend minimalista y conserva la PWA clásica", () => {
-    expect(WORKSPACE_TABS.map((tab) => tab.to)).toEqual([
-      "/academia",
-      "/sources",
-      "/dialogues",
-      "/podcast",
-      "/account",
-    ]);
+  it("expone las cuatro superficies del shell y conserva la PWA clásica", () => {
+    expect(WORKSPACE_TABS.map((tab) => tab.to)).toEqual(["/", "/sources", "/dialogues", "/study"]);
     expect(WORKSPACE_TABS.map((tab) => tab.to)).not.toContain("/map");
+    expect(WORKSPACE_TABS.map((tab) => tab.to)).not.toContain("/podcast");
   });
 });
