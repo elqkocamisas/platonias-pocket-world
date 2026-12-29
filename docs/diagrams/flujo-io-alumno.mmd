@@ -1,0 +1,71 @@
+%% Flujo objetivo. La primera entrega funciona en local-first y deja el contrato SQL listo para Lovable.
+flowchart LR
+  subgraph DEVICE["Dispositivo del alumno · PWA"]
+    direction TB
+    ID["Identidad local<br/>alias opcional"]
+    LIB["Biblioteca<br/>/sources"]
+    EST["Estudio<br/>/aprender/estudio"]
+    EXAM["Examen<br/>/aprender/examen"]
+    REP["Repaso<br/>/aprender/repaso"]
+    PRO["Mi progreso<br/>/aprender/progreso"]
+    QUEUE["Cola local<br/>IndexedDB + ids de cliente"]
+  end
+
+  subgraph RAG["RAG local"]
+    direction TB
+    IDX["Índice de pasajes"]
+    RET["Búsqueda BM25<br/>citas del material"]
+  end
+
+  subgraph SERVER["Servidor · TanStack Start"]
+    direction TB
+    DIALOG["study-dialog<br/>turno + RAG"]
+    GEN["generate-exam<br/>40 preguntas × 3 opciones"]
+    SUBMIT["submit-exam<br/>corrección + repaso"]
+    TUTOR["tutor-report<br/>métricas + narrativa"]
+    GW["LLM Gateway<br/>solo servidor"]
+  end
+
+  subgraph DATA["Supabase · tenant_id + RLS"]
+    direction TB
+    SESS["study_sessions"]
+    TURNS["dialog_turns"]
+    BATCH["exam_batches"]
+    Q["exam_questions"]
+    ATT["exam_attempts<br/>exam_answers"]
+    REVIEW["review_items"]
+    MASTERY["concept_mastery"]
+    REPORT["tutor_reports"]
+  end
+
+  ID --> LIB
+  LIB -->|"sube material"| IDX
+  IDX --> RET
+  LIB -->|"1"| EST
+  EST -->|"2 pregunta"| RET
+  RET -->|"3 contexto"| DIALOG
+  DIALOG -->|"4 respuesta mayéutica"| EST
+  EST -->|"5 turno"| QUEUE
+  QUEUE -->|"sincroniza"| TURNS
+  EST --> SESS
+  EST -->|"6 n/40"| BATCH
+  BATCH -->|"7 al llegar a 40"| GEN
+  GEN --> GW
+  GEN -->|"8 40 preguntas"| Q
+  Q --> EXAM
+  EXAM -->|"9 respuestas"| ATT
+  ATT --> SUBMIT
+  SUBMIT --> REVIEW
+  SUBMIT --> MASTERY
+  SUBMIT --> TUTOR
+  TUTOR --> REPORT
+  TUTOR --> PRO
+  REVIEW --> REP
+  MASTERY --> PRO
+  REPORT --> PRO
+  REP -->|"reintento"| REVIEW
+  QUEUE -.->|"offline"| IDX
+
+  T["Tutor / jefe de estudios"] -->|"lee agregados"| REPORT
+  T -->|"lee agregados"| MASTERY
+  ADM["Administrador"] -->|"audita fuentes"| LIB

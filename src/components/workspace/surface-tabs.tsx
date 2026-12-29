@@ -174,7 +174,7 @@ export function StudyTabs({ current }: { current: "conceptos" | "preguntas" | "r
           id: "repaso",
           render: () => (
             <Link
-              to="/progress"
+              to="/aprender/repaso"
               aria-current={current === "repaso" ? "page" : undefined}
               className={tabClass(current === "repaso")}
             >

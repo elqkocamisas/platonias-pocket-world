@@ -124,7 +124,7 @@ function Inicio() {
               dueReviews.length === 1 ? "repaso pendiente" : "repasos pendientes"
             }`,
             detail: "El repaso prioriza lo que estás a punto de olvidar.",
-            to: "/study" as const,
+            to: "/aprender/repaso" as const,
             label: "Empezar repaso",
             Icon: CalendarClock,
             courseId: undefined,

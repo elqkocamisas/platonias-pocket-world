@@ -27,6 +27,11 @@ import { Route as StudyRouteImport } from './routes/study'
 import { Route as TerminosRouteImport } from './routes/terminos'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as AprenderIndexRouteImport } from './routes/aprender/index'
+import { Route as AprenderEstudioRouteImport } from './routes/aprender/estudio'
+import { Route as AprenderExamenRouteImport } from './routes/aprender/examen'
+import { Route as AprenderProgresoRouteImport } from './routes/aprender/progreso'
+import { Route as AprenderRepasoRouteImport } from './routes/aprender/repaso'
 import { Route as AuthenticatedAcademiaIndexRouteImport } from './routes/_authenticated/academia/index'
 import { Route as AuthenticatedAcademiaCourseIdRouteImport } from './routes/_authenticated/academia/$courseId'
 import { Route as AuthenticatedAcademiaProgresoRouteImport } from './routes/_authenticated/academia/progreso'
@@ -124,6 +129,31 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AprenderIndexRoute = AprenderIndexRouteImport.update({
+  id: '/aprender/',
+  path: '/aprender/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AprenderEstudioRoute = AprenderEstudioRouteImport.update({
+  id: '/aprender/estudio',
+  path: '/aprender/estudio',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AprenderExamenRoute = AprenderExamenRouteImport.update({
+  id: '/aprender/examen',
+  path: '/aprender/examen',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AprenderProgresoRoute = AprenderProgresoRouteImport.update({
+  id: '/aprender/progreso',
+  path: '/aprender/progreso',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AprenderRepasoRoute = AprenderRepasoRouteImport.update({
+  id: '/aprender/repaso',
+  path: '/aprender/repaso',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAcademiaIndexRoute =
   AuthenticatedAcademiaIndexRouteImport.update({
     id: '/academia/',
@@ -184,6 +214,11 @@ export interface FileRoutesByFullPath {
   '/terminos': typeof TerminosRoute
   '/account': typeof AuthenticatedAccountRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
+  '/aprender/estudio': typeof AprenderEstudioRoute
+  '/aprender/examen': typeof AprenderExamenRoute
+  '/aprender/progreso': typeof AprenderProgresoRoute
+  '/aprender/repaso': typeof AprenderRepasoRoute
+  '/aprender/': typeof AprenderIndexRoute
   '/academia/$courseId': typeof AuthenticatedAcademiaCourseIdRouteWithChildren
   '/academia/progreso': typeof AuthenticatedAcademiaProgresoRoute
   '/admin/evals': typeof AuthenticatedAdminEvalsRoute
@@ -210,6 +245,11 @@ export interface FileRoutesByTo {
   '/terminos': typeof TerminosRoute
   '/account': typeof AuthenticatedAccountRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
+  '/aprender/estudio': typeof AprenderEstudioRoute
+  '/aprender/examen': typeof AprenderExamenRoute
+  '/aprender/progreso': typeof AprenderProgresoRoute
+  '/aprender/repaso': typeof AprenderRepasoRoute
+  '/aprender': typeof AprenderIndexRoute
   '/academia/progreso': typeof AuthenticatedAcademiaProgresoRoute
   '/admin/evals': typeof AuthenticatedAdminEvalsRoute
   '/academia': typeof AuthenticatedAcademiaIndexRoute
@@ -237,6 +277,11 @@ export interface FileRoutesById {
   '/terminos': typeof TerminosRoute
   '/_authenticated/account': typeof AuthenticatedAccountRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
+  '/aprender/estudio': typeof AprenderEstudioRoute
+  '/aprender/examen': typeof AprenderExamenRoute
+  '/aprender/progreso': typeof AprenderProgresoRoute
+  '/aprender/repaso': typeof AprenderRepasoRoute
+  '/aprender/': typeof AprenderIndexRoute
   '/_authenticated/academia/$courseId': typeof AuthenticatedAcademiaCourseIdRouteWithChildren
   '/_authenticated/academia/progreso': typeof AuthenticatedAcademiaProgresoRoute
   '/_authenticated/admin/evals': typeof AuthenticatedAdminEvalsRoute
@@ -265,6 +310,11 @@ export interface FileRouteTypes {
     | '/terminos'
     | '/account'
     | '/admin'
+    | '/aprender/estudio'
+    | '/aprender/examen'
+    | '/aprender/progreso'
+    | '/aprender/repaso'
+    | '/aprender/'
     | '/academia/$courseId'
     | '/academia/progreso'
     | '/admin/evals'
@@ -291,6 +341,11 @@ export interface FileRouteTypes {
     | '/terminos'
     | '/account'
     | '/admin'
+    | '/aprender/estudio'
+    | '/aprender/examen'
+    | '/aprender/progreso'
+    | '/aprender/repaso'
+    | '/aprender'
     | '/academia/progreso'
     | '/admin/evals'
     | '/academia'
@@ -317,6 +372,11 @@ export interface FileRouteTypes {
     | '/terminos'
     | '/_authenticated/account'
     | '/_authenticated/admin'
+    | '/aprender/estudio'
+    | '/aprender/examen'
+    | '/aprender/progreso'
+    | '/aprender/repaso'
+    | '/aprender/'
     | '/_authenticated/academia/$courseId'
     | '/_authenticated/academia/progreso'
     | '/_authenticated/admin/evals'
@@ -343,6 +403,11 @@ export interface RootRouteChildren {
   SourcesRoute: typeof SourcesRoute
   StudyRoute: typeof StudyRoute
   TerminosRoute: typeof TerminosRoute
+  AprenderEstudioRoute: typeof AprenderEstudioRoute
+  AprenderExamenRoute: typeof AprenderExamenRoute
+  AprenderProgresoRoute: typeof AprenderProgresoRoute
+  AprenderRepasoRoute: typeof AprenderRepasoRoute
+  AprenderIndexRoute: typeof AprenderIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -473,6 +538,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/aprender/': {
+      id: '/aprender/'
+      path: '/aprender'
+      fullPath: '/aprender/'
+      preLoaderRoute: typeof AprenderIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/aprender/estudio': {
+      id: '/aprender/estudio'
+      path: '/aprender/estudio'
+      fullPath: '/aprender/estudio'
+      preLoaderRoute: typeof AprenderEstudioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/aprender/examen': {
+      id: '/aprender/examen'
+      path: '/aprender/examen'
+      fullPath: '/aprender/examen'
+      preLoaderRoute: typeof AprenderExamenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/aprender/progreso': {
+      id: '/aprender/progreso'
+      path: '/aprender/progreso'
+      fullPath: '/aprender/progreso'
+      preLoaderRoute: typeof AprenderProgresoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/aprender/repaso': {
+      id: '/aprender/repaso'
+      path: '/aprender/repaso'
+      fullPath: '/aprender/repaso'
+      preLoaderRoute: typeof AprenderRepasoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/academia/': {
       id: '/_authenticated/academia/'
       path: '/academia'
@@ -594,6 +694,11 @@ const rootRouteChildren: RootRouteChildren = {
   SourcesRoute: SourcesRoute,
   StudyRoute: StudyRoute,
   TerminosRoute: TerminosRoute,
+  AprenderEstudioRoute: AprenderEstudioRoute,
+  AprenderExamenRoute: AprenderExamenRoute,
+  AprenderProgresoRoute: AprenderProgresoRoute,
+  AprenderRepasoRoute: AprenderRepasoRoute,
+  AprenderIndexRoute: AprenderIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

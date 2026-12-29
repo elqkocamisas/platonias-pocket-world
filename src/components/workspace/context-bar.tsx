@@ -29,10 +29,20 @@ export function ContextBar() {
       : concept === "Mapa de debate"
         ? "/map"
         : concept === "Repaso"
-          ? "/progress"
-          : concept === "Tutor"
-            ? "/dialogues"
-            : "/study";
+          ? "/aprender/repaso"
+          : concept?.startsWith("Aprender · estudio")
+            ? "/aprender/estudio"
+            : concept?.startsWith("Aprender · examen")
+              ? "/aprender/examen"
+              : concept?.startsWith("Aprender · repaso")
+                ? "/aprender/repaso"
+                : concept?.startsWith("Aprender · progreso")
+                  ? "/aprender/progreso"
+                  : concept?.startsWith("Aprender")
+                    ? "/aprender"
+                    : concept === "Tutor"
+                      ? "/dialogues"
+                      : "/study";
 
   return (
     <div className="bg-background/95">
@@ -48,7 +58,7 @@ export function ContextBar() {
           <Lightbulb className="h-3 w-3 shrink-0 text-gold" aria-hidden="true" />
           <span className="max-w-[14rem] truncate">{concept ?? "Sin tema activo"}</span>
         </Link>
-        <Link to="/progress" className={pillClass}>
+        <Link to="/aprender/repaso" className={pillClass}>
           <CalendarClock className="h-3 w-3 shrink-0 text-gold" aria-hidden="true" />
           <span>{reviewLabel(nextReviewAt)}</span>
         </Link>

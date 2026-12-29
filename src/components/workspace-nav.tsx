@@ -19,7 +19,7 @@ import { useAuth } from "@/lib/auth-context";
 import { usePlatform } from "@/lib/platform/use-platform";
 import type { PlatformRole } from "@/lib/platform/types";
 
-export type WorkspacePath = "/sources" | "/dialogues" | "/study" | "/semantics" | "/admin";
+export type WorkspacePath = "/sources" | "/dialogues" | "/aprender" | "/semantics" | "/admin";
 
 export type WorkspaceNavItem = {
   to: WorkspacePath;
@@ -44,9 +44,9 @@ export const WORKSPACE_TABS: readonly WorkspaceNavItem[] = [
     Icon: MessagesSquare,
   },
   {
-    to: "/study",
-    label: "Estudiar",
-    shortLabel: "Estudiar",
+    to: "/aprender",
+    label: "Aprender",
+    shortLabel: "Aprender",
     Icon: GraduationCap,
   },
   {
@@ -82,8 +82,13 @@ function isActive(pathname: string, to: WorkspacePath): boolean {
       (path) => pathname === path || pathname.startsWith(`${path}/`),
     );
   }
-  if (to === "/study") {
-    return pathname === "/study" || pathname.startsWith("/progress");
+  if (to === "/aprender") {
+    return (
+      pathname === "/aprender" ||
+      pathname.startsWith("/aprender/") ||
+      pathname === "/study" ||
+      pathname.startsWith("/progress")
+    );
   }
   if (to === "/semantics") {
     return pathname === "/semantics" || pathname === "/map";

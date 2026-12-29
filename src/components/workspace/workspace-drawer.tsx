@@ -44,9 +44,15 @@ const ITEMS = [
     Icon: Brain,
   },
   {
+    label: "Aprender",
+    detail: "Estudio, examen, repaso y progreso",
+    to: "/aprender" as const,
+    Icon: Sparkles,
+  },
+  {
     label: "Repaso",
     detail: "Lo que toca repasar y tus lagunas",
-    to: "/progress" as const,
+    to: "/aprender/repaso" as const,
     Icon: CalendarClock,
   },
 ];

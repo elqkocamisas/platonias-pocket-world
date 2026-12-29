@@ -88,11 +88,25 @@ describe("App routing", () => {
     );
   });
 
+  it("registra el flujo de aprendizaje del alumno", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    expect(router.matchRoutes("/aprender").at(-1)?.routeId).toBe("/aprender/");
+    for (const path of [
+      "/aprender/estudio",
+      "/aprender/examen",
+      "/aprender/repaso",
+      "/aprender/progreso",
+    ]) {
+      expect(router.matchRoutes(path).at(-1)?.routeId).toBe(path);
+    }
+  });
+
   it("expone las cuatro superficies principales del shell", () => {
     expect(WORKSPACE_TABS.map((tab) => tab.to)).toEqual([
       "/sources",
       "/dialogues",
-      "/study",
+      "/aprender",
       "/semantics",
     ]);
     expect(WORKSPACE_TABS.map((tab) => tab.to)).not.toContain("/map");

@@ -1,3 +1,4 @@
+%% /aprender funciona hoy en local-first; las server functions y tablas nuevas son el contrato objetivo para Lovable.
 flowchart LR
   subgraph U[Usuarios]
     direction TB
@@ -10,6 +11,11 @@ flowchart LR
     direction TB
     S["/sources<br/>Biblioteca"]
     D["/dialogues<br/>Tutor mayéutico"]
+    AP["/aprender<br/>Aprender"]
+    AE["/aprender/estudio<br/>Estudio"]
+    AX["/aprender/examen<br/>Examen"]
+    AR["/aprender/repaso<br/>Repaso"]
+    AG["/aprender/progreso<br/>Mi progreso"]
     E["/study<br/>Preguntas auditadas"]
     M["/semantics<br/>Mapa conceptual"]
     AD["/admin<br/>Centros + Auditoría"]
@@ -17,19 +23,24 @@ flowchart LR
 
   subgraph L[RAG local · navegador]
     direction TB
-    IDB["IndexedDB por cuenta"]
+    IDB["IndexedDB por cuenta<br/>corpus + progreso de aprendizaje"]
     BM["BM25 · citas · preguntas"]
+    QL["Cola offline<br/>turnos y respuestas"]
   end
 
   subgraph SF[Server functions]
     direction TB
     P["platform.functions.ts<br/>bootstrap · upload · process · review"]
     Q["analysis_jobs<br/>claim por trabajo"]
+    SD["study-dialog"]
+    GE["generate-exam"]
+    SE["submit-exam"]
+    TR["tutor-report"]
   end
 
   subgraph SB[Supabase]
     direction TB
-    DB["Postgres + RLS<br/>tenants · sources · sections<br/>concepts · questions · audit"]
+    DB["Postgres + RLS<br/>tenants · sources · sections<br/>concepts · questions · audit<br/>sessions · turns · exams · review · mastery"]
     ST["Storage privado<br/>sources/tenant/owner/doc/original"]
   end
 
@@ -39,12 +50,33 @@ flowchart LR
   end
 
   A -->|"1 sube"| S
+  A -->|"aprende"| AP
+  AP --> AE
+  AP --> AX
+  AP --> AR
+  AP --> AG
+  AE -->|"n/40"| GE
+  AX -->|"respuestas"| SE
+  SE -->|"falladas"| AR
+  SE -->|"progreso"| AG
+  GE --> GW
+  SE --> GW
+  TR --> GW
+  SD --> GW
+  SD -->|"turno"| DB
+  GE -->|"40 preguntas"| DB
+  SE -->|"resultado"| DB
+  TR -->|"informe"| DB
+  QL -.->|"sincroniza"| DB
   T -->|"1 sube"| S
   T -->|"consulta"| D
+  T -->|"lee agregados"| AG
   G -->|"5 audita"| AD
   S -->|"2 indexa"| IDB
   IDB --> BM
+  IDB --> QL
   BM -.->|"contexto"| D
+  BM -.->|"contexto"| AE
   BM -.->|"contexto"| E
   BM -.->|"contexto"| M
   S -->|"3 server fn"| P

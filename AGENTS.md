@@ -59,6 +59,18 @@ El circuito local de fuentes —extracción, fragmentación, índice, recuperaci
 
 Los diálogos guardados viven en Supabase y se listan en `/account`, junto al perfil, la seguridad y el borrado de datos. Las fuentes locales permanecen en el navegador; las fuentes PaaS viven en el bucket privado `sources` del centro. La navegación global vive en `src/components/workspace-nav.tsx`: menú superior bajo la marca y submenú por sección (Cursos, Biblioteca, Tutor, Mi espacio). La academia usa `AcademyShell` y `/admin` conserva `SiteShell`; ambos comparten ese menú. La academia guarda matrícula y progreso en una fila reservada de `saved_dialogues` (`philosophy_id = "__academia__"`), con caché local y certificado al completar los tres módulos. El tutor la lee con RLS de administrador; no se usa la clave de servicio. Los módulos pueden fundamentarse en el corpus local subido: `src/lib/academia/rag.ts` recupera pasajes, la UI los cita y `evaluateLesson` exige conectar la respuesta con el pasaje cuando el RAG está activo. El catálogo visible usa tres itinerarios (PAU, cursos y oposiciones) y disciplinas (`DISCIPLINAS`); la tabla histórica `philosophies` y la columna `philosophy_id` se conservan porque Lovable gestiona el esquema.
 
+## Flujo de aprendizaje del alumno
+
+La ruta principal del alumno es `/aprender`, con cuatro pasos visibles: Estudio, Examen, Repaso y Mi progreso. La navegación global sigue en `src/components/workspace-nav.tsx`; "Aprender" sustituye a "Estudiar" en la barra principal, pero `/study` se conserva como práctica avanzada.
+
+- `src/lib/learning/` — estado local-first, generación del examen, informe del tutor y hook de React. Usa IndexedDB (`lagrange-learning`) y mantiene el progreso en el dispositivo.
+- `src/routes/aprender/` — hub, estudio mayéutico, examen de 40 preguntas, repaso espaciado y progreso.
+- `src/components/learning/` — pestañas y tarjeta de progreso n/40.
+- El estudio usa el RAG local existente (`src/lib/rag.ts` y `rag-store.ts`): cada turno recupera pasajes de las fuentes subidas y cita el material.
+- A los 40 intercambios se genera un test de 40 preguntas con 3 opciones. Las falladas pasan a repaso; los aciertos actualizan `concept_mastery`; el informe se calcula con datos reales.
+- El contrato SQL aditivo para sincronizar con Supabase está en `supabase/paas/student-flow.sql`; usa `tenant_id` (equivalente al `academy_id` del prompt) y RLS por alumno/centro. Lovable debe aplicarlo.
+- Diagramas: `docs/diagrams/flujo-io-alumno.mmd` y `docs/diagrams/arquitectura-paas-rag.mmd`.
+
 ## Capa PaaS multi-centro
 
 La app puede funcionar como plataforma de un ministerio: un administrador global único, varios centros (tenants) y tutores por centro. El contrato de datos está en `supabase/paas/schema.sql`; no es una migración automática y Lovable debe aplicarlo antes de activar la UI PaaS.
