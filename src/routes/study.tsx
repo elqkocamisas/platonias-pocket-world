@@ -387,14 +387,7 @@ function Estudio() {
       <section className="pt-6 sm:pt-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
-            <p className="font-mono text-[11px] uppercase tracking-widest text-gold">Estudiar</p>
-            <h1 className="mt-2 font-serif text-4xl text-foreground sm:text-5xl">
-              Una pregunta cada vez
-            </h1>
-            <p className="mt-2 max-w-xl font-serif text-base leading-relaxed text-muted-foreground">
-              Lee el pasaje, responde con tus palabras y comprueba qué has entendido. Si fallas,
-              volverá en el repaso.
-            </p>
+            <h1 className="font-serif text-4xl text-foreground sm:text-5xl">Práctica</h1>
           </div>
           <EngineBadge documentId={current?.docId ?? null} />
         </div>
@@ -405,7 +398,7 @@ function Estudio() {
         <section className="mt-5 rounded-2xl border border-line bg-surface p-4">
           <div className="flex items-center gap-2">
             <SlidersHorizontal className="h-4 w-4 text-gold" aria-hidden="true" />
-            <h2 className="font-serif text-xl text-foreground">Elige qué practicar</h2>
+            <h2 className="font-serif text-xl text-foreground">Filtros</h2>
           </div>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             <label className="block font-sans text-xs font-bold text-muted-foreground">
@@ -470,14 +463,13 @@ function Estudio() {
         <EmptyState
           className="mt-6"
           icon={BookOpen}
-          title="Todavía no hay fuentes"
-          description="Sube un texto para preparar conceptos y preguntas."
+          title="Sin fuentes"
           action={
             <Link
               to="/sources"
               className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-5 py-3 font-sans text-sm font-bold text-primary-foreground hover:bg-primary/90"
             >
-              Ir a la biblioteca
+              Biblioteca
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           }
@@ -486,12 +478,7 @@ function Estudio() {
         <EmptyState
           className="mt-6"
           icon={BookOpen}
-          title="No hay preguntas con este filtro"
-          description={
-            docFilter !== "all" || conceptFilter !== "all"
-              ? "Prueba a quitar los filtros o elige otra fuente."
-              : "No se han encontrado pasajes suficientes. Prueba con otra fuente."
-          }
+          title="Sin preguntas"
           action={
             docFilter !== "all" || conceptFilter !== "all" ? (
               <button
@@ -502,14 +489,14 @@ function Estudio() {
                 }}
                 className="inline-flex min-h-11 items-center rounded-xl bg-primary px-5 py-3 font-sans text-sm font-bold text-primary-foreground hover:bg-primary/90"
               >
-                Ver todas las preguntas
+                Limpiar
               </button>
             ) : (
               <Link
                 to="/sources"
                 className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-gold/30 px-5 py-3 font-sans text-sm font-bold text-gold hover:bg-gold/10"
               >
-                Revisar fuentes
+                Biblioteca
               </Link>
             )
           }
@@ -526,9 +513,9 @@ function Estudio() {
 
           <section className="rounded-2xl border border-line bg-surface p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="font-sans text-xs font-bold text-muted-foreground">Pregunta actual</p>
+              <p className="font-sans text-xs font-bold text-muted-foreground">Pregunta</p>
               <p className="font-sans text-xs font-bold text-gold">
-                {currentIndex + 1} de {ordered.length}
+                {currentIndex + 1}/{ordered.length}
               </p>
             </div>
             <div
@@ -573,7 +560,7 @@ function Estudio() {
 
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="font-sans text-xs font-semibold text-muted-foreground">
-              Pregunta {currentIndex + 1} de {ordered.length}
+              {currentIndex + 1}/{ordered.length}
             </p>
             <button
               type="button"
@@ -585,7 +572,7 @@ function Estudio() {
               }
               className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line px-4 py-2.5 font-sans text-xs font-bold text-foreground transition-colors hover:border-gold/40 hover:text-gold"
             >
-              {currentIndex + 1 >= ordered.length ? "Volver al inicio" : "Siguiente pregunta"}
+              {currentIndex + 1 >= ordered.length ? "Reiniciar" : "Siguiente"}
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           </div>

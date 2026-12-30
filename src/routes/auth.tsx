@@ -121,19 +121,9 @@ function AuthPage() {
   return (
     <SiteShell>
       <section className="mx-auto max-w-md pt-10">
-        <p className="text-center font-mono text-[11px] uppercase tracking-widest text-gold">
-          Tu espacio personal
-        </p>
-        <h1 className="mt-3 text-center font-serif text-4xl text-foreground">
-          {mode === "signup"
-            ? "Crear cuenta"
-            : mode === "forgot"
-              ? "Recuperar contraseña"
-              : "Entrar en Lagrange"}
+        <h1 className="text-center font-serif text-4xl text-foreground">
+          {mode === "signup" ? "Crear cuenta" : mode === "forgot" ? "Recuperar" : "Entrar"}
         </h1>
-        <p className="mt-3 text-center font-serif text-lg text-muted-foreground">
-          Guarda tu nombre, tus preferencias y tus diálogos.
-        </p>
 
         {mode !== "forgot" ? (
           <div className="mt-8">

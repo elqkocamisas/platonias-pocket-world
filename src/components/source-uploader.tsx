@@ -42,11 +42,7 @@ export function SourceUploader({ corpus, compact = false }: Props) {
       setErrors(result.errors);
       setWarnings(nextWarnings);
       if (result.added > 0) {
-        setLastAdded(
-          result.added === 1
-            ? "Fuente lista. El tutor ya puede citarla."
-            : `${formatNumber(result.added)} fuentes listas. El tutor ya puede citarlas.`,
-        );
+        setLastAdded(result.added === 1 ? "Listo." : `${formatNumber(result.added)} listas.`);
       }
 
       if (platform.ready && platform.tenant && result.documents.length > 0) {
@@ -56,7 +52,7 @@ export function SourceUploader({ corpus, compact = false }: Props) {
             (item) => item.name === document.name && item.size === document.size,
           );
           if (!file) continue;
-          setPlatformMessage(`Enviando «${document.name}» al centro y preparando su análisis…`);
+          setPlatformMessage(`Enviando «${document.name}»…`);
           try {
             const uploaded = await uploadDocument(document, file);
             if (uploaded.error) {
@@ -64,15 +60,13 @@ export function SourceUploader({ corpus, compact = false }: Props) {
             } else {
               setPlatformMessage(
                 uploaded.status === "pending_audit"
-                  ? `«${document.name}» preparada. Pendiente de revisión.`
-                  : `«${document.name}» enviada al centro.`,
+                  ? `«${document.name}» pendiente de revisión.`
+                  : `«${document.name}» enviada.`,
               );
             }
           } catch (error) {
             nextWarnings.push(
-              `${document.name}: se guardó en tu dispositivo, pero no se pudo enviar al centro. ${
-                error instanceof Error ? error.message : ""
-              }`.trim(),
+              `${document.name}: ${error instanceof Error ? error.message : "error"}`,
             );
           }
         }
@@ -110,10 +104,9 @@ export function SourceUploader({ corpus, compact = false }: Props) {
         } ${compact ? "p-4" : "p-6 sm:p-8"}`}
       >
         <UploadCloud className="mx-auto h-9 w-9 text-gold" aria-hidden="true" />
-        <p className="mt-3 font-serif text-xl text-foreground">Arrastra tus fuentes aquí</p>
-        <p className="mt-1 font-sans text-sm text-muted-foreground">o pulsa para elegir archivos</p>
+        <p className="mt-3 font-serif text-xl text-foreground">Subir fuente</p>
         <p className="mt-1 font-mono text-[11px] leading-relaxed text-muted-foreground">
-          {`${ACCEPTED_LABEL} · hasta ${formatBytes(MAX_FILE_BYTES)} por archivo · máx. ${MAX_DOCUMENTS} fuentes`}
+          {`${ACCEPTED_LABEL} · ${formatBytes(MAX_FILE_BYTES)} · máx. ${MAX_DOCUMENTS}`}
         </p>
 
         <input
@@ -138,16 +131,13 @@ export function SourceUploader({ corpus, compact = false }: Props) {
           ) : (
             <FileUp className="h-3.5 w-3.5" aria-hidden="true" />
           )}
-          {corpus.upload || platformBusy ? "Preparando…" : "Elegir archivos"}
+          {corpus.upload || platformBusy ? "Preparando…" : "Elegir"}
         </button>
 
         <p className="mt-3 font-mono text-[11px] text-muted-foreground" aria-live="polite">
           {corpus.upload
-            ? `${corpus.upload.stage === "leyendo" ? "Leyendo" : "Preparando la búsqueda de"} «${corpus.upload.name}»…`
-            : (platformMessage ??
-              (platform.ready && platform.tenant
-                ? "La fuente se guarda en tu centro y se prepara automáticamente."
-                : "La fuente se prepara en tu dispositivo. Nada se envía al servidor."))}
+            ? `${corpus.upload.stage === "leyendo" ? "Leyendo" : "Preparando"} «${corpus.upload.name}»…`
+            : (platformMessage ?? "")}
         </p>
       </div>
 

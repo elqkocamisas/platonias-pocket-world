@@ -9,7 +9,6 @@ import { SiteShell } from "@/components/site-shell";
 import { clearAcademyState } from "@/lib/academia/sync";
 import { clearAcademyData } from "@/lib/academy-store";
 import { useAuth } from "@/lib/auth-context";
-import { BUILD_INFO } from "@/lib/build-info";
 import {
   deleteMyDialogue,
   getAccount,
@@ -161,13 +160,9 @@ function AccountPage() {
   return (
     <SiteShell>
       <section className="pt-10">
-        <p className="font-mono text-[11px] uppercase tracking-widest text-gold">Cuenta</p>
-        <h1 className="mt-2 font-serif text-4xl text-foreground">Mi espacio</h1>
-        <p className="mt-2 font-serif text-lg text-muted-foreground">
+        <h1 className="font-serif text-4xl text-foreground">Cuenta</h1>
+        <p className="mt-2 font-sans text-sm text-muted-foreground">
           {account.data?.profile.email ?? session?.user.email}
-        </p>
-        <p className="mt-1 font-mono text-[11px] text-muted-foreground">
-          Versión {BUILD_INFO.version} · commit {BUILD_INFO.commit}
         </p>
       </section>
 
@@ -176,19 +171,19 @@ function AccountPage() {
           to="/academia"
           className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground"
         >
-          Mis cursos
+          Cursos
         </Link>
         <Link
           to="/academia/progreso"
           className="rounded-lg border border-line px-4 py-2 text-sm font-semibold"
         >
-          Mi progreso
+          Progreso
         </Link>
         <Link
           to="/podcast"
           className="rounded-lg border border-line px-4 py-2 text-sm font-semibold"
         >
-          Mis episodios
+          Podcast
         </Link>
       </nav>
       {account.isError || dialogues.isError ? (
@@ -212,7 +207,7 @@ function AccountPage() {
           to="/admin"
           className="mt-6 inline-flex rounded-md border border-gold/30 bg-gold/10 px-4 py-2 font-mono text-xs text-gold hover:bg-gold/15"
         >
-          Abrir administración
+          Administración
         </Link>
       ) : null}
 
@@ -221,9 +216,9 @@ function AccountPage() {
         onSubmit={submit}
         className="mt-8 scroll-mt-40 space-y-5 rounded-xl border border-line bg-surface p-5"
       >
-        <h2 className="font-serif text-2xl text-foreground">Nombre y preferencias</h2>
+        <h2 className="font-serif text-2xl text-foreground">Perfil</h2>
         <label className="block font-mono text-xs text-muted-foreground">
-          Nombre visible
+          Nombre
           <input
             required
             maxLength={80}
@@ -233,7 +228,7 @@ function AccountPage() {
           />
         </label>
         <label className="block font-mono text-xs text-muted-foreground">
-          Área preferida
+          Área
           <select
             value={discipline}
             onChange={(event) => setDiscipline(event.target.value)}
@@ -253,7 +248,7 @@ function AccountPage() {
           disabled={profileMutation.isPending || account.isLoading}
           className="rounded-md bg-primary px-4 py-2.5 font-mono text-xs text-primary-foreground disabled:opacity-60"
         >
-          {profileMutation.isPending ? "Guardando…" : "Guardar cambios"}
+          {profileMutation.isPending ? "Guardando…" : "Guardar"}
         </button>
       </form>
 
@@ -262,9 +257,6 @@ function AccountPage() {
         className="mt-8 scroll-mt-40 rounded-xl border border-line bg-surface p-5"
       >
         <h2 className="font-serif text-2xl text-foreground">Seguridad</h2>
-        <p className="mt-2 font-serif text-sm leading-relaxed text-muted-foreground">
-          Cambia la contraseña o cierra la sesión en todos tus dispositivos.
-        </p>
         <div className="mt-4 flex flex-wrap gap-2">
           <button
             type="button"
@@ -279,7 +271,7 @@ function AccountPage() {
             onClick={() => void signOut("global")}
             className="rounded-md border border-line px-4 py-2 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
           >
-            Cerrar sesión en todos los dispositivos
+            Cerrar sesión global
           </button>
         </div>
       </section>
@@ -312,22 +304,15 @@ function AccountPage() {
         id="datos"
         className="mt-8 scroll-mt-40 rounded-xl border border-destructive/40 bg-destructive/10 p-5"
       >
-        <h2 className="font-serif text-2xl text-foreground">Borrar mis datos</h2>
-        <p className="mt-2 font-serif text-sm leading-relaxed text-muted-foreground">
-          Borra fuentes, progreso, consentimientos y resúmenes de este dispositivo. Los diálogos se
-          eliminan uno a uno.
-        </p>
+        <h2 className="font-serif text-2xl text-foreground">Datos</h2>
+        <p className="mt-2 font-sans text-xs text-muted-foreground">Borrar datos locales.</p>
         <button
           type="button"
           onClick={() => void wipeData()}
           disabled={wiping}
           className="mt-4 rounded-md border border-destructive/50 px-4 py-2 font-mono text-xs text-destructive hover:bg-destructive/10 disabled:opacity-60"
         >
-          {wiping
-            ? "Borrando…"
-            : confirmWipe
-              ? "Confirmar: borrar todos mis datos"
-              : "Borrar mis datos"}
+          {wiping ? "Borrando…" : confirmWipe ? "Confirmar" : "Borrar"}
         </button>
       </section>
 
@@ -336,7 +321,7 @@ function AccountPage() {
         onClick={() => void signOut()}
         className="mt-10 rounded-md border border-line px-4 py-2 font-mono text-xs text-muted-foreground hover:text-foreground"
       >
-        Cerrar sesión
+        Salir
       </button>
     </SiteShell>
   );

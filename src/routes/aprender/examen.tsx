@@ -141,13 +141,7 @@ function ExamenPage() {
   return (
     <SiteShell>
       <section className="pt-6 sm:pt-8">
-        <span className="inline-block rounded-full border border-gold/30 bg-gold/10 px-3 py-1 font-sans text-[11px] font-bold uppercase tracking-widest text-gold">
-          Aprender · Examen
-        </span>
-        <h1 className="mt-3 font-serif text-4xl text-foreground sm:text-5xl">Tu examen</h1>
-        <p className="mt-2 max-w-xl font-serif text-base leading-relaxed text-muted-foreground">
-          40 preguntas, 3 opciones y una sola respuesta correcta. Sin prisa.
-        </p>
+        <h1 className="font-serif text-4xl text-foreground sm:text-5xl">Examen</h1>
         <LearningTabs current="examen" />
       </section>
 
@@ -155,18 +149,16 @@ function ExamenPage() {
         <div className="mt-6">
           <EmptyState
             icon={ListChecks}
-            title="Todavía no hay examen"
-            description={
-              collecting
-                ? `Te faltan ${Math.max(0, 40 - collecting.turnCount)} intercambios de estudio para abrirlo.`
-                : "Sigue estudiando con tus fuentes. El examen aparece al llegar a 40 intercambios."
-            }
+            title="Sin examen"
+            {...(collecting
+              ? { description: `Faltan ${Math.max(0, 40 - collecting.turnCount)} intercambios.` }
+              : {})}
             action={
               <Link
                 to="/aprender/estudio"
                 className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-5 py-3 font-sans text-sm font-bold text-primary-foreground"
               >
-                Seguir estudiando <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                Estudiar <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             }
           />
@@ -182,37 +174,20 @@ function ExamenPage() {
         <section className="mt-6 rounded-2xl border border-line bg-surface p-5 sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-gold">
-                Listo para empezar
-              </p>
-              <h2 className="mt-1 font-serif text-3xl text-foreground">
-                40 preguntas · 3 opciones
-              </h2>
-              <p className="mt-2 max-w-xl font-sans text-sm leading-relaxed text-muted-foreground">
-                Puedes moverte entre preguntas antes de terminar. Al acabar verás tu nota y las
-                explicaciones de lo que falles.
-              </p>
+              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-gold">Examen</p>
+              <h2 className="mt-1 font-serif text-3xl text-foreground">40 preguntas</h2>
             </div>
             <span className="rounded-full border border-gold/30 bg-gold/10 px-3 py-1 font-sans text-xs font-bold text-gold">
               {batch.materia}
             </span>
           </div>
-          <ul className="mt-4 grid gap-2 font-sans text-sm text-muted-foreground sm:grid-cols-3">
-            <li className="rounded-xl border border-line bg-background p-3">40 preguntas</li>
-            <li className="rounded-xl border border-line bg-background p-3">
-              3 opciones por pregunta
-            </li>
-            <li className="rounded-xl border border-line bg-background p-3">
-              Corrección inmediata
-            </li>
-          </ul>
           <button
             type="button"
             onClick={() => void start()}
             disabled={starting}
             className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-5 py-3 font-sans text-sm font-bold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
           >
-            {starting ? "Preparando…" : "Empezar el examen"}
+            {starting ? "Preparando…" : "Empezar"}
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </button>
         </section>
@@ -220,11 +195,9 @@ function ExamenPage() {
         <section className="mt-6 rounded-2xl border border-line bg-surface p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="font-sans text-xs font-bold uppercase tracking-widest text-gold">
-              Pregunta {index + 1} de {questions.length}
+              {index + 1}/{questions.length}
             </p>
-            <p className="font-sans text-xs text-muted-foreground">
-              {answeredCount}/{questions.length} respondidas
-            </p>
+            <p className="font-sans text-xs text-muted-foreground">{answeredCount} respondidas</p>
           </div>
           <div className="mt-3 h-2 overflow-hidden rounded-full bg-accent" aria-hidden="true">
             <div
@@ -282,7 +255,7 @@ function ExamenPage() {
                 onClick={() => void finish()}
                 className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 py-2.5 font-sans text-xs font-bold text-primary-foreground hover:bg-primary/90"
               >
-                Terminar y corregir
+                Terminar
                 <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             ) : (
@@ -322,13 +295,11 @@ function ResultPanel({
   return (
     <>
       <section className="mt-6 rounded-2xl border border-gold/40 bg-gold/5 p-5 sm:p-6">
-        <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-gold">
-          Examen corregido
-        </p>
+        <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-gold">Resultado</p>
         <div className="mt-2 flex flex-wrap items-end gap-3">
           <p className="font-serif text-6xl text-foreground">{percent}%</p>
           <p className="pb-1 font-sans text-sm text-muted-foreground">
-            {attempt.score} de {attempt.total} correctas
+            {attempt.score}/{attempt.total}
           </p>
         </div>
         <p className="mt-2 max-w-xl font-serif text-lg leading-relaxed text-foreground">
@@ -340,28 +311,25 @@ function ResultPanel({
             className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 py-2.5 font-sans text-xs font-bold text-primary-foreground"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-            Repasar lo fallado
+            Repasar
           </Link>
           <Link
             to="/aprender/progreso"
             className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line px-4 py-2.5 font-sans text-xs font-bold text-foreground hover:bg-accent"
           >
-            Ver mi progreso
+            Progreso
           </Link>
           <Link
             to="/aprender/estudio"
             className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line px-4 py-2.5 font-sans text-xs font-bold text-foreground hover:bg-accent"
           >
-            Volver a estudiar
+            Estudiar
           </Link>
         </div>
       </section>
 
       <section className="mt-5">
         <h2 className="font-serif text-2xl text-foreground">Revisión</h2>
-        <p className="mt-1 font-sans text-xs text-muted-foreground">
-          Las preguntas falladas ya están en Repaso. Puedes añadir dudas aunque hayas acertado.
-        </p>
         <div className="mt-3 space-y-3">
           {questions.map((question) => {
             const answer = attempt.answers.find((item) => item.questionId === question.id);

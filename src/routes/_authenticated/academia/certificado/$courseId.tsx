@@ -87,7 +87,7 @@ function CertificatePage() {
             to="/academia/progreso"
             className="font-mono text-[11px] uppercase tracking-[0.2em] text-gold hover:underline"
           >
-            ← Mi progreso
+            ← Progreso
           </Link>
           <button
             type="button"

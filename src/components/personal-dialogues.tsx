@@ -33,7 +33,7 @@ export function PersonalDialogues({
           to="/dialogues"
           className="inline-flex items-center gap-1.5 font-mono text-xs text-gold underline-offset-4 hover:underline"
         >
-          Nuevo diálogo
+          Nuevo
           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
         </Link>
       </div>

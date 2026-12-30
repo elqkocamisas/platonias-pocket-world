@@ -1,13 +1,15 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import {
+  BookOpen,
   Building2,
   CircleUserRound,
-  GraduationCap,
+  Home,
   LibraryBig,
   MessagesSquare,
   Network,
   PanelLeftClose,
   PanelLeftOpen,
+  School,
   Search,
   ShieldCheck,
   type LucideIcon,
@@ -19,7 +21,8 @@ import { useAuth } from "@/lib/auth-context";
 import { usePlatform } from "@/lib/platform/use-platform";
 import type { PlatformRole } from "@/lib/platform/types";
 
-export type WorkspacePath = "/sources" | "/dialogues" | "/aprender" | "/semantics" | "/admin";
+export type WorkspacePath =
+  "/" | "/sources" | "/aprender" | "/academia" | "/dialogues" | "/semantics" | "/admin";
 
 export type WorkspaceNavItem = {
   to: WorkspacePath;
@@ -31,30 +34,15 @@ export type WorkspaceNavItem = {
 };
 
 export const WORKSPACE_TABS: readonly WorkspaceNavItem[] = [
-  {
-    to: "/sources",
-    label: "Biblioteca",
-    shortLabel: "Biblioteca",
-    Icon: LibraryBig,
-  },
-  {
-    to: "/dialogues",
-    label: "Tutor",
-    shortLabel: "Tutor",
-    Icon: MessagesSquare,
-  },
-  {
-    to: "/aprender",
-    label: "Aprender",
-    shortLabel: "Aprender",
-    Icon: GraduationCap,
-  },
-  {
-    to: "/semantics",
-    label: "Mapa conceptual",
-    shortLabel: "Mapa",
-    Icon: Network,
-  },
+  { to: "/", label: "Inicio", shortLabel: "Inicio", Icon: Home },
+  { to: "/sources", label: "Biblioteca", shortLabel: "Biblioteca", Icon: LibraryBig },
+  { to: "/aprender", label: "Aprender", shortLabel: "Aprender", Icon: BookOpen },
+  { to: "/academia", label: "Academia", shortLabel: "Academia", Icon: School },
+];
+
+export const WORKSPACE_SECONDARY: readonly WorkspaceNavItem[] = [
+  { to: "/dialogues", label: "Tutor", shortLabel: "Tutor", Icon: MessagesSquare },
+  { to: "/semantics", label: "Mapa", shortLabel: "Mapa", Icon: Network },
 ];
 
 export const ADMIN_TAB: WorkspaceNavItem = {
@@ -75,8 +63,19 @@ export function navigationForRole({
   return isAdmin ? [...WORKSPACE_TABS, ADMIN_TAB] : [...WORKSPACE_TABS];
 }
 
+export function secondaryNavigationForRole({
+  isAdmin,
+}: {
+  isAdmin: boolean;
+  role: PlatformRole | null;
+}): WorkspaceNavItem[] {
+  return isAdmin ? [...WORKSPACE_SECONDARY, ADMIN_TAB] : [...WORKSPACE_SECONDARY];
+}
+
 function isActive(pathname: string, to: WorkspacePath): boolean {
+  if (to === "/") return pathname === "/";
   if (to === "/sources") return pathname === "/sources";
+  if (to === "/academia") return pathname === "/academia" || pathname.startsWith("/academia/");
   if (to === "/dialogues") {
     return ["/dialogues", "/lab", "/podcast"].some(
       (path) => pathname === path || pathname.startsWith(`${path}/`),
@@ -90,9 +89,7 @@ function isActive(pathname: string, to: WorkspacePath): boolean {
       pathname.startsWith("/progress")
     );
   }
-  if (to === "/semantics") {
-    return pathname === "/semantics" || pathname === "/map";
-  }
+  if (to === "/semantics") return pathname === "/semantics" || pathname === "/map";
   return pathname === "/admin" || pathname.startsWith("/admin/");
 }
 
@@ -101,7 +98,44 @@ function useNavigation() {
   return {
     platform,
     items: navigationForRole({ isAdmin: platform.isAdmin, role: platform.role }),
+    secondary: secondaryNavigationForRole({ isAdmin: platform.isAdmin, role: platform.role }),
   };
+}
+
+function NavLink({
+  item,
+  collapsed,
+  active,
+}: {
+  item: WorkspaceNavItem;
+  collapsed: boolean;
+  active: boolean;
+}) {
+  const { to, label, Icon, search } = item;
+  return (
+    <Link
+      to={to}
+      {...(search ? { search } : {})}
+      aria-current={active ? "page" : undefined}
+      title={collapsed ? label : undefined}
+      className={`relative flex min-h-11 items-center rounded-xl font-sans text-sm font-semibold transition-colors ${
+        collapsed ? "justify-center px-0" : "gap-3 px-3"
+      } ${
+        active
+          ? "bg-secondary text-primary"
+          : "text-muted-foreground hover:bg-accent hover:text-foreground"
+      }`}
+    >
+      {active ? (
+        <span
+          className="absolute left-0 top-1/2 h-6 w-1 -translate-y-1/2 rounded-full bg-primary"
+          aria-hidden="true"
+        />
+      ) : null}
+      <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
+      <span className={collapsed ? "sr-only" : "min-w-0 truncate"}>{label}</span>
+    </Link>
+  );
 }
 
 export function WorkspaceSidebar({
@@ -114,7 +148,10 @@ export function WorkspaceSidebar({
   const { pathname } = useLocation();
   const { session } = useAuth();
   const { setCommandOpen } = useWorkspace();
-  const { platform, items } = useNavigation();
+  const { platform, items, secondary } = useNavigation();
+  const admin = secondary.find((item) => item.to === "/admin") ?? null;
+  const secondaryItems = secondary.filter((item) => item.to !== "/admin");
+  const primaryItems = items.filter((item) => item.to !== "/admin");
 
   return (
     <aside
@@ -128,11 +165,7 @@ export function WorkspaceSidebar({
           collapsed ? "justify-center px-2" : "px-5"
         }`}
       >
-        <Link
-          to="/"
-          aria-label="Lagrange Academia, inicio"
-          className="flex min-w-0 items-center gap-2.5"
-        >
+        <Link to="/" aria-label="Lagrange, inicio" className="flex min-w-0 items-center gap-2.5">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary font-serif text-2xl leading-none text-primary-foreground">
             λ
           </span>
@@ -140,60 +173,45 @@ export function WorkspaceSidebar({
             <span className="block font-serif text-[26px] font-semibold leading-none tracking-[-0.02em] text-foreground">
               lagrange
             </span>
-            <span className="mt-1 block font-sans text-[9px] font-bold uppercase tracking-[0.24em] text-muted-foreground">
-              academia
-            </span>
           </span>
         </Link>
       </div>
 
       <nav className="flex-1 overflow-y-auto p-3">
-        <p
-          className={`px-3 pb-2 font-mono text-[9px] uppercase tracking-[0.22em] text-muted-foreground ${
-            collapsed ? "sr-only" : ""
-          }`}
-        >
-          Tu espacio
-        </p>
         <ul className="space-y-1">
-          {items.map(({ to, label, shortLabel, Icon, search }) => {
-            const active = isActive(pathname, to);
-            return (
-              <li key={to}>
-                <Link
-                  to={to}
-                  {...(search ? { search } : {})}
-                  aria-current={active ? "page" : undefined}
-                  title={collapsed ? label : undefined}
-                  className={`relative flex min-h-11 items-center rounded-xl font-sans text-sm font-semibold transition-colors ${
-                    collapsed ? "justify-center px-0" : "gap-3 px-3"
-                  } ${
-                    active
-                      ? "bg-secondary text-primary"
-                      : "text-muted-foreground hover:bg-accent hover:text-foreground"
-                  }`}
-                >
-                  {active ? (
-                    <span
-                      className="absolute left-0 top-1/2 h-6 w-1 -translate-y-1/2 rounded-full bg-primary"
-                      aria-hidden="true"
-                    />
-                  ) : null}
-                  <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
-                  <span className={collapsed ? "sr-only" : "min-w-0 truncate"}>{label}</span>
-                </Link>
-              </li>
-            );
-          })}
+          {primaryItems.map((item) => (
+            <li key={item.to}>
+              <NavLink item={item} collapsed={collapsed} active={isActive(pathname, item.to)} />
+            </li>
+          ))}
         </ul>
+
+        {secondaryItems.length > 0 ? (
+          <>
+            <p
+              className={`px-3 pb-2 pt-6 font-mono text-[9px] uppercase tracking-[0.22em] text-muted-foreground ${
+                collapsed ? "sr-only" : ""
+              }`}
+            >
+              Más
+            </p>
+            <ul className="space-y-1">
+              {secondaryItems.map((item) => (
+                <li key={item.to}>
+                  <NavLink item={item} collapsed={collapsed} active={isActive(pathname, item.to)} />
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : null}
       </nav>
 
       <div className="space-y-2 border-t border-line p-3">
         {collapsed ? (
           <Link
             to="/account"
-            title={platform.tenant?.name ?? "Mi centro"}
-            aria-label={platform.tenant?.name ?? "Mi centro"}
+            title={platform.tenant?.name ?? "Cuenta"}
+            aria-label={platform.tenant?.name ?? "Cuenta"}
             className="flex min-h-11 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
           >
             <Building2 className="h-5 w-5 text-gold" aria-hidden="true" />
@@ -201,11 +219,6 @@ export function WorkspaceSidebar({
         ) : (
           <div className="px-1">
             <PlatformTenantChip />
-            {!platform.tenant && platform.ready ? (
-              <p className="mt-1 px-1 font-sans text-[11px] leading-relaxed text-muted-foreground">
-                Sin centro asignado
-              </p>
-            ) : null}
           </div>
         )}
 
@@ -213,7 +226,7 @@ export function WorkspaceSidebar({
           type="button"
           onClick={() => setCommandOpen(true)}
           title={collapsed ? "Buscar" : undefined}
-          aria-label="Buscar o ir a una sección"
+          aria-label="Buscar"
           className={`flex min-h-11 w-full items-center rounded-xl font-sans text-sm font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground ${
             collapsed ? "justify-center px-0" : "gap-3 px-3"
           }`}
@@ -229,16 +242,20 @@ export function WorkspaceSidebar({
 
         <Link
           to="/account"
-          title={collapsed ? "Mi espacio" : undefined}
+          title={collapsed ? "Cuenta" : undefined}
           className={`flex min-h-11 items-center rounded-xl font-sans text-sm font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground ${
             collapsed ? "justify-center px-0" : "gap-3 px-3"
           }`}
         >
           <CircleUserRound className="h-5 w-5 shrink-0" aria-hidden="true" />
           <span className={collapsed ? "sr-only" : "min-w-0 truncate"}>
-            {session ? "Mi espacio" : "Entrar"}
+            {session ? "Cuenta" : "Entrar"}
           </span>
         </Link>
+
+        {admin ? (
+          <NavLink item={admin} collapsed={collapsed} active={isActive(pathname, admin.to)} />
+        ) : null}
 
         <button
           type="button"
@@ -253,7 +270,7 @@ export function WorkspaceSidebar({
             <PanelLeftClose className="h-4 w-4" aria-hidden="true" />
           )}
           <span className={collapsed ? "sr-only" : "ml-2 font-sans text-xs font-semibold"}>
-            {collapsed ? "Expandir" : "Contraer menú"}
+            {collapsed ? "Expandir" : "Contraer"}
           </span>
         </button>
       </div>
@@ -263,7 +280,6 @@ export function WorkspaceSidebar({
 
 export function WorkspaceBottomNav() {
   const { pathname } = useLocation();
-  const { items } = useNavigation();
 
   return (
     <nav
@@ -271,7 +287,7 @@ export function WorkspaceBottomNav() {
       className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 backdrop-blur lg:hidden"
     >
       <ul className="mx-auto flex max-w-2xl">
-        {items.map(({ to, label, shortLabel, Icon, search }) => {
+        {WORKSPACE_TABS.map(({ to, label, shortLabel, Icon, search }) => {
           const active = isActive(pathname, to);
           return (
             <li key={to} className="min-w-0 flex-1">

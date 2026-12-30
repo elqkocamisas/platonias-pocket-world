@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { ChevronDown, Database, Headphones, LibraryBig, Lock, Search } from "lucide-react";
+import { ChevronDown, Database, Headphones, LibraryBig, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -88,11 +88,7 @@ function Biblioteca() {
       <section className="pt-6 sm:pt-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
-            <p className="font-mono text-[11px] uppercase tracking-widest text-gold">Biblioteca</p>
-            <h1 className="mt-2 font-serif text-4xl text-foreground sm:text-5xl">Tus fuentes</h1>
-            <p className="mt-2 max-w-xl font-serif text-base leading-relaxed text-muted-foreground">
-              Sube tus apuntes una vez. El tutor los citará y el estudio sacará preguntas de ellos.
-            </p>
+            <h1 className="font-serif text-4xl text-foreground sm:text-5xl">Biblioteca</h1>
           </div>
           <Link
             to="/sources"
@@ -104,15 +100,6 @@ function Biblioteca() {
           </Link>
         </div>
         <LibraryTabs current={vista === "audio" ? "audio" : "lista"} />
-      </section>
-
-      <section className="mt-4 flex items-start gap-2 rounded-xl border border-gold/25 bg-gold/5 p-3 font-sans text-xs leading-relaxed text-gold">
-        <Lock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-        <p>
-          {platform.ready && platform.tenant
-            ? `Tus fuentes se guardan en ${platform.tenant.name}. El administrador revisa el análisis antes de publicarlo.`
-            : "Tus fuentes se preparan en este dispositivo. Nada se envía a un servidor."}
-        </p>
       </section>
 
       <section className="mt-4 grid grid-cols-3 gap-3" aria-label="Resumen de la biblioteca">
@@ -146,89 +133,72 @@ function Biblioteca() {
             id="anadir"
             className="mt-6 scroll-mt-24 rounded-2xl border border-line bg-surface p-4 sm:p-6"
           >
-            <div className="flex items-start gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-gold/25 bg-gold/10">
-                <Database className="h-5 w-5 text-gold" aria-hidden="true" />
-              </span>
-              <div>
-                <h2 className="font-serif text-2xl text-foreground">Añadir una fuente</h2>
-                <p className="mt-1 font-sans text-sm text-muted-foreground">
-                  PDF, texto, Markdown, CSV, JSON o HTML. También puedes arrastrarlo.
-                </p>
-              </div>
-            </div>
+            <h2 className="flex items-center gap-2 font-serif text-2xl text-foreground">
+              <Database className="h-5 w-5 text-gold" aria-hidden="true" />
+              Subir
+            </h2>
             <div className="mt-4">
               <SourceUploader corpus={corpus} />
             </div>
           </section>
 
-          <section className="mt-6">
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <div>
-                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-gold">Centro</p>
-                <h2 className="mt-1 font-serif text-2xl text-foreground">Fuentes del centro</h2>
-                <p className="mt-1 font-sans text-sm text-muted-foreground">
-                  Consulta el estado y abre el historial de cada documento.
-                </p>
+          {platform.ready && platform.tenant ? (
+            <section className="mt-6">
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <h2 className="font-serif text-2xl text-foreground">Centro</h2>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 font-sans text-[11px] font-semibold text-muted-foreground">
+                  <LibraryBig className="h-3.5 w-3.5 text-gold" aria-hidden="true" />
+                  {corpus.documents.length}
+                </span>
               </div>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 font-sans text-[11px] font-semibold text-muted-foreground">
-                <LibraryBig className="h-3.5 w-3.5 text-gold" aria-hidden="true" />
-                {corpus.documents.length} en este dispositivo
-              </span>
-            </div>
 
-            <div
-              role="group"
-              aria-label="Filtrar fuentes por estado"
-              className="mt-3 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-            >
-              {SOURCE_FILTERS.map((filter) => (
-                <button
-                  key={filter.id}
-                  type="button"
-                  aria-pressed={sourceFilter === filter.id}
-                  onClick={() => setSourceFilter(filter.id)}
-                  className={`min-h-11 shrink-0 rounded-full border px-4 py-2 font-sans text-xs font-bold transition-colors ${
-                    sourceFilter === filter.id
-                      ? "border-primary bg-primary text-primary-foreground"
-                      : "border-line bg-surface text-muted-foreground hover:bg-accent hover:text-foreground"
-                  }`}
-                >
-                  {filter.label}
-                </button>
-              ))}
-            </div>
+              <div
+                role="group"
+                aria-label="Filtrar fuentes por estado"
+                className="mt-3 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              >
+                {SOURCE_FILTERS.map((filter) => (
+                  <button
+                    key={filter.id}
+                    type="button"
+                    aria-pressed={sourceFilter === filter.id}
+                    onClick={() => setSourceFilter(filter.id)}
+                    className={`min-h-11 shrink-0 rounded-full border px-4 py-2 font-sans text-xs font-bold transition-colors ${
+                      sourceFilter === filter.id
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-line bg-surface text-muted-foreground hover:bg-accent hover:text-foreground"
+                    }`}
+                  >
+                    {filter.label}
+                  </button>
+                ))}
+              </div>
 
-            <div className="mt-3">
-              <PlatformSourceList
-                filter={sourceFilter}
-                onClearFilter={() => setSourceFilter("all")}
-              />
-            </div>
-          </section>
+              <div className="mt-3">
+                <PlatformSourceList
+                  filter={sourceFilter}
+                  onClearFilter={() => setSourceFilter("all")}
+                />
+              </div>
+            </section>
+          ) : null}
 
           <details
             className="mt-6 rounded-2xl border border-line bg-surface"
             open={corpus.documents.length > 0}
           >
             <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 p-4">
-              <span>
-                <span className="block font-serif text-xl text-foreground">
-                  En este dispositivo
-                </span>
-                <span className="mt-0.5 block font-sans text-xs text-muted-foreground">
-                  {corpus.documents.length === 0
-                    ? "Sin fuentes locales todavía"
-                    : `${corpus.documents.length} ${
-                        corpus.documents.length === 1 ? "fuente guardada" : "fuentes guardadas"
-                      } para el tutor y el estudio`}
+              <span className="font-serif text-xl text-foreground">
+                En este dispositivo
+                <span className="ml-2 font-sans text-xs font-semibold text-muted-foreground">
+                  {corpus.documents.length}
                 </span>
               </span>
               <ChevronDown className="h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
             </summary>
             <div className="border-t border-line p-4">
               {corpus.loading ? (
-                <p className="font-serif text-sm text-muted-foreground">Cargando tus fuentes…</p>
+                <p className="font-sans text-sm text-muted-foreground">Cargando…</p>
               ) : (
                 <CorpusList
                   documents={corpus.documents}
@@ -242,14 +212,9 @@ function Biblioteca() {
 
           <details className="mt-4 rounded-2xl border border-line bg-surface">
             <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 p-4">
-              <span>
-                <span className="flex items-center gap-2 font-serif text-xl text-foreground">
-                  <Search className="h-4 w-4 text-gold" aria-hidden="true" />
-                  Buscar en tus fuentes
-                </span>
-                <span className="mt-0.5 block font-sans text-xs text-muted-foreground">
-                  Comprueba qué pasajes encuentra el tutor antes de preguntar.
-                </span>
+              <span className="flex items-center gap-2 font-serif text-xl text-foreground">
+                <Search className="h-4 w-4 text-gold" aria-hidden="true" />
+                Buscar
               </span>
               <ChevronDown className="h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
             </summary>

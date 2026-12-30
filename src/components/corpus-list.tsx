@@ -36,7 +36,7 @@ export function CorpusList({ documents, onToggle, onRemove, onClear }: Props) {
   if (documents.length === 0) {
     return (
       <p className="rounded-lg border border-line bg-background p-4 font-serif text-sm text-muted-foreground">
-        Todavía no hay fuentes. Sube un texto para empezar.
+        Sin fuentes
       </p>
     );
   }

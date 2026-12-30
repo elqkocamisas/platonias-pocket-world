@@ -235,16 +235,7 @@ function SemanticsPage() {
       <section className="pt-6 sm:pt-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
-            <p className="font-mono text-[11px] uppercase tracking-widest text-gold">
-              Mapa conceptual
-            </p>
-            <h1 className="mt-2 font-serif text-4xl text-foreground sm:text-5xl">
-              Cómo se conectan las ideas
-            </h1>
-            <p className="mt-2 max-w-2xl font-serif text-base leading-relaxed text-muted-foreground">
-              Explora los conceptos de una fuente y abre cada uno para leer su definición y la cita
-              que lo sostiene.
-            </p>
+            <h1 className="font-serif text-4xl text-foreground sm:text-5xl">Mapa</h1>
           </div>
           <EngineBadge documentId={document?.id ?? null} />
         </div>
@@ -256,16 +247,10 @@ function SemanticsPage() {
           <div className="min-w-0">
             <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-gold">Fuente</p>
             <h2 className="mt-1 truncate font-serif text-2xl text-foreground">
-              {document?.name ?? "Sin fuente seleccionada"}
+              {document?.name ?? "Sin fuente"}
             </h2>
-            <p className="mt-1 font-sans text-xs leading-relaxed text-muted-foreground">
-              {semantic.data.concepts.length === 0
-                ? "Todavía no hay conceptos preparados para esta fuente."
-                : `${semantic.data.concepts.length} ${
-                    semantic.data.concepts.length === 1 ? "concepto" : "conceptos"
-                  } y ${semantic.data.questions.length} ${
-                    semantic.data.questions.length === 1 ? "pregunta" : "preguntas"
-                  } preparadas.`}
+            <p className="mt-1 font-sans text-xs text-muted-foreground">
+              {semantic.data.concepts.length} · {semantic.data.questions.length}
             </p>
           </div>
           <div
@@ -309,14 +294,13 @@ function SemanticsPage() {
             compact
             className="mt-4"
             icon={Network}
-            title="Todavía no hay una fuente"
-            description="Sube un texto para preparar sus conceptos y ver cómo se conectan."
+            title="Sin fuente"
             action={
               <Link
                 to="/sources"
                 className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-5 py-3 font-sans text-sm font-bold text-primary-foreground hover:bg-primary/90"
               >
-                Ir a la biblioteca
+                Biblioteca
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             }
@@ -326,14 +310,13 @@ function SemanticsPage() {
             compact
             className="mt-4"
             icon={Network}
-            title="Aún no hay conceptos"
-            description="Prepara el análisis de esta fuente para extraer conceptos y relaciones."
+            title="Sin conceptos"
             action={
               <a
                 href="#analisis"
                 className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-5 py-3 font-sans text-sm font-bold text-primary-foreground hover:bg-primary/90"
               >
-                Preparar análisis
+                Analizar
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </a>
             }
@@ -353,7 +336,6 @@ function SemanticsPage() {
             <span className="h-px w-5 bg-gold/60" aria-hidden="true" />
             Relación declarada
           </span>
-          <span>Toca un concepto para ver su ficha.</span>
         </div>
       </section>
 
@@ -363,22 +345,12 @@ function SemanticsPage() {
         open={semantic.data.concepts.length === 0}
       >
         <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 p-4">
-          <span>
-            <span className="block font-serif text-xl text-foreground">
-              Preparar o actualizar el análisis
-            </span>
-            <span className="mt-0.5 block font-sans text-xs text-muted-foreground">
-              Opciones avanzadas para dividir la fuente y extraer conceptos.
-            </span>
-          </span>
+          <span className="font-serif text-xl text-foreground">Análisis</span>
           <ChevronDown className="h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
         </summary>
         <div className="border-t border-line p-4 sm:p-5">
           <section className="mt-6 rounded-xl border border-line bg-surface p-4">
-            <h2 className="font-serif text-xl text-foreground">Fuentes del centro</h2>
-            <p className="mt-1 font-sans text-xs leading-relaxed text-muted-foreground">
-              Consulta qué fuentes están guardadas y en qué punto está su preparación.
-            </p>
+            <h2 className="font-serif text-xl text-foreground">Centro</h2>
             <div className="mt-4">
               <PlatformSourceList compact />
             </div>
@@ -391,15 +363,12 @@ function SemanticsPage() {
             </section>
           ) : !document ? (
             <section className="mt-8 rounded-xl border border-line bg-surface p-6 text-center">
-              <h2 className="font-serif text-2xl text-foreground">No hay fuentes activas</h2>
-              <p className="mx-auto mt-2 max-w-md font-serif text-base text-muted-foreground">
-                Sube un texto para poder seccionarlo y procesarlo.
-              </p>
+              <h2 className="font-serif text-2xl text-foreground">Sin fuentes</h2>
               <Link
                 to="/sources"
                 className="mt-5 inline-flex rounded-md bg-primary px-5 py-3 font-serif text-lg text-primary-foreground"
               >
-                Ir a Fuentes
+                Biblioteca
               </Link>
             </section>
           ) : (
@@ -449,7 +418,7 @@ function SemanticsPage() {
                 </dl>
 
                 <p className="mt-3 font-mono text-[10px] leading-relaxed text-muted-foreground">
-                  {`Se harán unas ${estimate.conceptCalls} consultas de conceptos y ${estimate.questionCalls} de preguntas en la primera parte. El resto se prepara bajo demanda.`}
+                  {`${estimate.conceptCalls} + ${estimate.questionCalls} consultas`}
                 </p>
 
                 {blockedReason ? (

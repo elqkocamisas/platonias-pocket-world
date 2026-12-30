@@ -148,7 +148,7 @@ function EstudioPage() {
         conceptTags: conceptTagsFor(texto),
       });
       if (saved.readyBatchId) {
-        toast.success("Tu examen está listo. Cuando quieras, haz el test de 40 preguntas.");
+        toast.success("Examen listo.");
       }
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "No se pudo guardar el intercambio.");
@@ -160,15 +160,7 @@ function EstudioPage() {
   return (
     <SiteShell>
       <section className="pt-6 sm:pt-8">
-        <span className="inline-block rounded-full border border-gold/30 bg-gold/10 px-3 py-1 font-sans text-[11px] font-bold uppercase tracking-widest text-gold">
-          Aprender · Estudio
-        </span>
-        <h1 className="mt-3 font-serif text-4xl text-foreground sm:text-5xl">
-          Conversa con tus fuentes
-        </h1>
-        <p className="mt-2 max-w-xl font-serif text-base leading-relaxed text-muted-foreground">
-          Haz preguntas sobre tus apuntes. Cada intercambio cuenta para tu próximo examen.
-        </p>
+        <h1 className="font-serif text-4xl text-foreground sm:text-5xl">Estudio</h1>
         <LearningTabs current="estudio" />
       </section>
 
@@ -186,35 +178,20 @@ function EstudioPage() {
         <LoadingState className="mt-6" label="Cargando tus fuentes…" rows={2} />
       ) : !hasSources ? (
         <div className="mt-6">
-          <EmptyState
-            icon={BookOpen}
-            title="Primero necesitas una fuente"
-            description="Sube un PDF, un texto o tus apuntes. El estudio se apoya siempre en tu material."
-          />
+          <EmptyState icon={BookOpen} title="Sin fuente" />
           <div className="mt-3">
             <SourceUploader corpus={corpus} />
           </div>
-          <Link
-            to="/sources"
-            className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl border border-line px-4 py-2.5 font-sans text-xs font-bold text-foreground hover:bg-accent"
-          >
-            Ir a la biblioteca <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </Link>
         </div>
       ) : (
         <>
           <section className="mt-6 rounded-2xl border border-line bg-surface p-4 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="min-w-0">
-                <h2 className="flex items-center gap-2 font-serif text-xl text-foreground">
-                  <MessageCircle className="h-4 w-4 text-gold" aria-hidden="true" />
-                  {activeDocument?.name}
+                <h2 className="flex items-center gap-2 truncate font-serif text-xl text-foreground">
+                  <MessageCircle className="h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
+                  <span className="truncate">{activeDocument?.name}</span>
                 </h2>
-                <p className="mt-1 font-sans text-xs text-muted-foreground">
-                  {sourcesEnabled
-                    ? "El tutor buscará en tus pasajes y citará la fuente."
-                    : "Las fuentes están desactivadas: las respuestas serán generales."}
-                </p>
               </div>
               <span className="rounded-full border border-gold/30 bg-gold/10 px-3 py-1 font-sans text-[11px] font-bold text-gold">
                 {turnsInBatch}/40
@@ -245,7 +222,7 @@ function EstudioPage() {
                 <div className="rounded-xl border border-dashed border-line bg-background p-4">
                   <p className="flex items-center gap-2 font-serif text-lg text-foreground">
                     <Sparkles className="h-4 w-4 text-gold" aria-hidden="true" />
-                    Empieza con una pregunta sencilla
+                    Pregunta
                   </p>
                   <div className="mt-3 flex flex-wrap gap-2">
                     {SUGGESTIONS.map((suggestion) => (
@@ -324,16 +301,13 @@ function EstudioPage() {
           </section>
 
           {ready ? (
-            <section className="mt-4 rounded-2xl border border-gold/40 bg-gold/5 p-5">
-              <p className="font-serif text-2xl text-foreground">Tu examen está listo</p>
-              <p className="mt-1 font-sans text-sm text-muted-foreground">
-                Has completado 40 intercambios. El test tiene 40 preguntas y 3 opciones.
-              </p>
+            <section className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gold/40 bg-gold/5 p-4">
+              <p className="font-serif text-2xl text-foreground">Examen listo</p>
               <Link
                 to="/aprender/examen"
-                className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 py-2.5 font-sans text-xs font-bold text-primary-foreground"
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 py-2.5 font-sans text-xs font-bold text-primary-foreground"
               >
-                Hacer el examen <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                Empezar <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             </section>
           ) : null}

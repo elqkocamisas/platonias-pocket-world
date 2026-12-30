@@ -5,7 +5,7 @@ const TABS = [
   { id: "estudio", label: "Estudio", to: "/aprender/estudio", Icon: MessageCircle },
   { id: "examen", label: "Examen", to: "/aprender/examen", Icon: ListChecks },
   { id: "repaso", label: "Repaso", to: "/aprender/repaso", Icon: RotateCcw },
-  { id: "progreso", label: "Mi progreso", to: "/aprender/progreso", Icon: ChartNoAxesCombined },
+  { id: "progreso", label: "Progreso", to: "/aprender/progreso", Icon: ChartNoAxesCombined },
 ] as const;
 
 export function LearningTabs({ current }: { current: (typeof TABS)[number]["id"] }) {

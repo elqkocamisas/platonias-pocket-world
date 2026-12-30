@@ -1,14 +1,9 @@
 import { useNavigate } from "@tanstack/react-router";
 import {
-  AudioLines,
-  Brain,
+  BookOpen,
   CalendarClock,
-  ChartNoAxesCombined,
   FilePlus2,
-  FlaskConical,
   GraduationCap,
-  Headphones,
-  Home,
   ListChecks,
   MessagesSquare,
   Network,
@@ -26,149 +21,35 @@ import {
   CommandList,
   CommandShortcut,
 } from "@/components/ui/command";
-import { navigationForRole } from "@/components/workspace-nav";
+import { navigationForRole, secondaryNavigationForRole } from "@/components/workspace-nav";
 import { useWorkspace } from "@/components/workspace/workspace-context";
 import { usePlatform } from "@/lib/platform/use-platform";
 
 type CommandAction = {
   id: string;
   label: string;
-  hint: string;
-  Icon: typeof Home;
+  Icon: typeof BookOpen;
   to: string;
   search?: { vista?: "audio"; seccion?: string };
   hash?: string;
 };
 
 const ACTIONS: readonly CommandAction[] = [
-  {
-    id: "subir",
-    label: "Añadir una fuente",
-    hint: "Biblioteca · lista",
-    Icon: FilePlus2,
-    to: "/sources",
-  },
-  {
-    id: "audio",
-    label: "Escuchar una fuente",
-    hint: "Biblioteca · audio",
-    Icon: AudioLines,
-    to: "/sources",
-    search: { vista: "audio" },
-  },
-  {
-    id: "mapa",
-    label: "Abrir el mapa de debate",
-    hint: "Biblioteca · mapa",
-    Icon: Network,
-    to: "/map",
-  },
-  {
-    id: "aprender",
-    label: "Abrir Aprender",
-    hint: "Tu recorrido de aprendizaje",
-    Icon: GraduationCap,
-    to: "/aprender",
-  },
-  {
-    id: "examen",
-    label: "Hacer el examen",
-    hint: "Aprender · examen",
-    Icon: ListChecks,
-    to: "/aprender/examen",
-  },
-  {
-    id: "repaso-aprender",
-    label: "Repasar lo fallado",
-    hint: "Aprender · repaso",
-    Icon: CalendarClock,
-    to: "/aprender/repaso",
-  },
-  {
-    id: "progreso-aprender",
-    label: "Ver mi progreso",
-    hint: "Aprender · progreso",
-    Icon: ChartNoAxesCombined,
-    to: "/aprender/progreso",
-  },
-  {
-    id: "practicar",
-    label: "Practicar una pregunta",
-    hint: "Estudio avanzado",
-    Icon: ListChecks,
-    to: "/study",
-  },
-  {
-    id: "dialogo",
-    label: "Iniciar un diálogo",
-    hint: "Tutor · diálogo",
-    Icon: MessagesSquare,
-    to: "/dialogues",
-  },
-  {
-    id: "laboratorio",
-    label: "Abrir el laboratorio",
-    hint: "Tutor · laboratorio",
-    Icon: FlaskConical,
-    to: "/lab",
-  },
-  {
-    id: "podcast",
-    label: "Escuchar el podcast",
-    hint: "Tutor · podcast",
-    Icon: Headphones,
-    to: "/podcast",
-  },
-  {
-    id: "cursos",
-    label: "Ver cursos",
-    hint: "Academia",
-    Icon: GraduationCap,
-    to: "/academia",
-  },
+  { id: "subir", label: "Subir fuente", Icon: FilePlus2, to: "/sources" },
+  { id: "estudiar", label: "Estudiar", Icon: MessagesSquare, to: "/aprender/estudio" },
+  { id: "examen", label: "Examen", Icon: ListChecks, to: "/aprender/examen" },
+  { id: "repaso", label: "Repaso", Icon: CalendarClock, to: "/aprender/repaso" },
+  { id: "tutor", label: "Tutor", Icon: MessagesSquare, to: "/dialogues" },
+  { id: "mapa", label: "Mapa", Icon: Network, to: "/semantics" },
+  { id: "academia", label: "Academia", Icon: GraduationCap, to: "/academia" },
 ];
 
-const DRAWER_ACTIONS: readonly CommandAction[] = [
+const ACCOUNT_ACTIONS: readonly CommandAction[] = [
+  { id: "cuenta", label: "Cuenta", Icon: UserRound, to: "/account" },
+  { id: "ajustes", label: "Seguridad", Icon: Settings, to: "/account", hash: "seguridad" },
   {
-    id: "cuenta",
-    label: "Mi espacio",
-    hint: "Perfil, fuentes y datos",
-    Icon: UserRound,
-    to: "/account",
-  },
-  {
-    id: "ajustes",
-    label: "Ajustes y privacidad",
-    hint: "Seguridad y datos",
-    Icon: Settings,
-    to: "/account",
-    hash: "seguridad",
-  },
-  {
-    id: "semantica",
-    label: "Mapa conceptual",
-    hint: "Conceptos, relaciones y citas",
-    Icon: Brain,
-    to: "/semantics",
-  },
-  {
-    id: "progreso",
-    label: "Repaso",
-    hint: "Lo que toca repasar",
-    Icon: CalendarClock,
-    to: "/progress",
-  },
-  {
-    id: "actividad",
-    label: "Ver progreso y actividad",
-    hint: "Panel de repaso",
-    Icon: ChartNoAxesCombined,
-    to: "/progress",
-  },
-  {
-    id: "auditoria",
-    label: "Revisión de fuentes",
-    hint: "Fuentes que esperan aprobación",
+    id: "administracion",
+    label: "Administración",
     Icon: ShieldCheck,
     to: "/admin",
     search: { seccion: "auditoria" },
@@ -176,10 +57,14 @@ const DRAWER_ACTIONS: readonly CommandAction[] = [
 ];
 
 export function WorkspaceCommand() {
-  const { commandOpen, setCommandOpen, setDrawerOpen } = useWorkspace();
+  const { commandOpen, setCommandOpen } = useWorkspace();
   const platform = usePlatform();
   const navigate = useNavigate();
-  const navItems = navigationForRole({ isAdmin: platform.isAdmin, role: platform.role });
+  const primary = navigationForRole({ isAdmin: platform.isAdmin, role: platform.role });
+  const secondary = secondaryNavigationForRole({
+    isAdmin: platform.isAdmin,
+    role: platform.role,
+  }).filter((item) => item.to !== "/admin");
 
   const go = (action: CommandAction) => {
     setCommandOpen(false);
@@ -192,11 +77,11 @@ export function WorkspaceCommand() {
 
   return (
     <CommandDialog open={commandOpen} onOpenChange={setCommandOpen}>
-      <CommandInput placeholder="Busca una sección o una acción…" />
+      <CommandInput placeholder="Buscar" />
       <CommandList>
-        <CommandEmpty>No hay acciones con ese nombre.</CommandEmpty>
+        <CommandEmpty>Sin resultados</CommandEmpty>
         <CommandGroup heading="Ir a">
-          {navItems.map((item) => (
+          {[...primary, ...secondary].map((item) => (
             <CommandItem
               key={item.to}
               value={`${item.label} ${item.shortLabel}`}
@@ -210,58 +95,29 @@ export function WorkspaceCommand() {
             >
               <item.Icon aria-hidden="true" />
               <span>{item.label}</span>
-              <span className="ml-auto truncate font-mono text-[10px] text-muted-foreground">
-                {item.to === "/semantics"
-                  ? "Conceptos y citas"
-                  : item.to === "/admin"
-                    ? "Centros y revisión"
-                    : ""}
-              </span>
             </CommandItem>
           ))}
         </CommandGroup>
-        <CommandGroup heading="Acciones rápidas">
+        <CommandGroup heading="Acciones">
           {ACTIONS.map((action) => (
-            <CommandItem
-              key={action.id}
-              value={`${action.label} ${action.hint}`}
-              onSelect={() => go(action)}
-            >
+            <CommandItem key={action.id} value={action.label} onSelect={() => go(action)}>
               <action.Icon aria-hidden="true" />
               <span>{action.label}</span>
-              <span className="ml-auto truncate font-mono text-[10px] text-muted-foreground">
-                {action.hint}
-              </span>
             </CommandItem>
           ))}
         </CommandGroup>
-        <CommandGroup heading="Tu espacio">
-          {DRAWER_ACTIONS.filter((action) => action.id !== "auditoria" || platform.isAdmin).map(
-            (action) => (
-              <CommandItem
-                key={action.id}
-                value={`${action.label} ${action.hint}`}
-                onSelect={() => {
-                  if (action.id === "cuenta") {
-                    setDrawerOpen(true);
-                    setCommandOpen(false);
-                    return;
-                  }
-                  go(action);
-                }}
-              >
-                <action.Icon aria-hidden="true" />
-                <span>{action.label}</span>
-                <span className="ml-auto truncate font-mono text-[10px] text-muted-foreground">
-                  {action.hint}
-                </span>
-              </CommandItem>
-            ),
-          )}
+        <CommandGroup heading="Cuenta">
+          {ACCOUNT_ACTIONS.filter(
+            (action) => action.id !== "administracion" || platform.isAdmin,
+          ).map((action) => (
+            <CommandItem key={action.id} value={action.label} onSelect={() => go(action)}>
+              <action.Icon aria-hidden="true" />
+              <span>{action.label}</span>
+            </CommandItem>
+          ))}
         </CommandGroup>
       </CommandList>
-      <div className="flex items-center justify-between border-t px-3 py-2 font-mono text-[10px] text-muted-foreground">
-        <span>Escribe para buscar o empezar una tarea.</span>
+      <div className="flex items-center justify-end border-t px-3 py-2 font-mono text-[10px] text-muted-foreground">
         <CommandShortcut>⌘K</CommandShortcut>
       </div>
     </CommandDialog>

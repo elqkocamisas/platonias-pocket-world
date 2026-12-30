@@ -164,15 +164,7 @@ function DialoguesPage() {
   return (
     <SiteShell>
       <section className="pt-6 sm:pt-8">
-        <span className="inline-block rounded-full border border-gold/30 bg-gold/10 px-3 py-1 font-sans text-[11px] font-bold uppercase tracking-widest text-gold">
-          Tutor
-        </span>
-        <h1 className="mt-3 font-serif text-4xl text-foreground sm:text-5xl">
-          Pregunta a tus fuentes
-        </h1>
-        <p className="mt-2 max-w-xl font-serif text-base leading-relaxed text-muted-foreground">
-          Escribe una idea o una duda. El tutor buscará en tus apuntes y te responderá con citas.
-        </p>
+        <h1 className="font-serif text-4xl text-foreground sm:text-5xl">Tutor</h1>
         <div className="flex justify-start">
           <TutorTabs current="dialogo" />
         </div>
@@ -183,11 +175,8 @@ function DialoguesPage() {
           <div>
             <h2 className="flex items-center gap-2 font-serif text-xl text-foreground">
               <Database className="h-4 w-4 text-gold" aria-hidden="true" />
-              Fuentes para esta conversación
+              Fuentes
             </h2>
-            <p className="mt-1 font-sans text-xs leading-relaxed text-muted-foreground">
-              Elige qué documentos puede consultar el tutor.
-            </p>
           </div>
           {hasSources ? (
             <button
@@ -209,7 +198,7 @@ function DialoguesPage() {
                   }`}
                 />
               </span>
-              {usarFuentes ? "Buscar en mis fuentes" : "Preguntas generales"}
+              {usarFuentes ? "Fuentes" : "General"}
             </button>
           ) : null}
         </div>
@@ -247,12 +236,7 @@ function DialoguesPage() {
           </>
         ) : (
           <div className="mt-3">
-            <EmptyState
-              compact
-              icon={Database}
-              title="Todavía no hay fuentes"
-              description="Sube un texto para que el tutor pueda citarlo."
-            />
+            <EmptyState compact icon={Database} title="Sin fuentes" />
             <div className="mt-3">
               <SourceUploader corpus={corpus} compact />
             </div>
@@ -264,23 +248,18 @@ function DialoguesPage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="flex items-center gap-2 font-serif text-2xl text-foreground">
             <MessageCircle className="h-5 w-5 text-gold" aria-hidden="true" />
-            Conversación
+            Chat
           </h2>
           {turnos.length > 0 ? (
             <p className="font-sans text-xs font-semibold text-muted-foreground">
-              {turnos.filter((turno) => turno.autor === "tu").length} preguntas
+              {turnos.filter((turno) => turno.autor === "tu").length}
             </p>
           ) : null}
         </div>
 
         {turnos.length === 0 && !thinking ? (
           <div className="mt-4">
-            <EmptyState
-              compact
-              icon={Sparkles}
-              title="Empieza con una pregunta"
-              description="Puedes escribir la tuya o probar una de estas ideas."
-            />
+            <EmptyState compact icon={Sparkles} title="Empieza" />
             <div className="mt-3 flex flex-wrap gap-2">
               {SUGGESTIONS.map((suggestion) => (
                 <button
@@ -378,7 +357,7 @@ function DialoguesPage() {
                 }
               }}
               disabled={thinking}
-              placeholder={sourcesEnabled ? "Escribe una idea o una duda…" : "Escribe tu pregunta…"}
+              placeholder="Pregunta…"
               className="min-h-11 min-w-0 flex-1 rounded-xl border border-input bg-background px-3 py-2.5 font-serif text-base text-foreground outline-none placeholder:text-muted-foreground focus:border-gold/50 disabled:opacity-60"
             />
             <button
@@ -391,7 +370,7 @@ function DialoguesPage() {
               ) : (
                 <MessageCircle className="h-4 w-4" aria-hidden="true" />
               )}
-              {thinking ? "Buscando…" : turnos.length === 0 ? "Comenzar" : "Preguntar"}
+              {thinking ? "Buscando…" : "Enviar"}
             </button>
           </div>
         </form>
@@ -404,7 +383,7 @@ function DialoguesPage() {
             className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-gold/30 px-3 py-2 font-sans text-xs font-bold text-gold transition-colors hover:bg-gold/10 disabled:cursor-not-allowed disabled:opacity-40"
           >
             <Save className="h-3.5 w-3.5" aria-hidden="true" />
-            {saving ? "Guardando…" : "Guardar en mi cuenta"}
+            {saving ? "Guardando…" : "Guardar"}
           </button>
           {turnos.length > 0 ? (
             <button
@@ -416,7 +395,7 @@ function DialoguesPage() {
               className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-line px-3 py-2 font-sans text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              Nuevo diálogo
+              Nuevo
             </button>
           ) : null}
           {saved ? (
@@ -425,23 +404,10 @@ function DialoguesPage() {
               className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-gold/30 px-3 py-2 font-sans text-xs font-bold text-gold transition-colors hover:bg-gold/10"
             >
               <Podcast className="h-3.5 w-3.5" aria-hidden="true" />
-              Escuchar en Podcast
+              Podcast
             </Link>
           ) : null}
         </div>
-
-        <p className="mt-3 font-sans text-[11px] leading-relaxed text-muted-foreground">
-          {sourcesEnabled
-            ? "La búsqueda se hace en tu dispositivo. Tus fuentes no salen de aquí."
-            : hasSources
-              ? "La búsqueda en fuentes está desactivada. El tutor responderá con preguntas generales."
-              : "Sube una fuente para que el tutor pueda citar tus apuntes."}
-        </p>
-        {!session ? (
-          <p className="mt-1 font-sans text-[11px] text-muted-foreground">
-            Inicia sesión para guardar el diálogo en tu cuenta.
-          </p>
-        ) : null}
       </section>
     </SiteShell>
   );

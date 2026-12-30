@@ -1,13 +1,14 @@
 import { Link } from "@tanstack/react-router";
 import {
-  Brain,
   CalendarClock,
   Download,
   ExternalLink,
+  GraduationCap,
   LogIn,
+  MessagesSquare,
+  Search,
   Settings,
   ShieldCheck,
-  Sparkles,
   UserRound,
 } from "lucide-react";
 
@@ -24,37 +25,16 @@ import { usePlatform } from "@/lib/platform/use-platform";
 import { useInstallPrompt } from "@/lib/pwa";
 
 const ITEMS = [
+  { label: "Cuenta", to: "/account" as const, Icon: UserRound },
   {
-    label: "Mi espacio",
-    detail: "Perfil, fuentes y diálogos",
-    to: "/account" as const,
-    Icon: UserRound,
-  },
-  {
-    label: "Ajustes y privacidad",
-    detail: "Seguridad, datos y permisos",
+    label: "Seguridad",
     to: "/account" as const,
     hash: "seguridad",
     Icon: Settings,
   },
-  {
-    label: "Mapa conceptual",
-    detail: "Conceptos, relaciones y citas",
-    to: "/semantics" as const,
-    Icon: Brain,
-  },
-  {
-    label: "Aprender",
-    detail: "Estudio, examen, repaso y progreso",
-    to: "/aprender" as const,
-    Icon: Sparkles,
-  },
-  {
-    label: "Repaso",
-    detail: "Lo que toca repasar y tus lagunas",
-    to: "/aprender/repaso" as const,
-    Icon: CalendarClock,
-  },
+  { label: "Tutor", to: "/dialogues" as const, Icon: MessagesSquare },
+  { label: "Academia", to: "/academia" as const, Icon: GraduationCap },
+  { label: "Repaso", to: "/aprender/repaso" as const, Icon: CalendarClock },
 ];
 
 export function WorkspaceDrawer() {
@@ -69,10 +49,9 @@ export function WorkspaceDrawer() {
       <SheetContent side="right" className="w-[min(92vw,23rem)] overflow-y-auto p-0">
         <div className="flex min-h-full flex-col">
           <SheetHeader className="border-b border-line bg-secondary/40 p-5 text-left">
-            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-gold">Tu espacio</p>
-            <SheetTitle className="mt-1 font-serif text-3xl">Mi espacio</SheetTitle>
-            <SheetDescription className="font-serif text-sm text-muted-foreground">
-              {session?.user.email ?? "Entra para guardar tu perfil, tus diálogos y tu progreso."}
+            <SheetTitle className="font-serif text-3xl">Cuenta</SheetTitle>
+            <SheetDescription className="font-sans text-sm text-muted-foreground">
+              {session?.user.email ?? "Invitado"}
             </SheetDescription>
             {platform.tenant ? (
               <p className="mt-2 font-mono text-[10px] uppercase tracking-widest text-gold">
@@ -102,25 +81,18 @@ export function WorkspaceDrawer() {
 
           <nav aria-label="Tu espacio" className="flex-1 p-3">
             <ul className="space-y-1">
-              {ITEMS.map(({ label, detail, to, hash, Icon }) => (
+              {ITEMS.map(({ label, to, hash, Icon }) => (
                 <li key={label}>
                   <Link
                     to={to}
                     {...(hash ? { hash } : {})}
                     onClick={close}
-                    className="flex items-start gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-accent"
+                    className="flex items-center gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-accent"
                   >
-                    <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-background">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-background">
                       <Icon className="h-4 w-4 text-gold" aria-hidden="true" />
                     </span>
-                    <span className="min-w-0">
-                      <span className="block font-sans text-sm font-bold text-foreground">
-                        {label}
-                      </span>
-                      <span className="mt-0.5 block font-sans text-xs leading-relaxed text-muted-foreground">
-                        {detail}
-                      </span>
-                    </span>
+                    <span className="font-sans text-sm font-bold text-foreground">{label}</span>
                   </Link>
                 </li>
               ))}
@@ -132,16 +104,11 @@ export function WorkspaceDrawer() {
                     onClick={close}
                     className="flex items-start gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-accent"
                   >
-                    <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-background">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-background">
                       <ShieldCheck className="h-4 w-4 text-gold" aria-hidden="true" />
                     </span>
-                    <span className="min-w-0">
-                      <span className="block font-sans text-sm font-bold text-foreground">
-                        Revisión de fuentes
-                      </span>
-                      <span className="mt-0.5 block font-sans text-xs leading-relaxed text-muted-foreground">
-                        Fuentes que esperan aprobación
-                      </span>
+                    <span className="font-sans text-sm font-bold text-foreground">
+                      Administración
                     </span>
                   </Link>
                 </li>
@@ -157,16 +124,9 @@ export function WorkspaceDrawer() {
               className="mt-3 flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition-colors hover:bg-accent"
             >
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-background">
-                <Sparkles className="h-4 w-4 text-gold" aria-hidden="true" />
+                <Search className="h-4 w-4 text-gold" aria-hidden="true" />
               </span>
-              <span>
-                <span className="block font-sans text-sm font-bold text-foreground">
-                  Buscar o ir a…
-                </span>
-                <span className="mt-0.5 block font-mono text-[10px] text-muted-foreground">
-                  ⌘K / Ctrl K
-                </span>
-              </span>
+              <span className="font-sans text-sm font-bold text-foreground">Buscar</span>
             </button>
           </nav>
 

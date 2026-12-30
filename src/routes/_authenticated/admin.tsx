@@ -111,12 +111,7 @@ function AdminPage() {
   return (
     <SiteShell>
       <section className="pt-6 sm:pt-8">
-        <p className="font-mono text-[11px] uppercase tracking-widest text-gold">Administración</p>
-        <h1 className="mt-2 font-serif text-4xl text-foreground sm:text-5xl">Revisa y organiza</h1>
-        <p className="mt-2 max-w-2xl font-serif text-base leading-relaxed text-muted-foreground">
-          Aprueba las fuentes que esperan revisión y mantén los centros al día. Las herramientas de
-          seguimiento están en un segundo plano.
-        </p>
+        <h1 className="font-serif text-4xl text-foreground sm:text-5xl">Administración</h1>
       </section>
 
       {account.isLoading ? (
@@ -132,14 +127,13 @@ function AdminPage() {
         <EmptyState
           className="mt-6"
           icon={ShieldCheck}
-          title="No tienes acceso a Administración"
-          description="Pide a un administrador que revise tu rol. Mientras tanto, puedes seguir estudiando."
+          title="Sin acceso"
           action={
             <Link
               to="/"
               className="inline-flex min-h-11 items-center rounded-xl bg-primary px-5 py-3 font-sans text-sm font-bold text-primary-foreground hover:bg-primary/90"
             >
-              Volver al inicio
+              Inicio
             </Link>
           }
         />
@@ -150,7 +144,7 @@ function AdminPage() {
             role="tablist"
             aria-label="Apartados principales de administración"
           >
-            {PRIMARY_SECTIONS.map(({ id, label, detail, Icon }) => (
+            {PRIMARY_SECTIONS.map(({ id, label, Icon }) => (
               <button
                 key={id}
                 type="button"
@@ -166,26 +160,16 @@ function AdminPage() {
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-gold/25 bg-surface">
                   <Icon className="h-5 w-5 text-gold" aria-hidden="true" />
                 </span>
-                <span className="min-w-0">
-                  <span className="block font-serif text-xl text-foreground">{label}</span>
-                  <span className="mt-0.5 block font-sans text-xs leading-relaxed text-muted-foreground">
-                    {detail}
-                  </span>
-                </span>
+                <span className="min-w-0 font-serif text-xl text-foreground">{label}</span>
               </button>
             ))}
           </div>
 
           <details className="mt-4 rounded-2xl border border-line bg-surface" open={isTool}>
             <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 p-4">
-              <span>
-                <span className="flex items-center gap-2 font-serif text-xl text-foreground">
-                  <Wrench className="h-4 w-4 text-gold" aria-hidden="true" />
-                  Más herramientas
-                </span>
-                <span className="mt-0.5 block font-sans text-xs text-muted-foreground">
-                  Seguimiento, preguntas, disciplinas y diálogos
-                </span>
+              <span className="flex items-center gap-2 font-serif text-xl text-foreground">
+                <Wrench className="h-4 w-4 text-gold" aria-hidden="true" />
+                Herramientas
               </span>
               <ChevronDown className="h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
             </summary>

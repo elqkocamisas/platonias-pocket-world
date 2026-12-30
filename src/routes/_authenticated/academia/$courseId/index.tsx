@@ -42,16 +42,12 @@ function CoursePage() {
     return (
       <AcademyShell backTo="/academia" backLabel="Cursos">
         <section className="pt-16 text-center">
-          <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-gold">Academia</p>
-          <h1 className="mt-3 font-serif text-3xl text-foreground">Curso no encontrado</h1>
-          <p className="mt-2 font-serif text-base text-muted-foreground">
-            Ese itinerario no existe o ha dejado de estar disponible.
-          </p>
+          <h1 className="font-serif text-3xl text-foreground">Sin curso</h1>
           <Link
             to="/academia"
             className="mt-6 inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2.5 font-serif text-base text-primary-foreground"
           >
-            Volver al catálogo
+            Cursos
           </Link>
         </section>
       </AcademyShell>
@@ -146,7 +142,7 @@ function CoursePage() {
               to="/academia/progreso"
               className="inline-flex items-center gap-1.5 rounded-md border border-line px-3.5 py-2.5 font-mono text-[11px] text-muted-foreground transition-colors hover:text-foreground"
             >
-              Mi progreso
+              Progreso
             </Link>
           ) : null}
           {progress.completedAll ? (

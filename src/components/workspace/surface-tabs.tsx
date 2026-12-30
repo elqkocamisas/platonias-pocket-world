@@ -81,7 +81,7 @@ export function LibraryTabs({ current }: { current: "lista" | "mapa" | "audio" }
               className={tabClass(current === "audio")}
             >
               <AudioLines className="h-3.5 w-3.5" aria-hidden="true" />
-              Audio por fuente
+              Audio
             </Link>
           ),
         },
@@ -104,7 +104,7 @@ export function TutorTabs({ current }: { current: "dialogo" | "laboratorio" | "p
               className={tabClass(current === "dialogo")}
             >
               <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
-              Diálogo
+              Chat
             </Link>
           ),
         },
@@ -153,7 +153,7 @@ export function StudyTabs({ current }: { current: "conceptos" | "preguntas" | "r
               className={tabClass(current === "conceptos")}
             >
               <Network className="h-3.5 w-3.5" aria-hidden="true" />
-              Mapa conceptual
+              Mapa
             </Link>
           ),
         },

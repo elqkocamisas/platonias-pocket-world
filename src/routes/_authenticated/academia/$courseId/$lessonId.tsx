@@ -313,7 +313,7 @@ function LessonPage() {
             {lesson.minutes} min
           </span>
           <Link to="/academia/progreso" className="text-gold hover:underline">
-            Mi progreso
+            Progreso
           </Link>
         </div>
       </section>

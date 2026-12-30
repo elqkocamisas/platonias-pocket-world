@@ -37,8 +37,7 @@ function AcademyProgress() {
   return (
     <AcademyShell backTo="/academia" backLabel="Academia">
       <section className="pt-8 sm:pt-10">
-        <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-gold">Academia</p>
-        <h1 className="mt-2 font-serif text-3xl leading-tight sm:text-4xl">Tu progreso</h1>
+        <h1 className="font-serif text-3xl leading-tight sm:text-4xl">Progreso</h1>
 
         <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
           <span>
@@ -68,15 +67,12 @@ function AcademyProgress() {
         </p>
       ) : enrolled.length === 0 ? (
         <section className="mt-8 rounded-xl border border-line bg-surface p-6 text-center">
-          <p className="font-serif text-lg text-foreground">Todavía no hay cursos.</p>
-          <p className="mt-1 font-serif text-sm text-muted-foreground">
-            Elige un itinerario y empieza por el primer módulo.
-          </p>
+          <p className="font-serif text-lg text-foreground">Sin cursos</p>
           <Link
             to="/academia"
             className="mt-4 inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-2.5 font-mono text-[11px] text-primary-foreground"
           >
-            Ver cursos
+            Cursos
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
         </section>
@@ -127,7 +123,7 @@ function AcademyProgress() {
               {completedCourses.length === 1 ? "" : "s"}
             </span>
             <Link to="/academia" className="text-gold hover:underline">
-              Ver todos
+              Todos
             </Link>
           </div>
         </section>

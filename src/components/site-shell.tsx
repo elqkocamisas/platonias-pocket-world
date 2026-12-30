@@ -1,10 +1,9 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, CircleUserRound, Download, Search, Share, X } from "lucide-react";
+import { CircleUserRound, Download, Search, Share, X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { Toaster } from "@/components/ui/sonner";
 import { PlatformTenantChip } from "@/components/platform/platform-tenant-chip";
-import { ContextBar } from "@/components/workspace/context-bar";
 import { EvidenceSheet } from "@/components/workspace/evidence-sheet";
 import { WorkspaceCommand } from "@/components/workspace/workspace-command";
 import { useWorkspace } from "@/components/workspace/workspace-context";
@@ -15,7 +14,7 @@ import { useInstallPrompt } from "@/lib/pwa";
 
 export { WORKSPACE_TABS } from "@/components/workspace-nav";
 
-function Brand({ compact = false }: { compact?: boolean }) {
+function Brand() {
   return (
     <span className="flex min-w-0 items-center gap-2.5">
       <span
@@ -24,12 +23,9 @@ function Brand({ compact = false }: { compact?: boolean }) {
       >
         λ
       </span>
-      <span className={compact ? "sr-only" : "min-w-0"}>
+      <span className="min-w-0">
         <span className="block font-serif text-[27px] font-semibold leading-none tracking-[-0.02em] text-foreground">
           lagrange
-        </span>
-        <span className="mt-1 block font-sans text-[9px] font-bold uppercase tracking-[0.24em] text-muted-foreground">
-          academia
         </span>
       </span>
     </span>
@@ -51,15 +47,13 @@ function InstallBanner() {
         <Download className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
         <div className="min-w-0 flex-1">
           <p className="font-sans text-sm font-bold leading-snug text-foreground">
-            {showIosHint
-              ? "Añade Lagrange a tu pantalla de inicio"
-              : "Instala Lagrange Academia en tu teléfono"}
+            {showIosHint ? "Añadir a inicio" : "Instalar app"}
           </p>
-          <p className="mt-1 font-sans text-xs leading-relaxed text-muted-foreground">
-            {showIosHint
-              ? "Toca Compartir y elige «Añadir a la pantalla de inicio»."
-              : "Ten tus cursos a un toque, sin pasar por la tienda."}
-          </p>
+          {showIosHint ? (
+            <p className="mt-1 font-sans text-xs leading-relaxed text-muted-foreground">
+              Compartir → Añadir a pantalla de inicio
+            </p>
+          ) : null}
           {showIosHint ? (
             <p className="mt-2 flex items-center gap-1.5 font-sans text-xs font-semibold text-primary">
               <Share className="h-3.5 w-3.5" aria-hidden="true" /> Compartir
@@ -140,24 +134,15 @@ export function SiteShell({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        <div className="border-b border-line/60 bg-background/95">
-          <ContextBar />
-        </div>
-
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-28 pt-6 sm:px-6 lg:px-8 lg:pb-16">
           {children}
         </main>
 
-        <footer className="border-t border-line bg-surface px-4 pb-28 pt-8 sm:px-6 lg:px-8 lg:pb-8">
-          <div className="mx-auto flex max-w-6xl flex-col justify-between gap-4 sm:flex-row sm:items-center">
-            <div className="flex items-center gap-3">
-              <Brand compact />
-              <p className="font-sans text-xs leading-5 text-muted-foreground">
-                Un espacio. Cuatro formas de estudiar. Todo en contexto.
-              </p>
-            </div>
+        <footer className="hidden border-t border-line bg-surface px-4 py-5 sm:px-6 lg:block lg:px-8">
+          <div className="mx-auto flex max-w-6xl items-center justify-between gap-4">
+            <span className="font-serif text-lg text-foreground">lagrange</span>
             <nav
-              aria-label="Enlaces de interés"
+              aria-label="Legal"
               className="flex flex-wrap gap-x-5 gap-y-2 font-sans text-xs font-semibold text-muted-foreground"
             >
               <Link to="/privacidad" className="hover:text-primary">
@@ -166,20 +151,12 @@ export function SiteShell({ children }: { children: ReactNode }) {
               <Link to="/terminos" className="hover:text-primary">
                 Términos
               </Link>
-              <Link to="/clasico" className="hover:text-primary">
-                Experiencia clásica
-              </Link>
-              <a
-                href="mailto:sampayo@gmail.com"
-                className="inline-flex items-center gap-1.5 text-primary hover:underline"
-              >
-                ¿Necesitas ayuda? <ArrowRight className="h-3 w-3" aria-hidden="true" />
-              </a>
             </nav>
           </div>
         </footer>
       </div>
 
+      <WorkspaceBottomNav />
       <WorkspaceCommand />
       <WorkspaceDrawer />
       <EvidenceSheet />

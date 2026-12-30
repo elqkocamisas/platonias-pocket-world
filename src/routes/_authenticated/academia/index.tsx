@@ -51,13 +51,7 @@ function AcademyCatalog() {
   return (
     <AcademyShell backTo="/" backLabel="Inicio">
       <section className="pt-8 sm:pt-10">
-        <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-gold">Academia</p>
-        <h1 className="mt-2 font-serif text-3xl leading-tight text-balance sm:text-4xl">
-          Tu academia
-        </h1>
-        <p className="mt-2 max-w-lg font-serif text-base leading-relaxed text-muted-foreground">
-          Elige un curso y sigue donde lo dejaste.
-        </p>
+        <h1 className="font-serif text-4xl leading-tight text-foreground">Academia</h1>
       </section>
 
       {error ? (
@@ -124,13 +118,12 @@ function AcademyCatalog() {
           </Link>
         ))}
       </nav>
-      {track ? <p className="mt-3 text-sm text-muted-foreground">{track.description}</p> : null}
+
       <section className="mt-6">
         <div className="flex items-end justify-between gap-4">
-          <h2 className="font-serif text-xl text-foreground">{track?.title ?? "Catálogo"}</h2>
+          <h2 className="font-serif text-xl text-foreground">{track?.title ?? "Cursos"}</h2>
           <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-            {visibleCourses.length} cursos · {track ? totalLessons(visibleCourses) : lessons}{" "}
-            módulos
+            {visibleCourses.length} · {track ? totalLessons(visibleCourses) : lessons}
           </p>
         </div>
 
@@ -173,13 +166,9 @@ function AcademyCatalog() {
         </ul>
       </section>
 
-      <p className="mt-5 font-mono text-[11px] text-muted-foreground">
-        Tus fuentes pueden citarse en cada módulo.
-      </p>
-
       <p className="mt-6 flex items-center justify-center gap-1.5 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
         <GraduationCap className="h-3.5 w-3.5 text-gold" aria-hidden="true" />
-        Certificado al cerrar los {active?.course.lessons.length ?? 3} módulos
+        Certificado · {active?.course.lessons.length ?? 3} módulos
       </p>
     </AcademyShell>
   );

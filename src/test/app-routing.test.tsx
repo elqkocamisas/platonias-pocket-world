@@ -102,15 +102,16 @@ describe("App routing", () => {
     }
   });
 
-  it("expone las cuatro superficies principales del shell", () => {
+  it("expone las cuatro entradas principales de la app", () => {
     expect(WORKSPACE_TABS.map((tab) => tab.to)).toEqual([
+      "/",
       "/sources",
-      "/dialogues",
       "/aprender",
-      "/semantics",
+      "/academia",
     ]);
     expect(WORKSPACE_TABS.map((tab) => tab.to)).not.toContain("/map");
     expect(WORKSPACE_TABS.map((tab) => tab.to)).not.toContain("/podcast");
+    expect(WORKSPACE_TABS.map((tab) => tab.to)).not.toContain("/semantics");
   });
 
   it("solo muestra administración a quien tiene el rol", () => {

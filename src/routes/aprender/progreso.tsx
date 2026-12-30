@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import {
   ArrowRight,
   ChartNoAxesCombined,
@@ -14,7 +15,7 @@ import { LearningTabs } from "@/components/learning/learning-tabs";
 import { SiteShell } from "@/components/site-shell";
 import { useWorkspaceSync } from "@/components/workspace/workspace-context";
 import { buildTutorSummary } from "@/lib/learning/report";
-import { dueReviewItems, readyBatch } from "@/lib/learning/store";
+import { dueReviewItems, readyBatch, saveLearningAlias } from "@/lib/learning/store";
 import { useLearningState } from "@/lib/learning/use-learning";
 
 export const Route = createFileRoute("/aprender/progreso")({
@@ -39,7 +40,11 @@ function ProgresoPage() {
   const summary = buildTutorSummary(state);
   const due = dueReviewItems(state).length;
   const ready = readyBatch(state);
-  const alias = state.profile.alias.trim();
+  const [name, setName] = useState(state.profile.alias);
+
+  useEffect(() => {
+    setName(state.profile.alias);
+  }, [state.profile.alias]);
 
   useWorkspaceSync({
     document: null,
@@ -50,15 +55,7 @@ function ProgresoPage() {
   return (
     <SiteShell>
       <section className="pt-6 sm:pt-8">
-        <span className="inline-block rounded-full border border-gold/30 bg-gold/10 px-3 py-1 font-sans text-[11px] font-bold uppercase tracking-widest text-gold">
-          Aprender · Mi progreso
-        </span>
-        <h1 className="mt-3 font-serif text-4xl text-foreground sm:text-5xl">
-          {alias ? `Vas por buen camino, ${alias}` : "Tu progreso"}
-        </h1>
-        <p className="mt-2 max-w-2xl font-serif text-base leading-relaxed text-muted-foreground">
-          Una lectura clara de lo que ya dominas y de lo que conviene practicar después.
-        </p>
+        <h1 className="font-serif text-4xl text-foreground sm:text-5xl">Progreso</h1>
         <LearningTabs current="progreso" />
       </section>
 
@@ -73,16 +70,14 @@ function ProgresoPage() {
           label="Tendencia"
           value={summary.trendLabel}
           detail={
-            summary.totalExams < 2
-              ? "Necesitas más exámenes"
-              : `${summary.trend > 0 ? "+" : ""}${summary.trend} puntos`
+            summary.totalExams < 2 ? "Sin datos" : `${summary.trend > 0 ? "+" : ""}${summary.trend}`
           }
           Icon={summary.trend < 0 ? TrendingDown : TrendingUp}
         />
         <MetricCard
           label="Constancia"
           value={`${summary.consistencyDays}/7`}
-          detail="días activos esta semana"
+          detail="días"
           Icon={Target}
         />
         <MetricCard
@@ -97,10 +92,21 @@ function ProgresoPage() {
         />
       </section>
 
+      <section className="mt-4 max-w-xs">
+        <label className="block">
+          <span className="font-sans text-[11px] font-semibold text-muted-foreground">Nombre</span>
+          <input
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            onBlur={() => void saveLearningAlias(name)}
+            placeholder="Tu nombre"
+            className="mt-1 min-h-11 w-full rounded-xl border border-input bg-background px-3 py-2 font-serif text-base text-foreground outline-none focus:border-gold/50"
+          />
+        </label>
+      </section>
+
       <section className="mt-5 rounded-2xl border border-line bg-surface p-5 sm:p-6">
-        <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-gold">
-          Lectura del tutor
-        </p>
+        <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-gold">Tutor</p>
         <p className="mt-2 max-w-3xl font-serif text-lg leading-relaxed text-foreground">
           {summary.narrative}
         </p>
@@ -109,7 +115,7 @@ function ProgresoPage() {
             to={ready ? "/aprender/examen" : "/aprender/estudio"}
             className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 py-2.5 font-sans text-xs font-bold text-primary-foreground"
           >
-            {ready ? "Hacer el examen pendiente" : "Seguir estudiando"}
+            {ready ? "Examen" : "Estudiar"}
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
           <Link
@@ -117,7 +123,7 @@ function ProgresoPage() {
             className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line px-4 py-2.5 font-sans text-xs font-bold text-foreground hover:bg-accent"
           >
             <RotateCcw className="h-3.5 w-3.5 text-gold" aria-hidden="true" />
-            Repasar {due > 0 ? `(${due})` : ""}
+            Repaso {due > 0 ? `(${due})` : ""}
           </Link>
         </div>
       </section>
@@ -126,12 +132,10 @@ function ProgresoPage() {
         <div className="rounded-2xl border border-line bg-surface p-5">
           <h2 className="flex items-center gap-2 font-serif text-2xl text-foreground">
             <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden="true" />
-            Conceptos fuertes
+            Fuertes
           </h2>
           {summary.strongConcepts.length === 0 ? (
-            <p className="mt-2 font-sans text-sm leading-relaxed text-muted-foreground">
-              Aún no hay suficientes intentos para confirmar un concepto fuerte. Sigue practicando.
-            </p>
+            <p className="mt-2 font-sans text-sm text-muted-foreground">Sin datos</p>
           ) : (
             <ul className="mt-3 space-y-3">
               {summary.strongConcepts.map((item) => (
@@ -143,14 +147,10 @@ function ProgresoPage() {
 
         <div className="rounded-2xl border border-line bg-surface p-5">
           <h2 className="flex items-center gap-2 font-serif text-2xl text-foreground">
-            <Target className="h-4 w-4 text-gold" aria-hidden="true" />
-            Conceptos a reforzar
+            <Target className="h-4 w-4 text-gold" aria-hidden="true" />A reforzar
           </h2>
           {summary.weakConcepts.length === 0 ? (
-            <p className="mt-2 font-sans text-sm leading-relaxed text-muted-foreground">
-              No hay conceptos débiles con práctica suficiente. Mantén el repaso para no perder lo
-              aprendido.
-            </p>
+            <p className="mt-2 font-sans text-sm text-muted-foreground">Sin datos</p>
           ) : (
             <ul className="mt-3 space-y-3">
               {summary.weakConcepts.map((item) => (
@@ -162,14 +162,10 @@ function ProgresoPage() {
       </section>
 
       <section className="mt-5 rounded-2xl border border-gold/30 bg-gold/5 p-5 sm:p-6">
-        <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-gold">
-          Plan recomendado
-        </p>
-        <h2 className="mt-1 font-serif text-2xl text-foreground">Tus próximos 3 pasos</h2>
+        <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-gold">Plan</p>
+        <h2 className="mt-1 font-serif text-2xl text-foreground">Próximos pasos</h2>
         {summary.plan.length === 0 ? (
-          <p className="mt-2 font-sans text-sm text-muted-foreground">
-            Termina un examen para que el tutor pueda prepararte un plan.
-          </p>
+          <p className="mt-2 font-sans text-sm text-muted-foreground">Sin plan</p>
         ) : (
           <ol className="mt-3 grid gap-3 sm:grid-cols-3">
             {summary.plan.map((item, index) => (
@@ -178,13 +174,9 @@ function ProgresoPage() {
                   {index + 1}
                 </span>
                 <p className="mt-2 font-serif text-lg text-foreground">{item.conceptTag}</p>
-                <p className="mt-1 font-sans text-xs text-muted-foreground">
-                  Dominio actual: {item.mastery}%
-                </p>
+                <p className="mt-1 font-sans text-xs text-muted-foreground">{item.mastery}%</p>
                 <p className="mt-2 font-sans text-xs leading-relaxed text-muted-foreground">
-                  {item.material
-                    ? `Vuelve a «${item.material}».`
-                    : "Repasa las preguntas de este concepto."}
+                  {item.material ? `«${item.material}»` : "Repaso"}
                 </p>
               </li>
             ))}
@@ -192,18 +184,16 @@ function ProgresoPage() {
         )}
         {summary.nextReviewAt ? (
           <p className="mt-3 font-sans text-xs text-muted-foreground">
-            Próximo repaso: {new Date(summary.nextReviewAt).toLocaleDateString("es")}.
+            Próximo: {new Date(summary.nextReviewAt).toLocaleDateString("es")}
           </p>
         ) : null}
       </section>
 
       <section className="mt-5 grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
         <div className="rounded-2xl border border-line bg-surface p-5">
-          <h2 className="font-serif text-2xl text-foreground">Últimos exámenes</h2>
+          <h2 className="font-serif text-2xl text-foreground">Exámenes</h2>
           {summary.recentExams.length === 0 ? (
-            <p className="mt-2 font-sans text-sm text-muted-foreground">
-              Todavía no hay exámenes corregidos.
-            </p>
+            <p className="mt-2 font-sans text-sm text-muted-foreground">Sin exámenes</p>
           ) : (
             <ul className="mt-3 space-y-2">
               {summary.recentExams.map((exam) => {
@@ -227,17 +217,11 @@ function ProgresoPage() {
         </div>
 
         <div className="rounded-2xl border border-line bg-surface p-5">
-          <h2 className="font-serif text-2xl text-foreground">Nivel orientativo</h2>
+          <h2 className="font-serif text-2xl text-foreground">Nivel</h2>
           <p className="mt-2 font-serif text-3xl text-gold">{summary.level.label}</p>
-          <p className="mt-1 font-sans text-sm leading-relaxed text-muted-foreground">
-            {summary.level.description}
-          </p>
-          <p className="mt-3 rounded-xl border border-line bg-background p-3 font-sans text-[11px] leading-relaxed text-muted-foreground">
-            Es una estimación orientativa basada en tus exámenes. No es una nota oficial de PAU.
-          </p>
+          <p className="mt-1 font-sans text-xs text-muted-foreground">Orientativo</p>
           <p className="mt-3 font-sans text-xs text-muted-foreground">
-            Mejora tras repaso: {percentLabel(summary.reviewImprovement)} de aciertos en los
-            reintentos.
+            Repaso: {percentLabel(summary.reviewImprovement)}
           </p>
         </div>
       </section>
