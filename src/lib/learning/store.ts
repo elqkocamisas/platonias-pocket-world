@@ -285,7 +285,7 @@ export async function recordLearningTurn(input: RecordTurnInput): Promise<Record
 
     if (turnsInBatch >= 40) {
       try {
-        const generated = buildExamQuestions(sessionTurns, batch.id);
+        const generated = buildExamQuestions(sessionTurns.slice(-40), batch.id);
         questions = [...questions, ...generated];
         readyBatchId = batch.id;
         batches = batches.map((item) =>

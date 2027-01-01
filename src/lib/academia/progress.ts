@@ -139,7 +139,9 @@ export function courseProgress(course: AcademyCourse, state: AcademyState): Cour
     };
   }
 
-  const completedLessons = course.lessons.filter((lesson) => enrollment.lessons[lesson.id]);
+  const isCompleted = (lesson: AcademyLesson) =>
+    enrollment.lessons[lesson.id]?.verdict === "correct";
+  const completedLessons = course.lessons.filter(isCompleted);
   const scores = completedLessons
     .map((lesson) => enrollment.lessons[lesson.id]?.score)
     .filter((score): score is number => typeof score === "number");
@@ -154,7 +156,7 @@ export function courseProgress(course: AcademyCourse, state: AcademyState): Cour
       scores.length === 0
         ? 0
         : Math.round(scores.reduce((sum, score) => sum + score, 0) / scores.length),
-    nextLesson: course.lessons.find((lesson) => !enrollment.lessons[lesson.id]) ?? null,
+    nextLesson: course.lessons.find((lesson) => !isCompleted(lesson)) ?? null,
     completedAll: total > 0 && completed === total,
   };
 }
@@ -219,7 +221,7 @@ export function evaluateLesson(
     lengthScore + coverage * (grounded ? 50 : 65) + groundingCoverage * (grounded ? 20 : 0),
   );
   const verdict: LessonVerdict =
-    score >= 75 && (!grounded || groundingMatched.length > 0)
+    score >= 75 && words >= lesson.minWords && (!grounded || groundingMatched.length > 0)
       ? "correct"
       : score >= 50
         ? "partial"
