@@ -107,6 +107,13 @@ describe("academia: evaluación", () => {
     expect(evaluation.missing).toHaveLength(0);
   });
 
+  it("no cierra el módulo sin la extensión mínima aunque incluya todos los criterios", () => {
+    const answer = `${LESSON.rubric.join(" ")} ${"contexto ".repeat(10)}`;
+    const evaluation = evaluateLesson(LESSON, answer);
+    expect(evaluation.words).toBeLessThan(LESSON.minWords);
+    expect(evaluation.verdict).not.toBe("correct");
+  });
+
   it("marca como parcial una respuesta que cubre parte del rubric", () => {
     const answer = `${LESSON.rubric.slice(0, 3).join(" ")} ${"contexto ".repeat(LESSON.minWords)}`;
     const evaluation = evaluateLesson(LESSON, answer);
@@ -156,6 +163,26 @@ describe("academia: progreso", () => {
     expect(progress.averageScore).toBe(100);
     expect(progress.nextLesson).toBeNull();
     expect(certificateCode(COURSE.id, "user-123456")).toMatch(/^LGR-[A-Z0-9]{5,6}-[A-Z0-9]{5,6}$/);
+  });
+
+  it("conserva intentos fallidos sin emitir certificado y propone repetirlos", () => {
+    let state = enrollInCourse(EMPTY_ACADEMY_STATE, COURSE.id);
+    for (const lesson of COURSE.lessons) {
+      state = recordLessonResult(
+        state, COURSE.id, lesson.id,
+        resultFromEvaluation(evaluateLesson(lesson, "No sé."), "No sé."),
+      );
+    }
+    expect(Object.keys(state.enrollments[COURSE.id]!.lessons)).toHaveLength(3);
+    expect(courseProgress(COURSE, state)).toMatchObject({
+      completed: 0, completedAll: false, nextLesson: COURSE.lessons[0],
+    });
+    const answer = `${LESSON.rubric.join(" ")} ${"contexto ".repeat(LESSON.minWords)}`;
+    state = recordLessonResult(state, COURSE.id, LESSON.id,
+      resultFromEvaluation(evaluateLesson(LESSON, answer), answer));
+    expect(courseProgress(COURSE, state)).toMatchObject({
+      completed: 1, completedAll: false, nextLesson: COURSE.lessons[1],
+    });
   });
 
   it("fusiona estados locales y remotos sin perder el módulo más reciente", () => {

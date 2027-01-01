@@ -26,6 +26,8 @@ export const Route = createFileRoute("/_authenticated/academia/$courseId/$lesson
         name: "description",
         content: "Lectura, ejercicio y feedback de la Academia multidisciplinar.",
       },
+      { property: "og:title", content: "Módulo · Academia multidisciplinar" },
+      { property: "og:description", content: "Lectura, ejercicio y evaluación de tus módulos." },
       { property: "og:type", content: "article" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -307,7 +309,7 @@ function LessonPage() {
           <section className="mt-6 rounded-xl border border-line bg-surface p-5">
             <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
               <CheckCircle2 className="h-3.5 w-3.5 text-gold" aria-hidden="true" />
-              Módulo ya completado · {existing.score}/100
+              {existing.verdict === "correct" ? "Módulo ya completado" : "Intento guardado"} · {existing.score}/100
             </p>
             <p className="mt-2 font-serif text-base text-muted-foreground">
               Puedes repetirlo para mejorar la nota. El certificado usa la última puntuación.

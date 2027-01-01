@@ -61,6 +61,26 @@ describe("flujo de aprendizaje del alumno", () => {
     }
   });
 
+  it("cada bloque de 40 intercambios genera su propio examen sin repetir el anterior", async () => {
+    const session = await ensureLearningSession({ documentId: "dos-bloques", documentName: "Notas" });
+    for (let index = 1; index <= 80; index += 1) {
+      await recordLearningTurn({
+        sessionId: session.id,
+        question: `Pregunta del intercambio ${index}`,
+        answer: `Respuesta original del intercambio ${index} con suficiente extensión.`,
+      });
+    }
+    const state = getLearningSnapshot();
+    expect(state.batches).toHaveLength(2);
+    const first = state.batches[0]!;
+    const second = state.batches[1]!;
+    const firstIds = state.questions.filter((item) => item.batchId === first.id).map((item) => item.sourceTurnId);
+    const secondQuestions = state.questions.filter((item) => item.batchId === second.id);
+    expect(secondQuestions).toHaveLength(40);
+    expect(secondQuestions.map((item) => item.sourceTurnId)).toEqual(state.turns.slice(40).map((turn) => turn.id));
+    expect(secondQuestions.some((item) => firstIds.includes(item.sourceTurnId))).toBe(false);
+  });
+
   it("corrige el examen, llena el repaso y actualiza el informe del tutor", async () => {
     const session = await ensureLearningSession({
       documentId: "doc-2",
