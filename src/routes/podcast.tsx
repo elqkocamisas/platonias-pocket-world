@@ -1,20 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import {
-  Headphones,
-  Loader2,
-  Pause,
-  Play,
-  Podcast,
-  RefreshCw,
-  Sparkles,
-  Square,
-} from "lucide-react";
+import { Headphones, Loader2, Pause, Play, RefreshCw, Sparkles, Square } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
+import { Breadcrumbs } from "@/components/navigation/breadcrumbs";
 import { SiteShell } from "@/components/site-shell";
 import { TutorTabs } from "@/components/workspace/surface-tabs";
 import { useWorkspaceSync } from "@/components/workspace/workspace-context";
@@ -202,16 +194,15 @@ function PodcastPage() {
 
   return (
     <SiteShell>
-      <section className="pt-10 text-center">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-gold/30 bg-gold/10 px-3 py-1 font-mono text-[11px] uppercase tracking-widest text-gold">
-          <Podcast className="h-3.5 w-3.5" aria-hidden="true" />
-          Podcast
-        </span>
-        <h1 className="mt-4 font-serif text-4xl text-foreground sm:text-5xl">Podcast</h1>
-        <p className="mx-auto mt-3 max-w-xl font-serif text-base leading-relaxed text-muted-foreground">
-          Tus diálogos guardados, resumidos por la IA como episodios breves.
-        </p>
-        <div className="flex justify-center">
+      <section className="pt-6 sm:pt-8">
+        <Breadcrumbs items={[{ label: "Inicio", to: "/" }, { label: "Podcast" }]} />
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h1 className="font-serif text-4xl text-foreground sm:text-5xl">Podcast</h1>
+            <p className="mt-1 font-sans text-sm font-semibold text-muted-foreground">
+              Escucha tus diálogos guardados.
+            </p>
+          </div>
           <TutorTabs current="podcast" />
         </div>
       </section>
@@ -300,7 +291,7 @@ function PodcastPage() {
                       type="button"
                       onClick={() => togglePlayback(dialogue.id, summary)}
                       aria-pressed={isPlaying}
-                      className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-2 font-mono text-xs text-primary-foreground transition-colors hover:bg-primary/90"
+                      className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 font-sans text-sm font-bold text-primary-foreground transition-colors hover:bg-primary/90"
                     >
                       {isPlaying && !paused ? (
                         <Pause className="h-3.5 w-3.5" aria-hidden="true" />
@@ -313,7 +304,7 @@ function PodcastPage() {
                       <button
                         type="button"
                         onClick={stop}
-                        className="inline-flex items-center gap-1.5 rounded-md border border-line px-3 py-2 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
+                        className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-line px-4 py-2.5 font-sans text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground"
                       >
                         <Square className="h-3.5 w-3.5" aria-hidden="true" />
                         Detener
@@ -323,7 +314,7 @@ function PodcastPage() {
                       type="button"
                       onClick={() => void generate(dialogue)}
                       disabled={isGenerating}
-                      className="inline-flex items-center gap-1.5 rounded-md border border-gold/30 px-3 py-2 font-mono text-xs text-gold transition-colors hover:bg-gold/10 disabled:cursor-not-allowed disabled:opacity-40"
+                      className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-gold/30 px-4 py-2.5 font-sans text-sm font-bold text-gold transition-colors hover:bg-gold/10 disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       <RefreshCw
                         className={`h-3.5 w-3.5 ${isGenerating ? "animate-spin" : ""}`}

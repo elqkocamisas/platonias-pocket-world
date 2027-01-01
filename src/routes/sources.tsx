@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { z } from "zod";
 
 import { CorpusList } from "@/components/corpus-list";
+import { Breadcrumbs } from "@/components/navigation/breadcrumbs";
 import { CorpusProbe } from "@/components/corpus-probe";
 import {
   PlatformSourceList,
@@ -86,9 +87,19 @@ function Biblioteca() {
   return (
     <SiteShell>
       <section className="pt-6 sm:pt-8">
+        <Breadcrumbs
+          items={[
+            { label: "Inicio", to: "/" },
+            { label: "Biblioteca", to: "/sources" },
+            { label: "Fuentes y corpus" },
+          ]}
+        />
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
             <h1 className="font-serif text-4xl text-foreground sm:text-5xl">Biblioteca</h1>
+            <p className="mt-1 font-sans text-sm font-semibold text-muted-foreground">
+              Fuentes y corpus
+            </p>
           </div>
           <Link
             to="/sources"

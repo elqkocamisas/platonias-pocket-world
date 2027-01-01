@@ -57,7 +57,7 @@ El circuito local de fuentes —extracción, fragmentación, índice, recuperaci
 - `src/routes/clasico.tsx` — PWA original completa: Sistema, Mapa, Laboratorio, Estudio, Progreso y Semántica.
 - `src/routes/inicio.tsx` — redirección compatible a `/`.
 
-Los diálogos guardados viven en Supabase y se listan en `/account`, junto al perfil, la seguridad y el borrado de datos. Las fuentes locales permanecen en el navegador; las fuentes PaaS viven en el bucket privado `sources` del centro. La navegación global vive en `src/components/workspace-nav.tsx`: cuatro entradas primarias (Inicio, Biblioteca, Aprender, Academia), grupo secundario (Tutor, Mapa) y acceso a cuenta/administración; `WorkspaceBottomNav` replica las cuatro entradas en móvil. La academia usa `AcademyShell` y `/admin` conserva `SiteShell`; ambos comparten ese menú. La academia guarda matrícula y progreso en una fila reservada de `saved_dialogues` (`philosophy_id = "__academia__"`), con caché local y certificado al completar los tres módulos. El tutor la lee con RLS de administrador; no se usa la clave de servicio. Los módulos pueden fundamentarse en el corpus local subido: `src/lib/academia/rag.ts` recupera pasajes, la UI los cita y `evaluateLesson` exige conectar la respuesta con el pasaje cuando el RAG está activo. El catálogo visible usa tres itinerarios (PAU, cursos y oposiciones) y disciplinas (`DISCIPLINAS`); la tabla histórica `philosophies` y la columna `philosophy_id` se conservan porque Lovable gestiona el esquema.
+Los diálogos guardados viven en Supabase y se listan en `/account`, junto al perfil, la seguridad y el borrado de datos. Las fuentes locales permanecen en el navegador; las fuentes PaaS viven en el bucket privado `sources` del centro. La navegación global vive en `src/components/workspace-nav.tsx`: cuatro entradas primarias (Inicio, Biblioteca, Aprender, Academia), grupo secundario de servicios (Tutor, Mapa, Podcast) y cuenta/Cuenta Maestra en el pie del menú y el menú de usuario; `WorkspaceBottomNav` replica las cuatro entradas en móvil. La academia usa `AcademyShell`; `/admin` usa una consola propia y no comparte el menú normal. La academia guarda matrícula y progreso en una fila reservada de `saved_dialogues` (`philosophy_id = "__academia__"`), con caché local y certificado al completar los tres módulos. El tutor la lee con RLS de administrador; no se usa la clave de servicio. Los módulos pueden fundamentarse en el corpus local subido: `src/lib/academia/rag.ts` recupera pasajes, la UI los cita y `evaluateLesson` exige conectar la respuesta con el pasaje cuando el RAG está activo. El catálogo visible usa tres itinerarios (PAU, cursos y oposiciones) y disciplinas (`DISCIPLINAS`); la tabla histórica `philosophies` y la columna `philosophy_id` se conservan porque Lovable gestiona el esquema.
 
 ## Flujo de aprendizaje del alumno
 
@@ -96,3 +96,16 @@ El APK es un cliente Capacitor de la academia privada. `capacitor.config.ts` fij
 
 Los detalles de instalación, firma y publicación están en `docs/android-apk.md`. La arquitectura de
 la academia, su flujo de entrada/salida y el despliegue PaaS están en `docs/ACADEMIA-SAAS.md`.
+
+## Jerarquía UX y Cuenta Maestra
+
+La interfaz se organiza en cuatro niveles y una capa transversal. El RAG no es una sección de menú: alimenta Aprender, Tutor, Mapa y Podcast desde Biblioteca.
+
+- **Nivel 0:** `lagrange` e Inicio.
+- **Nivel 1:** Biblioteca `/sources`, Aprender `/aprender`, Academia `/academia`.
+- **Nivel 2:** Fuentes y corpus; Estudio, Examen, Repaso y Progreso; Cursos, lecciones, Progreso y certificado.
+- **Nivel 3:** Tutor `/dialogues`, Mapa `/semantics`, Podcast `/podcast`, accesibles desde Aprender y el menú de servicios.
+- **Nivel 4:** Cuenta `/account` y Cuenta Maestra `/admin`.
+- **Capa RAG:** fragmentos, índice y citas; no aparece en la navegación normal.
+
+`/admin` es la consola vertical de la Cuenta Maestra, con layout propio (`src/components/master/master-shell.tsx`) y módulos en `src/components/master/master-panels.tsx`: acceso vertical, panel global, centros y roles, auditoría, observatorio, corpus, cursos y configuración. Reutiliza las server functions y componentes existentes; no añade lógica de negocio ni cambia RLS, Storage, IndexedDB/BM25 o el gateway de IA. Las vistas de alumno/tutor de la consola son vistas previas con los permisos del administrador, no suplantación de sesión.

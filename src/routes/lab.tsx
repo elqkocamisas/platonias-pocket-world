@@ -11,6 +11,7 @@ import {
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { Breadcrumbs } from "@/components/navigation/breadcrumbs";
 import { SiteShell } from "@/components/site-shell";
 import { SourceUploader } from "@/components/source-uploader";
 import { EvidenceButton } from "@/components/workspace/evidence-sheet";
@@ -130,7 +131,14 @@ function Laboratorio() {
 
   return (
     <SiteShell>
-      <section className="pt-10 text-center">
+      <section className="pt-6 sm:pt-8">
+        <Breadcrumbs
+          items={[
+            { label: "Inicio", to: "/" },
+            { label: "Tutor", to: "/dialogues" },
+            { label: "Laboratorio" },
+          ]}
+        />
         <span className="inline-block rounded-full border border-gold/30 bg-gold/10 px-3 py-1 font-mono text-[11px] uppercase tracking-widest text-gold">
           Laboratorio
         </span>

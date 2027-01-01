@@ -20,9 +20,7 @@ type ExternalProviderConfig = {
   timeoutMs: number;
 };
 
-type ProviderConfig =
-  | ExternalProviderConfig
-  | { kind: "lovable"; models: [typeof LOVABLE_MODEL] };
+type ProviderConfig = ExternalProviderConfig | { kind: "lovable"; models: [typeof LOVABLE_MODEL] };
 
 function env(name: string): string | undefined {
   const value = process.env[name];
@@ -198,7 +196,11 @@ function mapIntegratedError(error: unknown): LlmProviderError {
       ...(error.httpStatus === undefined ? {} : { status: error.httpStatus }),
     };
     if (error.code === "rate_limited" || error.code === "payment_required") {
-      return new LlmProviderError("cuota-proveedor", "La IA integrada ha alcanzado su límite.", details);
+      return new LlmProviderError(
+        "cuota-proveedor",
+        "La IA integrada ha alcanzado su límite.",
+        details,
+      );
     }
     if (
       error.code === "configuration_error" ||
@@ -206,12 +208,24 @@ function mapIntegratedError(error: unknown): LlmProviderError {
       error.code === "permission_denied" ||
       error.code === "request_rejected"
     ) {
-      return new LlmProviderError("proveedor-ausente", "La IA integrada no está disponible.", details);
+      return new LlmProviderError(
+        "proveedor-ausente",
+        "La IA integrada no está disponible.",
+        details,
+      );
     }
     if (error.code === "invalid_response") {
-      return new LlmProviderError("respuesta-invalida", "La IA integrada devolvió una respuesta inválida.", details);
+      return new LlmProviderError(
+        "respuesta-invalida",
+        "La IA integrada devolvió una respuesta inválida.",
+        details,
+      );
     }
-    return new LlmProviderError("sin-conexion", "No se pudo completar la respuesta de IA integrada.", details);
+    return new LlmProviderError(
+      "sin-conexion",
+      "No se pudo completar la respuesta de IA integrada.",
+      details,
+    );
   }
   return new LlmProviderError("sin-conexion", "No se pudo conectar con la IA integrada.");
 }

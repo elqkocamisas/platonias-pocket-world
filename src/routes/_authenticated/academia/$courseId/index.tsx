@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { CheckCircle2, ChevronRight, Clock, GraduationCap, Lock, PlayCircle } from "lucide-react";
 
 import { AcademyShell } from "@/components/academy/academy-shell";
+import { Breadcrumbs } from "@/components/navigation/breadcrumbs";
 import { ACADEMY_CATALOG, findCourse } from "@/lib/academia/catalog";
 import { courseProgress } from "@/lib/academia/progress";
 import { useAcademy } from "@/lib/academia/use-academy";
@@ -76,7 +77,14 @@ function CoursePage() {
 
   return (
     <AcademyShell backTo="/academia" backLabel="Cursos">
-      <section className="pt-8 sm:pt-10">
+      <section className="pt-6 sm:pt-8">
+        <Breadcrumbs
+          items={[
+            { label: "Inicio", to: "/" },
+            { label: "Academia", to: "/academia" },
+            { label: "Curso" },
+          ]}
+        />
         <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
           {course.subtitle}
         </p>

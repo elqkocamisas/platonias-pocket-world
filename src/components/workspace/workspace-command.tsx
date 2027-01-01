@@ -3,10 +3,8 @@ import {
   BookOpen,
   CalendarClock,
   FilePlus2,
-  GraduationCap,
   ListChecks,
   MessagesSquare,
-  Network,
   Settings,
   ShieldCheck,
   UserRound,
@@ -39,20 +37,17 @@ const ACTIONS: readonly CommandAction[] = [
   { id: "estudiar", label: "Estudiar", Icon: MessagesSquare, to: "/aprender/estudio" },
   { id: "examen", label: "Examen", Icon: ListChecks, to: "/aprender/examen" },
   { id: "repaso", label: "Repaso", Icon: CalendarClock, to: "/aprender/repaso" },
-  { id: "tutor", label: "Tutor", Icon: MessagesSquare, to: "/dialogues" },
-  { id: "mapa", label: "Mapa", Icon: Network, to: "/semantics" },
-  { id: "academia", label: "Academia", Icon: GraduationCap, to: "/academia" },
 ];
 
 const ACCOUNT_ACTIONS: readonly CommandAction[] = [
   { id: "cuenta", label: "Cuenta", Icon: UserRound, to: "/account" },
   { id: "ajustes", label: "Seguridad", Icon: Settings, to: "/account", hash: "seguridad" },
   {
-    id: "administracion",
-    label: "Administración",
+    id: "cuenta-maestra",
+    label: "Cuenta Maestra",
     Icon: ShieldCheck,
     to: "/admin",
-    search: { seccion: "auditoria" },
+    search: { seccion: "panel" },
   },
 ];
 
@@ -64,7 +59,7 @@ export function WorkspaceCommand() {
   const secondary = secondaryNavigationForRole({
     isAdmin: platform.isAdmin,
     role: platform.role,
-  }).filter((item) => item.to !== "/admin");
+  });
 
   const go = (action: CommandAction) => {
     setCommandOpen(false);
@@ -80,8 +75,8 @@ export function WorkspaceCommand() {
       <CommandInput placeholder="Buscar" />
       <CommandList>
         <CommandEmpty>Sin resultados</CommandEmpty>
-        <CommandGroup heading="Ir a">
-          {[...primary, ...secondary].map((item) => (
+        <CommandGroup heading="Espacios">
+          {primary.map((item) => (
             <CommandItem
               key={item.to}
               value={`${item.label} ${item.shortLabel}`}
@@ -89,8 +84,23 @@ export function WorkspaceCommand() {
                 setCommandOpen(false);
                 void navigate({
                   to: item.to,
-                  ...(item.search ? { search: item.search } : {}),
+                  ...(item.search ? { search: item.search as never } : {}),
                 });
+              }}
+            >
+              <item.Icon aria-hidden="true" />
+              <span>{item.label}</span>
+            </CommandItem>
+          ))}
+        </CommandGroup>
+        <CommandGroup heading="Servicios">
+          {secondary.map((item) => (
+            <CommandItem
+              key={item.to}
+              value={`${item.label} ${item.shortLabel}`}
+              onSelect={() => {
+                setCommandOpen(false);
+                void navigate({ to: item.to });
               }}
             >
               <item.Icon aria-hidden="true" />
@@ -108,7 +118,7 @@ export function WorkspaceCommand() {
         </CommandGroup>
         <CommandGroup heading="Cuenta">
           {ACCOUNT_ACTIONS.filter(
-            (action) => action.id !== "administracion" || platform.isAdmin,
+            (action) => action.id !== "cuenta-maestra" || platform.isAdmin,
           ).map((action) => (
             <CommandItem key={action.id} value={action.label} onSelect={() => go(action)}>
               <action.Icon aria-hidden="true" />

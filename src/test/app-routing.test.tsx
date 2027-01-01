@@ -3,7 +3,7 @@ import { createRouter, rootRouteId } from "@tanstack/react-router";
 import { describe, expect, it } from "vitest";
 
 import { WORKSPACE_TABS } from "@/components/site-shell";
-import { navigationForRole } from "@/components/workspace-nav";
+import { ADMIN_TAB, WORKSPACE_SECONDARY, navigationForRole } from "@/components/workspace-nav";
 import { routeTree } from "@/routeTree.gen";
 
 // Match routes without running loaders or rendering: loaders may need a server or
@@ -114,11 +114,17 @@ describe("App routing", () => {
     expect(WORKSPACE_TABS.map((tab) => tab.to)).not.toContain("/semantics");
   });
 
-  it("solo muestra administración a quien tiene el rol", () => {
+  it("mantiene la gestión separada de la navegación normal", () => {
     const student = navigationForRole({ isAdmin: false, role: "student" });
     const admin = navigationForRole({ isAdmin: true, role: "admin" });
 
     expect(student.map((tab) => tab.to)).not.toContain("/admin");
-    expect(admin.map((tab) => tab.to)).toContain("/admin");
+    expect(admin.map((tab) => tab.to)).not.toContain("/admin");
+    expect(ADMIN_TAB.to).toBe("/admin");
+    expect(WORKSPACE_SECONDARY.map((tab) => tab.to)).toEqual([
+      "/dialogues",
+      "/semantics",
+      "/podcast",
+    ]);
   });
 });

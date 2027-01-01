@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 
+import { MasterPageHeader, MasterShell } from "@/components/master/master-shell";
 import { getAccount } from "@/lib/account.functions";
 import { useAuth } from "@/lib/auth-context";
 import { EVAL_CASES, EVAL_DOCUMENTS, EVAL_THRESHOLDS } from "@/lib/evals/catalog";
@@ -9,8 +10,8 @@ import { EVAL_CASES, EVAL_DOCUMENTS, EVAL_THRESHOLDS } from "@/lib/evals/catalog
 export const Route = createFileRoute("/_authenticated/admin/evals")({
   head: () => ({
     meta: [
-      { title: "Evals · Administración · Sistema Lagrange" },
-      { name: "description", content: "Banco de evaluación y umbrales del Sistema Lagrange." },
+      { title: "Banco de evaluación · Cuenta Maestra" },
+      { name: "description", content: "Banco de evaluación y umbrales de calidad." },
     ],
   }),
   component: AdminEvalsPage,
@@ -31,40 +32,44 @@ function AdminEvalsPage() {
   if (!account.data?.isAdmin) {
     return (
       <p className="mt-8 rounded-xl border border-destructive/40 bg-surface p-5 font-serif text-lg text-foreground">
-        Tu cuenta no tiene permisos de administración.
+        Tu cuenta no tiene permisos para esta consola.
       </p>
     );
   }
 
   return (
-    <section className="mt-8">
-      <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <div>
-          <p className="font-mono text-[11px] uppercase tracking-widest text-gold">Evaluación</p>
-          <h2 className="mt-2 font-serif text-3xl text-foreground">Banco de evals</h2>
-        </div>
-        <Link to="/admin" className="font-mono text-xs text-muted-foreground hover:text-foreground">
-          Volver a administración
-        </Link>
-      </div>
-
-      <p className="mt-3 max-w-3xl font-serif text-base leading-relaxed text-muted-foreground">
-        Los temarios y casos son <strong>borradores pendientes de validación humana</strong>. La
-        ejecución real se hace en el servidor con <code>npm run eval</code>; el resultado se archiva
-        en <code>docs/evals/</code>.
-      </p>
+    <MasterShell active="configuracion">
+      <MasterPageHeader
+        title="Banco de evaluación"
+        description="Casos y umbrales de calidad para revisar el comportamiento del sistema."
+        action={
+          <Link
+            to="/admin"
+            search={{ seccion: "configuracion" }}
+            className="inline-flex min-h-11 items-center rounded-xl border border-line bg-surface px-4 py-2.5 font-sans text-sm font-semibold text-foreground hover:border-gold/40 hover:text-gold"
+          >
+            Volver a configuración
+          </Link>
+        }
+      />
 
       <dl className="mt-6 grid gap-3 sm:grid-cols-3">
         <div className="rounded-xl border border-line bg-surface p-4">
-          <dt className="font-mono text-[11px] uppercase tracking-wide text-muted-foreground">Temarios</dt>
+          <dt className="font-sans text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
+            Temarios
+          </dt>
           <dd className="mt-1 font-serif text-2xl text-gold">{EVAL_DOCUMENTS.length}</dd>
         </div>
         <div className="rounded-xl border border-line bg-surface p-4">
-          <dt className="font-mono text-[11px] uppercase tracking-wide text-muted-foreground">Casos</dt>
+          <dt className="font-sans text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
+            Casos
+          </dt>
           <dd className="mt-1 font-serif text-2xl text-gold">{EVAL_CASES.length}</dd>
         </div>
         <div className="rounded-xl border border-line bg-surface p-4">
-          <dt className="font-mono text-[11px] uppercase tracking-wide text-muted-foreground">Umbral de concordancia</dt>
+          <dt className="font-sans text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
+            Umbral de concordancia
+          </dt>
           <dd className="mt-1 font-serif text-2xl text-gold">
             {Math.round(EVAL_THRESHOLDS.concordance * 100)} %
           </dd>
@@ -75,15 +80,15 @@ function AdminEvalsPage() {
         {EVAL_DOCUMENTS.map((document) => (
           <article key={document.id} className="rounded-xl border border-line bg-surface p-5">
             <h3 className="font-serif text-xl text-foreground">{document.title}</h3>
-            <p className="mt-1 font-mono text-[11px] text-muted-foreground">
-              {document.pages} páginas equivalentes · {document.concepts.length} conceptos esperados ·{" "}
-              {document.status.replaceAll("-", " ")}
+            <p className="mt-1 font-sans text-[11px] font-semibold text-muted-foreground">
+              {document.pages} páginas equivalentes · {document.concepts.length} conceptos esperados
+              · {document.status.replaceAll("-", " ")}
             </p>
             <ul className="mt-3 flex flex-wrap gap-2">
               {document.concepts.map((concept) => (
                 <li
                   key={concept.id}
-                  className="rounded-full border border-line px-2.5 py-1 font-mono text-[10px] text-muted-foreground"
+                  className="rounded-full border border-line px-2.5 py-1 font-sans text-[10px] font-semibold text-muted-foreground"
                 >
                   {concept.label}
                 </li>
@@ -93,11 +98,11 @@ function AdminEvalsPage() {
         ))}
       </div>
 
-      <p className="mt-6 font-mono text-[11px] leading-relaxed text-muted-foreground">
-        Umbrales: concordancia ≥ {Math.round(EVAL_THRESHOLDS.concordance * 100)} %, citas inventadas ={" "}
-        {EVAL_THRESHOLDS.inventedCitations}, paráfrasis correctas aceptadas ≥{" "}
+      <p className="mt-6 font-sans text-[11px] text-muted-foreground">
+        Umbrales: concordancia ≥ {Math.round(EVAL_THRESHOLDS.concordance * 100)} %, citas inventadas
+        = {EVAL_THRESHOLDS.inventedCitations}, paráfrasis correctas aceptadas ≥{" "}
         {Math.round(EVAL_THRESHOLDS.correctParaphrasesAccepted * 100)} %.
       </p>
-    </section>
+    </MasterShell>
   );
 }

@@ -5,9 +5,7 @@ import type { DocumentSection } from "./types";
 
 type Request = { document: RagDocument; now: string };
 
-type Response =
-  | { ok: true; sections: DocumentSection[] }
-  | { ok: false; message: string };
+type Response = { ok: true; sections: DocumentSection[] } | { ok: false; message: string };
 
 const scope = self as unknown as {
   onmessage: ((event: MessageEvent<Request>) => void) | null;

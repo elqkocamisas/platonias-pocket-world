@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 
 import { RagLessonPanel } from "@/components/academy/rag-lesson-panel";
 import { AcademyShell } from "@/components/academy/academy-shell";
+import { Breadcrumbs } from "@/components/navigation/breadcrumbs";
 import { findCourse, findLesson } from "@/lib/academia/catalog";
 import { courseProgress } from "@/lib/academia/progress";
 import {
@@ -137,7 +138,14 @@ function LessonPage() {
 
   return (
     <AcademyShell backTo="/academia" backLabel="Academia">
-      <section className="pt-10 sm:pt-14">
+      <section className="pt-6 sm:pt-10">
+        <Breadcrumbs
+          items={[
+            { label: "Inicio", to: "/" },
+            { label: "Academia", to: "/academia" },
+            { label: "Módulo" },
+          ]}
+        />
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
             to="/academia/$courseId"

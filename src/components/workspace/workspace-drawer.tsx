@@ -1,11 +1,15 @@
 import { Link } from "@tanstack/react-router";
 import {
-  CalendarClock,
+  BookOpen,
   Download,
   ExternalLink,
   GraduationCap,
+  Headphones,
+  Home,
+  LibraryBig,
   LogIn,
   MessagesSquare,
+  Network,
   Search,
   Settings,
   ShieldCheck,
@@ -24,18 +28,53 @@ import { useAuth } from "@/lib/auth-context";
 import { usePlatform } from "@/lib/platform/use-platform";
 import { useInstallPrompt } from "@/lib/pwa";
 
-const ITEMS = [
-  { label: "Cuenta", to: "/account" as const, Icon: UserRound },
-  {
-    label: "Seguridad",
-    to: "/account" as const,
-    hash: "seguridad",
-    Icon: Settings,
-  },
-  { label: "Tutor", to: "/dialogues" as const, Icon: MessagesSquare },
+const SPACES = [
+  { label: "Inicio", to: "/" as const, Icon: Home },
+  { label: "Biblioteca", to: "/sources" as const, Icon: LibraryBig },
+  { label: "Aprender", to: "/aprender" as const, Icon: BookOpen },
   { label: "Academia", to: "/academia" as const, Icon: GraduationCap },
-  { label: "Repaso", to: "/aprender/repaso" as const, Icon: CalendarClock },
 ];
+
+const SERVICES = [
+  { label: "Tutor", to: "/dialogues" as const, Icon: MessagesSquare },
+  { label: "Mapa", to: "/semantics" as const, Icon: Network },
+  { label: "Podcast", to: "/podcast" as const, Icon: Headphones },
+];
+
+const ACCOUNT = [
+  { label: "Cuenta", to: "/account" as const, Icon: UserRound },
+  { label: "Seguridad", to: "/account" as const, hash: "seguridad", Icon: Settings },
+];
+
+function MenuLink({
+  label,
+  to,
+  hash,
+  Icon,
+  onClick,
+}: {
+  label: string;
+  to: string;
+  hash?: string;
+  Icon: typeof Home;
+  onClick: () => void;
+}) {
+  return (
+    <li>
+      <Link
+        to={to as never}
+        {...(hash ? { hash } : {})}
+        onClick={onClick}
+        className="flex min-h-11 items-center gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-accent"
+      >
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-background">
+          <Icon className="h-4 w-4 text-gold" aria-hidden="true" />
+        </span>
+        <span className="font-sans text-sm font-bold text-foreground">{label}</span>
+      </Link>
+    </li>
+  );
+}
 
 export function WorkspaceDrawer() {
   const { drawerOpen, setDrawerOpen, setCommandOpen } = useWorkspace();
@@ -49,12 +88,12 @@ export function WorkspaceDrawer() {
       <SheetContent side="right" className="w-[min(92vw,23rem)] overflow-y-auto p-0">
         <div className="flex min-h-full flex-col">
           <SheetHeader className="border-b border-line bg-secondary/40 p-5 text-left">
-            <SheetTitle className="font-serif text-3xl">Cuenta</SheetTitle>
+            <SheetTitle className="font-serif text-3xl">Menú</SheetTitle>
             <SheetDescription className="font-sans text-sm text-muted-foreground">
               {session?.user.email ?? "Invitado"}
             </SheetDescription>
             {platform.tenant ? (
-              <p className="mt-2 font-mono text-[10px] uppercase tracking-widest text-gold">
+              <p className="mt-2 font-sans text-[10px] font-bold uppercase tracking-widest text-gold">
                 {platform.tenant.name} ·{" "}
                 {platform.isAdmin
                   ? "Administrador"
@@ -63,7 +102,7 @@ export function WorkspaceDrawer() {
                     : "Alumno"}
               </p>
             ) : platform.ready ? (
-              <p className="mt-2 font-mono text-[10px] uppercase tracking-widest text-gold">
+              <p className="mt-2 font-sans text-[10px] font-bold uppercase tracking-widest text-gold">
                 Sin centro asignado
               </p>
             ) : null}
@@ -71,7 +110,7 @@ export function WorkspaceDrawer() {
               <Link
                 to="/account"
                 onClick={close}
-                className="mt-3 inline-flex w-fit items-center gap-2 rounded-lg bg-primary px-3 py-2 font-sans text-xs font-bold text-primary-foreground"
+                className="mt-3 inline-flex min-h-11 w-fit items-center gap-2 rounded-lg bg-primary px-3 py-2 font-sans text-xs font-bold text-primary-foreground"
               >
                 <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
                 Entrar
@@ -79,37 +118,44 @@ export function WorkspaceDrawer() {
             ) : null}
           </SheetHeader>
 
-          <nav aria-label="Tu espacio" className="flex-1 p-3">
+          <nav aria-label="Menú principal" className="flex-1 p-3">
+            <p className="px-3 pb-1 pt-2 font-sans text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
+              Espacios
+            </p>
             <ul className="space-y-1">
-              {ITEMS.map(({ label, to, hash, Icon }) => (
-                <li key={label}>
-                  <Link
-                    to={to}
-                    {...(hash ? { hash } : {})}
-                    onClick={close}
-                    className="flex items-center gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-accent"
-                  >
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-background">
-                      <Icon className="h-4 w-4 text-gold" aria-hidden="true" />
-                    </span>
-                    <span className="font-sans text-sm font-bold text-foreground">{label}</span>
-                  </Link>
-                </li>
+              {SPACES.map((item) => (
+                <MenuLink key={item.to} {...item} onClick={close} />
+              ))}
+            </ul>
+
+            <p className="px-3 pb-1 pt-5 font-sans text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
+              Servicios
+            </p>
+            <ul className="space-y-1">
+              {SERVICES.map((item) => (
+                <MenuLink key={item.to} {...item} onClick={close} />
+              ))}
+            </ul>
+
+            <p className="px-3 pb-1 pt-5 font-sans text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
+              Cuenta
+            </p>
+            <ul className="space-y-1">
+              {ACCOUNT.map((item) => (
+                <MenuLink key={item.label} {...item} onClick={close} />
               ))}
               {platform.isAdmin ? (
                 <li>
                   <Link
                     to="/admin"
-                    search={{ seccion: "auditoria" }}
+                    search={{ seccion: "panel" }}
                     onClick={close}
-                    className="flex items-start gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-accent"
+                    className="flex min-h-11 items-center gap-3 rounded-xl border border-gold/25 bg-gold/5 px-3 py-3 text-gold transition-colors hover:bg-gold/10"
                   >
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-background">
-                      <ShieldCheck className="h-4 w-4 text-gold" aria-hidden="true" />
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-gold/25 bg-background">
+                      <ShieldCheck className="h-4 w-4" aria-hidden="true" />
                     </span>
-                    <span className="font-sans text-sm font-bold text-foreground">
-                      Administración
-                    </span>
+                    <span className="font-sans text-sm font-bold">Cuenta Maestra</span>
                   </Link>
                 </li>
               ) : null}
@@ -121,7 +167,7 @@ export function WorkspaceDrawer() {
                 close();
                 setCommandOpen(true);
               }}
-              className="mt-3 flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition-colors hover:bg-accent"
+              className="mt-5 flex min-h-11 w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition-colors hover:bg-accent"
             >
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-background">
                 <Search className="h-4 w-4 text-gold" aria-hidden="true" />
@@ -135,7 +181,7 @@ export function WorkspaceDrawer() {
               <button
                 type="button"
                 onClick={() => void install()}
-                className="mb-3 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-line px-3 py-2.5 font-sans text-xs font-bold text-foreground transition-colors hover:bg-accent"
+                className="mb-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-line px-3 py-2.5 font-sans text-xs font-bold text-foreground transition-colors hover:bg-accent"
               >
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
                 Instalar la app

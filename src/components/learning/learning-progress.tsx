@@ -49,7 +49,7 @@ export function LearningProgress({
             to={ready ? "/aprender/examen" : "/aprender/estudio"}
             className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 py-2.5 font-sans text-xs font-bold text-primary-foreground transition-colors hover:bg-primary/90"
           >
-            {ready ? "Empezar" : "Estudiar"}
+            {ready ? "Empezar examen" : clamped > 0 ? "Continuar estudio" : "Empezar estudio"}
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
         </div>

@@ -9,6 +9,8 @@ import {
 } from "lucide-react";
 import { useEffect } from "react";
 
+import { Breadcrumbs } from "@/components/navigation/breadcrumbs";
+import { SupportServices } from "@/components/navigation/support-services";
 import { SiteShell } from "@/components/site-shell";
 import { LearningProgress } from "@/components/learning/learning-progress";
 import { useWorkspaceSync } from "@/components/workspace/workspace-context";
@@ -91,6 +93,7 @@ function AprenderPage() {
   return (
     <SiteShell>
       <section className="pt-6 sm:pt-8">
+        <Breadcrumbs items={[{ label: "Inicio", to: "/" }, { label: "Aprender" }]} />
         <h1 className="font-serif text-4xl text-foreground sm:text-5xl">Aprender</h1>
       </section>
 
@@ -110,9 +113,9 @@ function AprenderPage() {
           </p>
           <Link
             to="/sources"
-            className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 py-2.5 font-sans text-xs font-bold text-primary-foreground"
+            className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl border border-gold/30 bg-surface px-4 py-2.5 font-sans text-xs font-bold text-gold"
           >
-            Biblioteca
+            Abrir biblioteca
           </Link>
         </section>
       ) : null}
@@ -137,6 +140,8 @@ function AprenderPage() {
           </Link>
         ))}
       </section>
+
+      <SupportServices className="mt-8" />
     </SiteShell>
   );
 }

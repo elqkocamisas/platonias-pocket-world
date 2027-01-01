@@ -99,6 +99,12 @@ export function SiteShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen bg-background">
+      <a
+        href="#contenido"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-xl focus:bg-primary focus:px-4 focus:py-2.5 focus:font-sans focus:text-sm focus:font-bold focus:text-primary-foreground"
+      >
+        Saltar al contenido
+      </a>
       <WorkspaceSidebar collapsed={collapsed} onToggle={() => setCollapsed((value) => !value)} />
 
       <div
@@ -125,7 +131,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
               <button
                 type="button"
                 onClick={() => setDrawerOpen(true)}
-                aria-label={session ? "Abrir mi espacio" : "Abrir acceso"}
+                aria-label={session ? "Abrir menú y cuenta" : "Abrir menú de acceso"}
                 className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-primary-foreground transition-colors hover:bg-primary/90"
               >
                 <CircleUserRound className="h-5 w-5" aria-hidden="true" />
@@ -134,7 +140,10 @@ export function SiteShell({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-28 pt-6 sm:px-6 lg:px-8 lg:pb-16">
+        <main
+          id="contenido"
+          className="mx-auto w-full max-w-6xl flex-1 px-4 pb-28 pt-6 sm:px-6 lg:px-8 lg:pb-16"
+        >
           {children}
         </main>
 

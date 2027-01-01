@@ -3,9 +3,7 @@ import type { RagDocument } from "@/lib/rag";
 import { sectionizeDocument } from "./sectioner";
 import type { DocumentSection } from "./types";
 
-type WorkerResponse =
-  | { ok: true; sections: DocumentSection[] }
-  | { ok: false; message: string };
+type WorkerResponse = { ok: true; sections: DocumentSection[] } | { ok: false; message: string };
 
 const WORKER_TIMEOUT_MS = 8_000;
 

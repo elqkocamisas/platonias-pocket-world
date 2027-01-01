@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, ChevronRight, Clock, GraduationCap } from "lucide-react";
+import { ArrowRight, ChartNoAxesCombined, ChevronRight, Clock, GraduationCap } from "lucide-react";
 
 import { AcademyShell } from "@/components/academy/academy-shell";
+import { Breadcrumbs } from "@/components/navigation/breadcrumbs";
 import { z } from "zod";
 
 import { ACADEMY_TRACKS, totalLessons } from "@/lib/academia/catalog";
@@ -50,8 +51,23 @@ function AcademyCatalog() {
 
   return (
     <AcademyShell backTo="/" backLabel="Inicio">
-      <section className="pt-8 sm:pt-10">
-        <h1 className="font-serif text-4xl leading-tight text-foreground">Academia</h1>
+      <section className="pt-6 sm:pt-8">
+        <Breadcrumbs items={[{ label: "Inicio", to: "/" }, { label: "Academia" }]} />
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h1 className="font-serif text-4xl leading-tight text-foreground">Academia</h1>
+            <p className="mt-1 font-sans text-sm font-semibold text-muted-foreground">
+              Cursos y lecciones
+            </p>
+          </div>
+          <Link
+            to="/academia/progreso"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-line bg-surface px-4 py-2.5 font-sans text-xs font-bold text-foreground transition-colors hover:border-gold/40 hover:text-gold"
+          >
+            <ChartNoAxesCombined className="h-3.5 w-3.5" aria-hidden="true" />
+            Progreso y certificado
+          </Link>
+        </div>
       </section>
 
       {error ? (

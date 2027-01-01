@@ -16,6 +16,7 @@ import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
 
+import { Breadcrumbs } from "@/components/navigation/breadcrumbs";
 import { SiteShell } from "@/components/site-shell";
 import { SourceUploader } from "@/components/source-uploader";
 import { EmptyState, LoadingState } from "@/components/workspace/state-panel";
@@ -164,6 +165,7 @@ function DialoguesPage() {
   return (
     <SiteShell>
       <section className="pt-6 sm:pt-8">
+        <Breadcrumbs items={[{ label: "Inicio", to: "/" }, { label: "Tutor" }]} />
         <h1 className="font-serif text-4xl text-foreground sm:text-5xl">Tutor</h1>
         <div className="flex justify-start">
           <TutorTabs current="dialogo" />

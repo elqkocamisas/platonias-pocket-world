@@ -7,9 +7,7 @@ const PUBLIC = path.resolve(process.cwd(), "public");
 
 // La app se instala desde el navegador: sin manifiesto válido no hay icono en iPhone ni Android.
 describe("Instalable desde el navegador", () => {
-  const manifest = JSON.parse(
-    readFileSync(path.join(PUBLIC, "manifest.webmanifest"), "utf8"),
-  ) as {
+  const manifest = JSON.parse(readFileSync(path.join(PUBLIC, "manifest.webmanifest"), "utf8")) as {
     name: string;
     short_name: string;
     start_url: string;
@@ -45,6 +43,8 @@ describe("Instalable desde el navegador", () => {
     expect(worker).toContain('key === "lagrange-v1"');
     expect(worker).toContain("self.registration.unregister()");
     expect(worker).not.toContain('addEventListener("fetch"');
-    expect(readFileSync(path.join(process.cwd(), "src/lib/pwa.ts"), "utf8")).not.toContain('serviceWorker.register(');
+    expect(readFileSync(path.join(process.cwd(), "src/lib/pwa.ts"), "utf8")).not.toContain(
+      "serviceWorker.register(",
+    );
   });
 });

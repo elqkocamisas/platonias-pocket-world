@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { LearningTabs } from "@/components/learning/learning-tabs";
+import { Breadcrumbs } from "@/components/navigation/breadcrumbs";
 import { SiteShell } from "@/components/site-shell";
 import { EmptyState } from "@/components/workspace/state-panel";
 import { useWorkspaceSync } from "@/components/workspace/workspace-context";
@@ -141,6 +142,13 @@ function ExamenPage() {
   return (
     <SiteShell>
       <section className="pt-6 sm:pt-8">
+        <Breadcrumbs
+          items={[
+            { label: "Inicio", to: "/" },
+            { label: "Aprender", to: "/aprender" },
+            { label: "Examen" },
+          ]}
+        />
         <h1 className="font-serif text-4xl text-foreground sm:text-5xl">Examen</h1>
         <LearningTabs current="examen" />
       </section>

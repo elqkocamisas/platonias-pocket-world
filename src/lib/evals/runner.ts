@@ -70,8 +70,7 @@ function resultFor(
   const providerError = options.providerError ?? null;
   const verdictMatches = verdict === item.expectedVerdict;
   const citationSatisfied = citationValid || item.kind !== "paraphrase-correct";
-  const passed =
-    providerError === null && verdictMatches && citationSatisfied && !inventedCitation;
+  const passed = providerError === null && verdictMatches && citationSatisfied && !inventedCitation;
   return {
     caseId: item.id,
     docId: item.docId,
@@ -107,7 +106,9 @@ async function evaluateCase(
       answer: item.answer,
     });
   } catch (error) {
-    return resultFor(item, "incorrect", { providerError: error instanceof LlmProviderError ? error.code : "sin-conexion" });
+    return resultFor(item, "incorrect", {
+      providerError: error instanceof LlmProviderError ? error.code : "sin-conexion",
+    });
   }
 
   if (!response.ok) {

@@ -4,6 +4,7 @@ import { useMemo } from "react";
 
 import { GapList } from "@/components/academy/gap-list";
 import { ReviewQueue } from "@/components/academy/review-queue";
+import { Breadcrumbs } from "@/components/navigation/breadcrumbs";
 import { SiteShell } from "@/components/site-shell";
 import { StudyTabs } from "@/components/workspace/surface-tabs";
 import { useWorkspaceSync } from "@/components/workspace/workspace-context";
@@ -101,7 +102,14 @@ function Progreso() {
 
   return (
     <SiteShell>
-      <section className="pt-10 text-center">
+      <section className="pt-6 sm:pt-8">
+        <Breadcrumbs
+          items={[
+            { label: "Inicio", to: "/" },
+            { label: "Aprender", to: "/aprender" },
+            { label: "Progreso" },
+          ]}
+        />
         <span className="inline-block rounded-full border border-gold/30 bg-gold/10 px-3 py-1 font-mono text-[11px] uppercase tracking-widest text-gold">
           Biblioteca
         </span>

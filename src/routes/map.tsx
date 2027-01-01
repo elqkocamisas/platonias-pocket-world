@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Minus, Plus, RotateCcw } from "lucide-react";
 import { useState } from "react";
 
+import { Breadcrumbs } from "@/components/navigation/breadcrumbs";
 import { SiteShell } from "@/components/site-shell";
 import { LibraryTabs } from "@/components/workspace/surface-tabs";
 import { useWorkspaceSync } from "@/components/workspace/workspace-context";
@@ -92,7 +93,14 @@ function Mapa() {
 
   return (
     <SiteShell>
-      <section className="pt-10 text-center">
+      <section className="pt-6 sm:pt-8">
+        <Breadcrumbs
+          items={[
+            { label: "Inicio", to: "/" },
+            { label: "Biblioteca", to: "/sources" },
+            { label: "Debate" },
+          ]}
+        />
         <h1 className="font-serif text-4xl text-foreground sm:text-5xl">Mapa de debate</h1>
         <p className="mx-auto mt-4 max-w-xl font-serif text-lg leading-relaxed text-muted-foreground">
           Un grafo de tensiones. Los nodos no representan conceptos estáticos, sino campos de fuerza

@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Award, ChevronRight } from "lucide-react";
 
 import { AcademyShell } from "@/components/academy/academy-shell";
+import { Breadcrumbs } from "@/components/navigation/breadcrumbs";
 import { courseProgress } from "@/lib/academia/progress";
 import { useAcademy } from "@/lib/academia/use-academy";
 import { useAcademyCatalog } from "@/lib/academia/use-academy-catalog";
@@ -36,7 +37,14 @@ function AcademyProgress() {
 
   return (
     <AcademyShell backTo="/academia" backLabel="Academia">
-      <section className="pt-8 sm:pt-10">
+      <section className="pt-6 sm:pt-8">
+        <Breadcrumbs
+          items={[
+            { label: "Inicio", to: "/" },
+            { label: "Academia", to: "/academia" },
+            { label: "Progreso y certificado" },
+          ]}
+        />
         <h1 className="font-serif text-3xl leading-tight sm:text-4xl">Progreso</h1>
 
         <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">

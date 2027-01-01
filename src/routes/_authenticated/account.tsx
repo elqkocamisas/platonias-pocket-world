@@ -5,6 +5,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { DiagnosticPanel } from "@/components/llm/diagnostic-panel";
+import { Breadcrumbs } from "@/components/navigation/breadcrumbs";
 import { SiteShell } from "@/components/site-shell";
 import { clearAcademyState } from "@/lib/academia/sync";
 import { clearAcademyData } from "@/lib/academy-store";
@@ -27,6 +28,7 @@ import { useAcademyCatalog } from "@/lib/academia/use-academy-catalog";
 import { supabase } from "@/integrations/supabase/client";
 import { clearPodcastSummaries } from "@/lib/podcast";
 import { disciplineLabel } from "@/lib/lagrange";
+import { usePlatform } from "@/lib/platform/use-platform";
 import { useRagCorpus } from "@/lib/rag-store";
 
 export const Route = createFileRoute("/_authenticated/account")({
@@ -49,6 +51,7 @@ export const Route = createFileRoute("/_authenticated/account")({
 function AccountPage() {
   const { session, loading: authLoading } = useAuth();
   const corpus = useRagCorpus();
+  const platform = usePlatform();
   const academy = useAcademy();
   const courses = useAcademyCatalog();
   const queryClient = useQueryClient();
@@ -159,10 +162,14 @@ function AccountPage() {
 
   return (
     <SiteShell>
-      <section className="pt-10">
+      <section className="pt-6 sm:pt-8">
+        <Breadcrumbs items={[{ label: "Inicio", to: "/" }, { label: "Cuenta" }]} />
         <h1 className="font-serif text-4xl text-foreground">Cuenta</h1>
         <p className="mt-2 font-sans text-sm text-muted-foreground">
           {account.data?.profile.email ?? session?.user.email}
+        </p>
+        <p className="mt-1 font-sans text-[11px] font-bold uppercase tracking-widest text-gold">
+          {account.data?.isAdmin ? "Administrador" : platform.role === "tutor" ? "Tutor" : "Alumno"}
         </p>
       </section>
 
@@ -205,9 +212,10 @@ function AccountPage() {
       {account.data?.isAdmin ? (
         <Link
           to="/admin"
-          className="mt-6 inline-flex rounded-md border border-gold/30 bg-gold/10 px-4 py-2 font-mono text-xs text-gold hover:bg-gold/15"
+          search={{ seccion: "panel" }}
+          className="mt-6 inline-flex min-h-11 items-center rounded-xl border border-gold/30 bg-gold/10 px-4 py-2.5 font-sans text-sm font-bold text-gold hover:bg-gold/15"
         >
-          Administración
+          Cuenta Maestra
         </Link>
       ) : null}
 

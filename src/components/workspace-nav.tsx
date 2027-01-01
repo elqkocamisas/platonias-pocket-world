@@ -3,6 +3,7 @@ import {
   BookOpen,
   Building2,
   CircleUserRound,
+  Headphones,
   Home,
   LibraryBig,
   MessagesSquare,
@@ -22,7 +23,14 @@ import { usePlatform } from "@/lib/platform/use-platform";
 import type { PlatformRole } from "@/lib/platform/types";
 
 export type WorkspacePath =
-  "/" | "/sources" | "/aprender" | "/academia" | "/dialogues" | "/semantics" | "/admin";
+  | "/"
+  | "/sources"
+  | "/aprender"
+  | "/academia"
+  | "/dialogues"
+  | "/semantics"
+  | "/podcast"
+  | "/admin";
 
 export type WorkspaceNavItem = {
   to: WorkspacePath;
@@ -30,7 +38,7 @@ export type WorkspaceNavItem = {
   shortLabel: string;
   Icon: LucideIcon;
   adminOnly?: boolean;
-  search?: { seccion: "auditoria" };
+  search?: { seccion: "auditoria" | "panel" };
 };
 
 export const WORKSPACE_TABS: readonly WorkspaceNavItem[] = [
@@ -43,33 +51,30 @@ export const WORKSPACE_TABS: readonly WorkspaceNavItem[] = [
 export const WORKSPACE_SECONDARY: readonly WorkspaceNavItem[] = [
   { to: "/dialogues", label: "Tutor", shortLabel: "Tutor", Icon: MessagesSquare },
   { to: "/semantics", label: "Mapa", shortLabel: "Mapa", Icon: Network },
+  { to: "/podcast", label: "Podcast", shortLabel: "Podcast", Icon: Headphones },
 ];
 
 export const ADMIN_TAB: WorkspaceNavItem = {
   to: "/admin",
-  label: "Administración",
-  shortLabel: "Admin",
+  label: "Cuenta Maestra",
+  shortLabel: "Maestra",
   Icon: ShieldCheck,
   adminOnly: true,
-  search: { seccion: "auditoria" },
+  search: { seccion: "panel" },
 };
 
-export function navigationForRole({
-  isAdmin,
-}: {
+export function navigationForRole(_: {
   isAdmin: boolean;
   role: PlatformRole | null;
 }): WorkspaceNavItem[] {
-  return isAdmin ? [...WORKSPACE_TABS, ADMIN_TAB] : [...WORKSPACE_TABS];
+  return [...WORKSPACE_TABS];
 }
 
-export function secondaryNavigationForRole({
-  isAdmin,
-}: {
+export function secondaryNavigationForRole(_: {
   isAdmin: boolean;
   role: PlatformRole | null;
 }): WorkspaceNavItem[] {
-  return isAdmin ? [...WORKSPACE_SECONDARY, ADMIN_TAB] : [...WORKSPACE_SECONDARY];
+  return [...WORKSPACE_SECONDARY];
 }
 
 function isActive(pathname: string, to: WorkspacePath): boolean {
@@ -77,10 +82,11 @@ function isActive(pathname: string, to: WorkspacePath): boolean {
   if (to === "/sources") return pathname === "/sources";
   if (to === "/academia") return pathname === "/academia" || pathname.startsWith("/academia/");
   if (to === "/dialogues") {
-    return ["/dialogues", "/lab", "/podcast"].some(
+    return ["/dialogues", "/lab"].some(
       (path) => pathname === path || pathname.startsWith(`${path}/`),
     );
   }
+  if (to === "/podcast") return pathname === "/podcast";
   if (to === "/aprender") {
     return (
       pathname === "/aprender" ||
@@ -149,9 +155,8 @@ export function WorkspaceSidebar({
   const { session } = useAuth();
   const { setCommandOpen } = useWorkspace();
   const { platform, items, secondary } = useNavigation();
-  const admin = secondary.find((item) => item.to === "/admin") ?? null;
-  const secondaryItems = secondary.filter((item) => item.to !== "/admin");
-  const primaryItems = items.filter((item) => item.to !== "/admin");
+  const secondaryItems = secondary;
+  const primaryItems = items;
 
   return (
     <aside
@@ -189,11 +194,11 @@ export function WorkspaceSidebar({
         {secondaryItems.length > 0 ? (
           <>
             <p
-              className={`px-3 pb-2 pt-6 font-mono text-[9px] uppercase tracking-[0.22em] text-muted-foreground ${
+              className={`px-3 pb-2 pt-6 font-sans text-[9px] font-bold uppercase tracking-[0.22em] text-muted-foreground ${
                 collapsed ? "sr-only" : ""
               }`}
             >
-              Más
+              Servicios
             </p>
             <ul className="space-y-1">
               {secondaryItems.map((item) => (
@@ -253,8 +258,18 @@ export function WorkspaceSidebar({
           </span>
         </Link>
 
-        {admin ? (
-          <NavLink item={admin} collapsed={collapsed} active={isActive(pathname, admin.to)} />
+        {platform.isAdmin ? (
+          <Link
+            to="/admin"
+            search={{ seccion: "panel" }}
+            title={collapsed ? "Cuenta Maestra" : undefined}
+            className={`flex min-h-11 items-center rounded-xl border border-gold/25 bg-gold/5 font-sans text-sm font-semibold text-gold transition-colors hover:bg-gold/10 ${
+              collapsed ? "justify-center px-0" : "gap-3 px-3"
+            }`}
+          >
+            <ShieldCheck className="h-5 w-5 shrink-0" aria-hidden="true" />
+            <span className={collapsed ? "sr-only" : "min-w-0 truncate"}>Cuenta Maestra</span>
+          </Link>
         ) : null}
 
         <button

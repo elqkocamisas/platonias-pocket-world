@@ -17,6 +17,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { EngineBadge } from "@/components/llm/engine-badge";
+import { Breadcrumbs } from "@/components/navigation/breadcrumbs";
 import { SiteShell } from "@/components/site-shell";
 import { PlatformSourceList } from "@/components/platform/platform-source-list";
 import { ConceptDetailSheet, ConceptList, ConceptMap } from "@/components/semantics/concept-map";
@@ -233,6 +234,7 @@ function SemanticsPage() {
   return (
     <SiteShell>
       <section className="pt-6 sm:pt-8">
+        <Breadcrumbs items={[{ label: "Inicio", to: "/" }, { label: "Mapa" }]} />
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
             <h1 className="font-serif text-4xl text-foreground sm:text-5xl">Mapa</h1>

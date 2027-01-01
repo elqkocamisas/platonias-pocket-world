@@ -5,6 +5,7 @@ import { toast } from "sonner";
 
 import { LearningProgress } from "@/components/learning/learning-progress";
 import { LearningTabs } from "@/components/learning/learning-tabs";
+import { Breadcrumbs } from "@/components/navigation/breadcrumbs";
 import { SiteShell } from "@/components/site-shell";
 import { SourceUploader } from "@/components/source-uploader";
 import { EmptyState, LoadingState } from "@/components/workspace/state-panel";
@@ -160,6 +161,13 @@ function EstudioPage() {
   return (
     <SiteShell>
       <section className="pt-6 sm:pt-8">
+        <Breadcrumbs
+          items={[
+            { label: "Inicio", to: "/" },
+            { label: "Aprender", to: "/aprender" },
+            { label: "Estudio" },
+          ]}
+        />
         <h1 className="font-serif text-4xl text-foreground sm:text-5xl">Estudio</h1>
         <LearningTabs current="estudio" />
       </section>

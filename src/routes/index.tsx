@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { useMemo } from "react";
 
+import { SupportServices } from "@/components/navigation/support-services";
 import { PersonalActivity } from "@/components/personal-activity";
 import { SiteShell } from "@/components/site-shell";
 import { useWorkspaceSync } from "@/components/workspace/workspace-context";
@@ -46,7 +47,6 @@ export const Route = createFileRoute("/")({
 const QUICK_ACTIONS = [
   { label: "Biblioteca", to: "/sources" as const, Icon: LibraryBig },
   { label: "Aprender", to: "/aprender" as const, Icon: BookOpen },
-  { label: "Tutor", to: "/dialogues" as const, Icon: MessagesSquare },
   { label: "Academia", to: "/academia" as const, Icon: School },
 ];
 
@@ -178,7 +178,7 @@ function Inicio() {
         <h2 id="accesos-title" className="font-serif text-2xl text-foreground">
           Accesos
         </h2>
-        <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="mt-3 grid gap-3 sm:grid-cols-3">
           {QUICK_ACTIONS.map(({ label, to, Icon }) => (
             <Link
               key={to}
@@ -191,6 +191,8 @@ function Inicio() {
           ))}
         </div>
       </section>
+
+      <SupportServices className="mt-8" />
 
       <section className="mt-8" aria-labelledby="progreso-title">
         <div className="flex items-center justify-between gap-3">

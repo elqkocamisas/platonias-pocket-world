@@ -23,7 +23,8 @@ function fakeProvider(): FakeLlmProvider {
     const concept = document?.concepts.find((candidate) => candidate.id === item.conceptId);
     return success({
       verdict: item.expectedVerdict,
-      score: item.expectedVerdict === "correct" ? 0.9 : item.expectedVerdict === "partial" ? 0.5 : 0,
+      score:
+        item.expectedVerdict === "correct" ? 0.9 : item.expectedVerdict === "partial" ? 0.5 : 0,
       reason: "respuesta simulada para el arnés",
       citation: concept?.quote ?? "",
     });
@@ -83,7 +84,9 @@ describe("evals: catálogo y arnés", () => {
 
   it("conserva el bloqueo de cuota sin etiquetarlo como un fallo de conexión", async () => {
     const item = EVAL_CASES.find((candidate) => candidate.kind === "paraphrase-correct")!;
-    const provider = new FakeLlmProvider(async () => { throw new LlmProviderError("cuota-proveedor", "Cuota agotada", { status: 402 }); });
+    const provider = new FakeLlmProvider(async () => {
+      throw new LlmProviderError("cuota-proveedor", "Cuota agotada", { status: 402 });
+    });
     const result = await runEvals({ provider, cases: [item] });
     expect(result.cases[0]?.providerError).toBe("cuota-proveedor");
     expect(result.concordance).toBe(0);

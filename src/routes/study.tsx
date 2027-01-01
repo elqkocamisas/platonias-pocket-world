@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { SessionProgress } from "@/components/academy/session-progress";
 import { StudyCard } from "@/components/academy/study-card";
 import { EngineBadge } from "@/components/llm/engine-badge";
+import { Breadcrumbs } from "@/components/navigation/breadcrumbs";
 import { SiteShell } from "@/components/site-shell";
 import { EmptyState, ErrorState, LoadingState } from "@/components/workspace/state-panel";
 import { StudyTabs } from "@/components/workspace/surface-tabs";
@@ -385,6 +386,13 @@ function Estudio() {
   return (
     <SiteShell>
       <section className="pt-6 sm:pt-8">
+        <Breadcrumbs
+          items={[
+            { label: "Inicio", to: "/" },
+            { label: "Aprender", to: "/aprender" },
+            { label: "Práctica" },
+          ]}
+        />
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
             <h1 className="font-serif text-4xl text-foreground sm:text-5xl">Práctica</h1>

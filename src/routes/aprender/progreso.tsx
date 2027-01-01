@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 
 import { LearningTabs } from "@/components/learning/learning-tabs";
+import { Breadcrumbs } from "@/components/navigation/breadcrumbs";
 import { SiteShell } from "@/components/site-shell";
 import { useWorkspaceSync } from "@/components/workspace/workspace-context";
 import { buildTutorSummary } from "@/lib/learning/report";
@@ -55,6 +56,13 @@ function ProgresoPage() {
   return (
     <SiteShell>
       <section className="pt-6 sm:pt-8">
+        <Breadcrumbs
+          items={[
+            { label: "Inicio", to: "/" },
+            { label: "Aprender", to: "/aprender" },
+            { label: "Progreso" },
+          ]}
+        />
         <h1 className="font-serif text-4xl text-foreground sm:text-5xl">Progreso</h1>
         <LearningTabs current="progreso" />
       </section>

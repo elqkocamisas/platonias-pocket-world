@@ -3,22 +3,20 @@ import { ArrowUpRight, Clock3, Layers3 } from "lucide-react";
 
 import type { AcademyCourse, CourseProgress } from "@/lib/academia/types";
 
-const TRACK_STYLES: Record<
-  AcademyCourse["track"],
-  { badge: string; bar: string; label: string }
-> = {
-  pau: { badge: "bg-track-pau/10 text-track-pau", bar: "bg-track-pau", label: "PAU" },
-  cursos: {
-    badge: "bg-track-cursos/10 text-track-cursos",
-    bar: "bg-track-cursos",
-    label: "Curso",
-  },
-  oposiciones: {
-    badge: "bg-track-oposiciones/10 text-track-oposiciones",
-    bar: "bg-track-oposiciones",
-    label: "Oposiciones",
-  },
-};
+const TRACK_STYLES: Record<AcademyCourse["track"], { badge: string; bar: string; label: string }> =
+  {
+    pau: { badge: "bg-track-pau/10 text-track-pau", bar: "bg-track-pau", label: "PAU" },
+    cursos: {
+      badge: "bg-track-cursos/10 text-track-cursos",
+      bar: "bg-track-cursos",
+      label: "Curso",
+    },
+    oposiciones: {
+      badge: "bg-track-oposiciones/10 text-track-oposiciones",
+      bar: "bg-track-oposiciones",
+      label: "Oposiciones",
+    },
+  };
 
 export function CourseCard({
   course,

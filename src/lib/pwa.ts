@@ -14,14 +14,25 @@ export function registerServiceWorker() {
   if (!("serviceWorker" in navigator)) return;
   // Instalación por manifiesto. No guardar HTML privado ni registrar cachés
   // de navegación en desarrollo, previsualizaciones o en el cliente nativo.
-  void navigator.serviceWorker.getRegistrations().then(async (registrations) => {
-    await Promise.allSettled(registrations.filter((registration) => {
-      const worker = registration.active ?? registration.waiting ?? registration.installing;
-      return worker && new URL(worker.scriptURL).pathname === "/sw.js";
-    }).map((registration) => registration.unregister()));
-    const keys = await caches.keys();
-    await Promise.allSettled(keys.filter((key) => key === "lagrange-v1").map((key) => caches.delete(key)));
-  }).catch(() => { /* La instalación por manifiesto no depende de esta limpieza. */ });
+  void navigator.serviceWorker
+    .getRegistrations()
+    .then(async (registrations) => {
+      await Promise.allSettled(
+        registrations
+          .filter((registration) => {
+            const worker = registration.active ?? registration.waiting ?? registration.installing;
+            return worker && new URL(worker.scriptURL).pathname === "/sw.js";
+          })
+          .map((registration) => registration.unregister()),
+      );
+      const keys = await caches.keys();
+      await Promise.allSettled(
+        keys.filter((key) => key === "lagrange-v1").map((key) => caches.delete(key)),
+      );
+    })
+    .catch(() => {
+      /* La instalación por manifiesto no depende de esta limpieza. */
+    });
 }
 
 export function isStandalone(): boolean {
