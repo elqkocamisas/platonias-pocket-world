@@ -169,19 +169,29 @@ describe("academia: progreso", () => {
     let state = enrollInCourse(EMPTY_ACADEMY_STATE, COURSE.id);
     for (const lesson of COURSE.lessons) {
       state = recordLessonResult(
-        state, COURSE.id, lesson.id,
+        state,
+        COURSE.id,
+        lesson.id,
         resultFromEvaluation(evaluateLesson(lesson, "No sé."), "No sé."),
       );
     }
     expect(Object.keys(state.enrollments[COURSE.id]!.lessons)).toHaveLength(3);
     expect(courseProgress(COURSE, state)).toMatchObject({
-      completed: 0, completedAll: false, nextLesson: COURSE.lessons[0],
+      completed: 0,
+      completedAll: false,
+      nextLesson: COURSE.lessons[0],
     });
     const answer = `${LESSON.rubric.join(" ")} ${"contexto ".repeat(LESSON.minWords)}`;
-    state = recordLessonResult(state, COURSE.id, LESSON.id,
-      resultFromEvaluation(evaluateLesson(LESSON, answer), answer));
+    state = recordLessonResult(
+      state,
+      COURSE.id,
+      LESSON.id,
+      resultFromEvaluation(evaluateLesson(LESSON, answer), answer),
+    );
     expect(courseProgress(COURSE, state)).toMatchObject({
-      completed: 1, completedAll: false, nextLesson: COURSE.lessons[1],
+      completed: 1,
+      completedAll: false,
+      nextLesson: COURSE.lessons[1],
     });
   });
 

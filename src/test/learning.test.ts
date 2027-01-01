@@ -62,7 +62,10 @@ describe("flujo de aprendizaje del alumno", () => {
   });
 
   it("cada bloque de 40 intercambios genera su propio examen sin repetir el anterior", async () => {
-    const session = await ensureLearningSession({ documentId: "dos-bloques", documentName: "Notas" });
+    const session = await ensureLearningSession({
+      documentId: "dos-bloques",
+      documentName: "Notas",
+    });
     for (let index = 1; index <= 80; index += 1) {
       await recordLearningTurn({
         sessionId: session.id,
@@ -74,10 +77,14 @@ describe("flujo de aprendizaje del alumno", () => {
     expect(state.batches).toHaveLength(2);
     const first = state.batches[0]!;
     const second = state.batches[1]!;
-    const firstIds = state.questions.filter((item) => item.batchId === first.id).map((item) => item.sourceTurnId);
+    const firstIds = state.questions
+      .filter((item) => item.batchId === first.id)
+      .map((item) => item.sourceTurnId);
     const secondQuestions = state.questions.filter((item) => item.batchId === second.id);
     expect(secondQuestions).toHaveLength(40);
-    expect(secondQuestions.map((item) => item.sourceTurnId)).toEqual(state.turns.slice(40).map((turn) => turn.id));
+    expect(secondQuestions.map((item) => item.sourceTurnId)).toEqual(
+      state.turns.slice(40).map((turn) => turn.id),
+    );
     expect(secondQuestions.some((item) => firstIds.includes(item.sourceTurnId))).toBe(false);
   });
 

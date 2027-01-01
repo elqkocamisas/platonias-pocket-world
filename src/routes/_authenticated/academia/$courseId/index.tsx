@@ -23,7 +23,10 @@ export const Route = createFileRoute("/_authenticated/academia/$courseId/")({
           content: `Curso breve de pensamiento crítico: ${params.courseId}. Lectura, ejercicio y certificado.`,
         },
         { property: "og:title", content: title },
-        { property: "og:description", content: "Lectura, ejercicios, progreso y certificado de curso." },
+        {
+          property: "og:description",
+          content: "Lectura, ejercicios, progreso y certificado de curso.",
+        },
         { property: "og:type", content: "article" },
         { name: "twitter:card", content: "summary_large_image" },
       ],
@@ -181,7 +184,11 @@ function CoursePage() {
             const content = (
               <>
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-line font-mono text-[11px] text-gold">
-                  {result?.verdict === "correct" ? <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> : index + 1}
+                  {result?.verdict === "correct" ? (
+                    <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                  ) : (
+                    index + 1
+                  )}
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block font-serif text-lg leading-tight text-foreground">
