@@ -5,6 +5,12 @@ plataforma gestionada (PaaS): Lovable construye y publica el frontend, Supabase 
 persistencia, y no hay servidores que mantener. El APK abre directamente `/academia`; las demás
 herramientas siguen disponibles en segundo plano.
 
+La app de estudio y la PaaS son dos recorridos independientes y complementarios. La app se instala
+como PWA o APK, usa una cuenta de estudio y no necesita Cuenta Maestra. La PaaS es la consola de
+rectoría de la Cuenta Maestra en `/paas` y `/admin`; desde `Distribución` publica la app y el APK.
+El instalador público `/instalar` descarga el mismo artefacto. Ver
+[`RECORRIDOS.md`](RECORRIDOS.md) para el mapa completo.
+
 ## Modelo SaaS privado
 
 - **Inquilino:** cada usuario autenticado de Supabase. El acceso al catálogo, las lecciones, el
@@ -15,7 +21,7 @@ herramientas siguen disponibles en segundo plano.
 - **Identidad:** correo o Google mediante Supabase Auth. Todas las rutas de academia están dentro de
   `_authenticated`.
 - **Itinerarios:** el catálogo combina tres recorridos —PAU, cursos y oposiciones— con seis
-disciplinas transversales. Cada curso tiene tres módulos y certificado.
+  disciplinas transversales. Cada curso tiene tres módulos y certificado.
 - **Contenido:** los cursos se construyen a partir de las disciplinas y preguntas publicadas en
   la tabla histórica `philosophies` y `oracle_questions`. Si la consulta falla, se usa el catálogo estático de
   `src/lib/academia/catalog.ts`.
@@ -99,8 +105,10 @@ evita cuotas, latencia y respuestas inventadas en el flujo principal.
 
 ## PaaS y despliegue
 
-La app se publica desde Lovable con build de TanStack Start y Nitro. Para un despliegue Node
-equivalente:
+La app se publica desde Lovable con build de TanStack Start y Nitro. La Cuenta Maestra usa
+`/admin?seccion=distribucion` como consola de publicación: muestra la versión de build, enlaza el
+instalador `/instalar`, descarga el APK desde GitHub Releases y comparte el enlace público. Para un
+despliegue Node equivalente:
 
 ```sh
 npm ci

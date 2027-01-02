@@ -95,9 +95,9 @@ export function WorkspaceDrawer() {
       <SheetContent side="right" className="w-[min(92vw,23rem)] overflow-y-auto p-0">
         <div className="flex min-h-full flex-col">
           <SheetHeader className="border-b border-line bg-secondary/40 p-5 text-left">
-            <SheetTitle className="font-serif text-3xl">Menú</SheetTitle>
+            <SheetTitle className="font-serif text-3xl">App de estudio</SheetTitle>
             <SheetDescription className="font-sans text-sm text-muted-foreground">
-              {session?.user.email ?? "Invitado"}
+              {session?.user.email ?? "Invitado"} · recorrido independiente de la PaaS
             </SheetDescription>
             <p className="mt-2 font-sans text-[10px] font-bold uppercase tracking-widest text-gold">
               {platform.tenant ? `${platform.tenant.name} · ` : ""}
@@ -154,7 +154,7 @@ export function WorkspaceDrawer() {
                       <ShieldCheck className="h-4 w-4" aria-hidden="true" />
                     </span>
                     <span className="font-sans text-sm font-bold">
-                      {role === "master" ? "Cuenta Maestra" : "Administración"}
+                      PaaS · {role === "master" ? "Cuenta Maestra" : "Administración"}
                     </span>
                   </Link>
                 </li>
@@ -195,6 +195,16 @@ export function WorkspaceDrawer() {
               <Download className="h-3.5 w-3.5" aria-hidden="true" />
               Instalar o descargar
             </Link>
+            {platform.isAdmin ? (
+              <Link
+                to="/paas"
+                onClick={close}
+                className="mb-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-gold/30 bg-gold/5 px-3 py-2.5 font-sans text-xs font-bold text-gold transition-colors hover:bg-gold/10"
+              >
+                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                Portal PaaS
+              </Link>
+            ) : null}
             <div className="flex flex-wrap gap-x-4 gap-y-2 font-sans text-[11px] font-semibold text-muted-foreground">
               <Link to="/privacidad" onClick={close} className="hover:text-primary">
                 Privacidad

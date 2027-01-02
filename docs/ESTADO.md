@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Última actualización: 2026-12-16 · versión 1.1.0
+Última actualización: 2026-12-16 · versión 2.0.0
 
 ## Reestructuración SaaS — fuentes, academia, diálogos y podcast
 
@@ -15,8 +15,14 @@ completa, sin eliminar rutas ni funciones:
   progreso y certificado.
 - Los módulos pueden fundamentar el diálogo guiado en las fuentes subidas: recuperación BM25 local,
   citas visibles y evaluación que exige conectar con el pasaje.
+- El estudio mayéutico muestra un panel RAG con las fuentes activas, su número de pasajes, el
+  interruptor RAG/general, la subida de nuevas fuentes y todas las citas de cada turno.
 - Las rutas de academia usan `AcademyShell`, una cáscara mínima sin navegación global; `/admin`
-  conserva `SiteShell` completo.
+  usa `MasterShell`, la consola vertical de la PaaS.
+- Dos recorridos independientes: la app de estudio (`/`, `/sources`, `/aprender`, `/academia`) se
+  instala como PWA o APK y no necesita Cuenta Maestra; la PaaS (`/paas`, `/admin`) es la consola de
+  rectoría. La app y el APK se publican desde `/admin?seccion=distribucion` y `/instalar` es la
+  puerta pública de descarga.
 - `/admin` incluye «Progreso de tutorados»: el tutor ve avance, media, cursos cerrados y última
   actividad; puede asignar cursos y reiniciar recorridos.
 - `/inicio` redirige a `/`.

@@ -17,6 +17,12 @@ describe("App routing", () => {
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
 
+  it("registra el portal público de la PaaS", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    expect(router.matchRoutes("/paas").at(-1)?.routeId).toBe("/paas");
+  });
+
   it("registra la ruta protegida /admin/evals", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
 

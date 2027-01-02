@@ -4,6 +4,7 @@ import {
   CheckCircle2,
   Download,
   KeyRound,
+  LayoutDashboard,
   Monitor,
   Share,
   ShieldCheck,
@@ -12,9 +13,8 @@ import {
 import { toast } from "sonner";
 
 import { SiteShell } from "@/components/site-shell";
+import { APP_RELEASE_URL } from "@/lib/app-distribution";
 import { useInstallPrompt } from "@/lib/pwa";
-
-const APK_URL = "https://github.com/elqkocamisas/platonias-pocket-world/releases/latest";
 
 export const Route = createFileRoute("/instalar")({
   head: () => ({
@@ -75,8 +75,9 @@ function InstallPage() {
           Instala Lagrange Academia en tu dispositivo
         </h1>
         <p className="mt-4 max-w-2xl font-serif text-lg leading-relaxed text-muted-foreground">
-          Puedes instalar la app y crear tu cuenta sin la Cuenta Maestra. La Cuenta Maestra solo se
-          usa para administrar la plataforma, los centros y el contenido.
+          Puedes instalar la app y crear tu cuenta sin Cuenta Maestra. La app y el APK se publican
+          desde la PaaS de la Cuenta Maestra; este instalador es el acceso público al mismo
+          artefacto.
         </p>
 
         <div className="mt-8 flex flex-wrap gap-3">
@@ -97,7 +98,7 @@ function InstallPage() {
           ) : null}
 
           <a
-            href={APK_URL}
+            href={APP_RELEASE_URL}
             target="_blank"
             rel="noreferrer"
             className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-line bg-surface px-5 font-sans text-sm font-bold text-foreground transition-colors hover:border-gold/40"
@@ -112,6 +113,14 @@ function InstallPage() {
           >
             Abrir la app
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+
+          <Link
+            to="/paas"
+            className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-gold/30 bg-gold/5 px-5 font-sans text-sm font-bold text-gold transition-colors hover:bg-gold/10"
+          >
+            <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+            Portal PaaS
           </Link>
         </div>
 
@@ -161,7 +170,7 @@ function InstallPage() {
           </ol>
         </section>
 
-        <section className="mt-8 grid gap-4 sm:grid-cols-2">
+        <section className="mt-8 grid gap-4 sm:grid-cols-3">
           <article className="rounded-2xl border border-line bg-surface p-5">
             <KeyRound className="h-5 w-5 text-gold" aria-hidden="true" />
             <h2 className="mt-3 font-serif text-xl text-foreground">Cuenta de estudio</h2>
@@ -177,6 +186,20 @@ function InstallPage() {
               La instalación y el registro son públicos. La Cuenta Maestra queda reservada a la
               administración de la plataforma.
             </p>
+          </article>
+          <article className="rounded-2xl border border-gold/25 bg-gold/5 p-5">
+            <LayoutDashboard className="h-5 w-5 text-gold" aria-hidden="true" />
+            <h2 className="mt-3 font-serif text-xl text-foreground">La app nace en la PaaS</h2>
+            <p className="mt-1 font-sans text-sm text-muted-foreground">
+              La Cuenta Maestra publica la PWA y el APK desde la consola de distribución.
+            </p>
+            <Link
+              to="/paas"
+              className="mt-3 inline-flex min-h-11 items-center gap-1.5 font-sans text-xs font-bold text-gold hover:underline"
+            >
+              Entrar al portal PaaS
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
           </article>
         </section>
       </div>

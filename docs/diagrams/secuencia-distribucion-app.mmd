@@ -1,0 +1,28 @@
+%% La Cuenta Maestra publica la app; el alumno la usa sin depender de la consola.
+sequenceDiagram
+  autonumber
+  actor M as Cuenta Maestra
+  participant P as Portal PaaS /paas
+  participant C as Consola /admin
+  participant D as Distribución
+  participant G as GitHub Releases
+  actor U as Alumno/Tutor
+  participant A as App / (PWA/APK)
+  participant R as RAG local
+  participant S as Supabase
+
+  M->>P: Entra con Cuenta Maestra
+  P->>C: Abre la consola
+  M->>C: Prepara centros y corpus
+  M->>C: Audita fuentes
+  M->>D: Publica PWA y APK
+  D->>G: Release
+  U->>G: Descarga APK o instala PWA
+  U->>A: Crea cuenta de estudio
+  A->>R: Sube fuentes y estudia
+  R-->>A: Respuestas con citas
+  A-->>S: Sincroniza progreso
+  S-->>C: Observatorio agregado
+
+  Note over A,R: La app no necesita Cuenta Maestra
+  Note over C,D: La PaaS conserva la rectoría

@@ -7,6 +7,7 @@ import {
   MessagesSquare,
   Settings,
   ShieldCheck,
+  Smartphone,
   UserRound,
 } from "lucide-react";
 
@@ -46,10 +47,17 @@ const ACCOUNT_ACTIONS: readonly CommandAction[] = [
   { id: "ajustes", label: "Seguridad", Icon: Settings, to: "/account", hash: "seguridad" },
   {
     id: "cuenta-maestra",
-    label: "Cuenta Maestra",
+    label: "PaaS · Cuenta Maestra",
     Icon: ShieldCheck,
     to: "/admin",
     search: { seccion: "panel" },
+  },
+  {
+    id: "distribucion",
+    label: "Distribuir app",
+    Icon: Smartphone,
+    to: "/admin",
+    search: { seccion: "distribucion" },
   },
 ];
 
@@ -58,7 +66,9 @@ export function WorkspaceCommand() {
   const platform = usePlatform();
   const { session } = useAuth();
   const navigate = useNavigate();
-  const adminLabel = isMasterEmail(session?.user.email) ? "Cuenta Maestra" : "Administración";
+  const adminLabel = isMasterEmail(session?.user.email)
+    ? "PaaS · Cuenta Maestra"
+    : "PaaS · Administración";
   const primary = navigationForRole({ isAdmin: platform.isAdmin, role: platform.role });
   const secondary = secondaryNavigationForRole({
     isAdmin: platform.isAdmin,
@@ -122,7 +132,7 @@ export function WorkspaceCommand() {
         </CommandGroup>
         <CommandGroup heading="Cuenta">
           {ACCOUNT_ACTIONS.filter(
-            (action) => action.id !== "cuenta-maestra" || platform.isAdmin,
+            (action) => !["cuenta-maestra", "distribucion"].includes(action.id) || platform.isAdmin,
           ).map((action) => {
             const label = action.id === "cuenta-maestra" ? adminLabel : action.label;
             return (

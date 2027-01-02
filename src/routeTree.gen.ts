@@ -18,6 +18,7 @@ import { Route as InicioRouteImport } from './routes/inicio'
 import { Route as InstalarRouteImport } from './routes/instalar'
 import { Route as LabRouteImport } from './routes/lab'
 import { Route as MapRouteImport } from './routes/map'
+import { Route as PaasRouteImport } from './routes/paas'
 import { Route as PodcastRouteImport } from './routes/podcast'
 import { Route as PrivacidadRouteImport } from './routes/privacidad'
 import { Route as ProgressRouteImport } from './routes/progress'
@@ -83,6 +84,11 @@ const LabRoute = LabRouteImport.update({
 const MapRoute = MapRouteImport.update({
   id: '/map',
   path: '/map',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PaasRoute = PaasRouteImport.update({
+  id: '/paas',
+  path: '/paas',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PodcastRoute = PodcastRouteImport.update({
@@ -211,6 +217,7 @@ export interface FileRoutesByFullPath {
   '/instalar': typeof InstalarRoute
   '/lab': typeof LabRoute
   '/map': typeof MapRoute
+  '/paas': typeof PaasRoute
   '/podcast': typeof PodcastRoute
   '/privacidad': typeof PrivacidadRoute
   '/progress': typeof ProgressRoute
@@ -243,6 +250,7 @@ export interface FileRoutesByTo {
   '/instalar': typeof InstalarRoute
   '/lab': typeof LabRoute
   '/map': typeof MapRoute
+  '/paas': typeof PaasRoute
   '/podcast': typeof PodcastRoute
   '/privacidad': typeof PrivacidadRoute
   '/progress': typeof ProgressRoute
@@ -276,6 +284,7 @@ export interface FileRoutesById {
   '/instalar': typeof InstalarRoute
   '/lab': typeof LabRoute
   '/map': typeof MapRoute
+  '/paas': typeof PaasRoute
   '/podcast': typeof PodcastRoute
   '/privacidad': typeof PrivacidadRoute
   '/progress': typeof ProgressRoute
@@ -310,6 +319,7 @@ export interface FileRouteTypes {
     | '/instalar'
     | '/lab'
     | '/map'
+    | '/paas'
     | '/podcast'
     | '/privacidad'
     | '/progress'
@@ -342,6 +352,7 @@ export interface FileRouteTypes {
     | '/instalar'
     | '/lab'
     | '/map'
+    | '/paas'
     | '/podcast'
     | '/privacidad'
     | '/progress'
@@ -374,6 +385,7 @@ export interface FileRouteTypes {
     | '/instalar'
     | '/lab'
     | '/map'
+    | '/paas'
     | '/podcast'
     | '/privacidad'
     | '/progress'
@@ -408,6 +420,7 @@ export interface RootRouteChildren {
   InstalarRoute: typeof InstalarRoute
   LabRoute: typeof LabRoute
   MapRoute: typeof MapRoute
+  PaasRoute: typeof PaasRoute
   PodcastRoute: typeof PodcastRoute
   PrivacidadRoute: typeof PrivacidadRoute
   ProgressRoute: typeof ProgressRoute
@@ -486,6 +499,13 @@ declare module '@tanstack/react-router' {
       path: '/map'
       fullPath: '/map'
       preLoaderRoute: typeof MapRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/paas': {
+      id: '/paas'
+      path: '/paas'
+      fullPath: '/paas'
+      preLoaderRoute: typeof PaasRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/podcast': {
@@ -707,6 +727,7 @@ const rootRouteChildren: RootRouteChildren = {
   InstalarRoute: InstalarRoute,
   LabRoute: LabRoute,
   MapRoute: MapRoute,
+  PaasRoute: PaasRoute,
   PodcastRoute: PodcastRoute,
   PrivacidadRoute: PrivacidadRoute,
   ProgressRoute: ProgressRoute,

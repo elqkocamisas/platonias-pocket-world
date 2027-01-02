@@ -1,30 +1,20 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import {
-  Check,
-  Database,
-  Loader2,
-  MessageCircle,
-  Podcast,
-  RotateCcw,
-  Save,
-  Sparkles,
-} from "lucide-react";
+import { Loader2, MessageCircle, Podcast, RotateCcw, Save, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
 
+import { RagSourcesPanel } from "@/components/learning/rag-sources-panel";
 import { Breadcrumbs } from "@/components/navigation/breadcrumbs";
 import { SiteShell } from "@/components/site-shell";
-import { SourceUploader } from "@/components/source-uploader";
-import { EmptyState, LoadingState } from "@/components/workspace/state-panel";
+import { EmptyState } from "@/components/workspace/state-panel";
 import { EvidenceButton } from "@/components/workspace/evidence-sheet";
 import { TutorTabs } from "@/components/workspace/surface-tabs";
 import { useWorkspaceSync } from "@/components/workspace/workspace-context";
 import { saveMyDialogue } from "@/lib/account.functions";
-import { formatNumber } from "@/lib/format";
 import { DISCIPLINAS } from "@/lib/lagrange";
 import { useLlmSession } from "@/lib/llm/hooks";
 import { composeCriticalDialogue, retrieve, type RagCitation } from "@/lib/rag";
@@ -172,79 +162,15 @@ function DialoguesPage() {
         </div>
       </section>
 
-      <section className="mt-6 rounded-2xl border border-line bg-surface p-4 sm:p-5">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h2 className="flex items-center gap-2 font-serif text-xl text-foreground">
-              <Database className="h-4 w-4 text-gold" aria-hidden="true" />
-              Fuentes
-            </h2>
-          </div>
-          {hasSources ? (
-            <button
-              type="button"
-              role="switch"
-              aria-checked={usarFuentes}
-              onClick={() => setUsarFuentes(!usarFuentes)}
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line bg-background px-3 py-2 font-sans text-xs font-bold text-foreground transition-colors hover:bg-accent"
-            >
-              <span
-                className={`relative inline-block h-5 w-9 shrink-0 rounded-full transition-colors ${
-                  usarFuentes ? "bg-gold/40" : "bg-accent"
-                }`}
-                aria-hidden="true"
-              >
-                <span
-                  className={`absolute left-0.5 top-0.5 h-4 w-4 rounded-full transition-transform ${
-                    usarFuentes ? "translate-x-4 bg-gold" : "translate-x-0 bg-muted-foreground"
-                  }`}
-                />
-              </span>
-              {usarFuentes ? "Fuentes" : "General"}
-            </button>
-          ) : null}
-        </div>
-
-        {corpus.loading ? (
-          <LoadingState label="Cargando tus fuentes…" rows={1} variant="inline" className="mt-3" />
-        ) : hasSources ? (
-          <>
-            <p className="mt-2 font-sans text-xs font-semibold text-muted-foreground">
-              {`${formatNumber(corpus.stats.activeDocuments)} ${
-                corpus.stats.activeDocuments === 1 ? "fuente activa" : "fuentes activas"
-              } · ${formatNumber(corpus.stats.chunks)} pasajes`}
-            </p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {corpus.documents.map((document) => (
-                <button
-                  key={document.id}
-                  type="button"
-                  role="switch"
-                  aria-checked={document.active}
-                  onClick={() => void corpus.toggle(document.id)}
-                  className={`inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-full border px-3 py-2 font-sans text-xs font-semibold transition-colors ${
-                    document.active
-                      ? "border-gold/40 bg-gold/10 text-gold"
-                      : "border-line bg-background text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  {document.active ? (
-                    <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  ) : null}
-                  <span className="truncate">{document.name}</span>
-                </button>
-              ))}
-            </div>
-          </>
-        ) : (
-          <div className="mt-3">
-            <EmptyState compact icon={Database} title="Sin fuentes" />
-            <div className="mt-3">
-              <SourceUploader corpus={corpus} compact />
-            </div>
-          </div>
-        )}
-      </section>
+      <div className="mt-6">
+        <RagSourcesPanel
+          corpus={corpus}
+          enabled={usarFuentes}
+          onEnabledChange={setUsarFuentes}
+          title="Fuentes del tutor"
+          description="Cada turno recupera pasajes de las fuentes activas y cita el texto exacto."
+        />
+      </div>
 
       <section className="mt-6 rounded-2xl border border-line bg-surface p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">

@@ -55,7 +55,7 @@ function GateFrame({ children }: { children: ReactNode }) {
               lagrange
             </span>
             <span className="mt-1 block font-sans text-[10px] font-bold uppercase tracking-[0.22em] text-gold">
-              Acceso guiado
+              App de estudio
             </span>
           </span>
         </header>
@@ -135,6 +135,13 @@ function GuestGate() {
               <Download className="h-4 w-4" aria-hidden="true" />
               Instalar sin cuenta
             </Link>
+            <Link
+              to="/paas"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-gold/30 bg-gold/5 px-5 py-3 font-sans text-sm font-bold text-gold transition-colors hover:bg-gold/10"
+            >
+              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+              Cuenta Maestra · PaaS
+            </Link>
           </div>
         </section>
 
@@ -166,8 +173,9 @@ function GuestGate() {
           </ol>
           <p className="mt-5 flex items-start gap-2 rounded-xl border border-gold/20 bg-gold/5 p-3 font-sans text-xs leading-relaxed text-muted-foreground">
             <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
-            La Cuenta Maestra y los roles de administración o tutoría entran directamente. Puedes
-            instalar la app antes de crear la cuenta.
+            La Cuenta Maestra entra por el portal PaaS, no por este recorrido. La app se instala y
+            se usa con una cuenta de estudio; los roles de administración o tutoría pueden entrar
+            directamente.
           </p>
         </section>
       </div>

@@ -4,11 +4,13 @@ flowchart LR
     direction TB
     A[Alumno]
     T[Tutor de centro]
-    G[Administrador global único]
+    G[Cuenta Maestra]
   end
 
   subgraph UI[PWA · TanStack Start]
     direction TB
+    PP["/paas<br/>Portal PaaS"]
+    IN["/instalar<br/>Instalación pública"]
     S["/sources<br/>Biblioteca"]
     D["/dialogues<br/>Tutor mayéutico"]
     AP["/aprender<br/>Aprender"]
@@ -19,6 +21,7 @@ flowchart LR
     E["/study<br/>Preguntas auditadas"]
     M["/semantics<br/>Mapa conceptual"]
     AD["/admin<br/>Centros + Auditoría"]
+    DI["/admin?seccion=distribucion<br/>PWA + APK"]
   end
 
   subgraph L[RAG local · navegador]
@@ -49,6 +52,13 @@ flowchart LR
     GW["LLM Gateway<br/>LOVABLE_API_KEY"]
   end
 
+  A -->|"instala"| IN
+  T -->|"instala"| IN
+  G -->|"entra"| PP
+  PP --> AD
+  G -->|"publica"| DI
+  DI -->|"PWA + APK"| IN
+  IN -->|"abre"| AP
   A -->|"1 sube"| S
   A -->|"aprende"| AP
   AP --> AE

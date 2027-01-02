@@ -226,13 +226,22 @@ function AccountPage() {
       ) : null}
 
       {account.data?.isAdmin ? (
-        <Link
-          to="/admin"
-          search={{ seccion: "panel" }}
-          className="mt-6 inline-flex min-h-11 items-center rounded-xl border border-gold/30 bg-gold/10 px-4 py-2.5 font-sans text-sm font-bold text-gold hover:bg-gold/15"
-        >
-          Cuenta Maestra
-        </Link>
+        <div className="mt-6 rounded-2xl border border-gold/25 bg-gold/5 p-4">
+          <p className="font-sans text-[10px] font-bold uppercase tracking-[0.18em] text-gold">
+            Recorrido de rectoría
+          </p>
+          <p className="mt-1 font-sans text-xs leading-relaxed text-muted-foreground">
+            La PaaS gobierna centros, corpus y distribución. Tu cuenta de estudio y la app siguen
+            siendo un recorrido independiente.
+          </p>
+          <Link
+            to="/admin"
+            search={{ seccion: "panel" }}
+            className="mt-3 inline-flex min-h-11 items-center rounded-xl border border-gold/30 bg-background px-4 py-2.5 font-sans text-sm font-bold text-gold hover:bg-gold/10"
+          >
+            Abrir PaaS · Cuenta Maestra
+          </Link>
+        </div>
       ) : null}
 
       <form

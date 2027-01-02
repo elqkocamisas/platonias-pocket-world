@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { accessStage } from "@/lib/access-stage";
+import { isPublicRoute } from "@/lib/public-routes";
 
 const base = {
   authLoading: false,
@@ -38,5 +39,13 @@ describe("accessStage", () => {
 
   it("deja pasar cuando ya hay una inscripción", () => {
     expect(accessStage({ ...base, hasEnrollment: true })).toBe("allow");
+  });
+});
+
+describe("rutas públicas", () => {
+  it("mantiene el portal PaaS y el instalador fuera del filtro de estudio", () => {
+    expect(isPublicRoute("/paas")).toBe(true);
+    expect(isPublicRoute("/instalar")).toBe(true);
+    expect(isPublicRoute("/admin")).toBe(false);
   });
 });

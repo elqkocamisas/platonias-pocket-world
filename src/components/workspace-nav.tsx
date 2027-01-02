@@ -58,8 +58,8 @@ export const WORKSPACE_SECONDARY: readonly WorkspaceNavItem[] = [
 
 export const ADMIN_TAB: WorkspaceNavItem = {
   to: "/admin",
-  label: "Cuenta Maestra",
-  shortLabel: "Maestra",
+  label: "PaaS",
+  shortLabel: "PaaS",
   Icon: ShieldCheck,
   adminOnly: true,
   search: { seccion: "panel" },
@@ -186,6 +186,9 @@ export function WorkspaceSidebar({
             <span className="block font-serif text-[26px] font-semibold leading-none tracking-[-0.02em] text-foreground">
               lagrange
             </span>
+            <span className="mt-1 block font-sans text-[9px] font-bold uppercase tracking-[0.2em] text-gold">
+              Academia
+            </span>
           </span>
         </Link>
       </div>
@@ -284,16 +287,14 @@ export function WorkspaceSidebar({
           <Link
             to="/admin"
             search={{ seccion: "panel" }}
-            title={
-              collapsed ? (role === "master" ? "Cuenta Maestra" : "Administración") : undefined
-            }
+            title={collapsed ? "Abrir consola PaaS" : undefined}
             className={`flex min-h-11 items-center rounded-xl border border-gold/25 bg-gold/5 font-sans text-sm font-semibold text-gold transition-colors hover:bg-gold/10 ${
               collapsed ? "justify-center px-0" : "gap-3 px-3"
             }`}
           >
             <ShieldCheck className="h-5 w-5 shrink-0" aria-hidden="true" />
             <span className={collapsed ? "sr-only" : "min-w-0 truncate"}>
-              {role === "master" ? "Cuenta Maestra" : "Administración"}
+              PaaS · {role === "master" ? "Cuenta Maestra" : "Administración"}
             </span>
           </Link>
         ) : null}

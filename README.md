@@ -38,6 +38,10 @@ cinco áreas nuevas; el enlace **PWA clásica** está en el pie.
 - Podcast: el resumen se genera con la IA y se cachea en el navegador por cuenta y diálogo. Si el proveedor no está disponible, se usa un resumen local extractivo.
 - APK: cliente Android de la academia privada; abre `/academia` y deja el resto del SaaS en
   segundo plano.
+- Dos recorridos: la **app de estudio** (`/`, `/sources`, `/aprender`, `/academia`) se instala y se
+  usa sin Cuenta Maestra; la **PaaS** (`/paas`, `/admin`) es la consola de rectoría de la Cuenta
+  Maestra. La app y el APK se publican desde `/admin?seccion=distribucion` y el instalador público
+  `/instalar` descarga el mismo artefacto. Ver [docs/RECORRIDOS.md](docs/RECORRIDOS.md).
 
 Consulta [docs/ACADEMIA-SAAS.md](docs/ACADEMIA-SAAS.md) para la arquitectura de la academia y
 [docs/android-apk.md](docs/android-apk.md) para instalación, firma y publicación.

@@ -7,16 +7,24 @@ import {
   BookOpen,
   BookOpenCheck,
   Building2,
+  Check,
+  Copy,
   Database,
+  Download,
+  ExternalLink,
+  Globe2,
   GraduationCap,
   Headphones,
+  LayoutDashboard,
   LibraryBig,
   MessageSquare,
   Network,
   ShieldCheck,
+  Smartphone,
   UsersRound,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
 
 import { AdminAcademy } from "@/components/admin-academy";
 import { AdminDialogues } from "@/components/admin-dialogues";
@@ -34,6 +42,8 @@ import {
 import { EmptyState, ErrorState, LoadingState } from "@/components/workspace/state-panel";
 import { adminListAcademyProgress } from "@/lib/academia/state.functions";
 import { ACADEMY_CATALOG, ACADEMY_TRACKS } from "@/lib/academia/catalog";
+import { APP_INSTALL_PATH, APP_RELEASE_URL, appInstallUrl } from "@/lib/app-distribution";
+import { BUILD_INFO } from "@/lib/build-info";
 import { formatDate, formatNumber } from "@/lib/format";
 import { useLlmHealth } from "@/lib/llm/hooks";
 import { listAuditQueue, listPlatformTenants } from "@/lib/platform.functions";
@@ -68,8 +78,8 @@ export function MasterAccessPanel() {
   return (
     <div className="space-y-6">
       <MasterPageHeader
-        title="Acceso vertical"
-        description="Abre cualquier faceta del aprendizaje con tu sesión actual. La identidad y los permisos no cambian."
+        title="Puente a la app"
+        description="La PaaS y la app son recorridos independientes. Desde aquí abres las vistas de estudio con tu sesión de rectoría; la app conserva su propia navegación y su propia cuenta."
       />
 
       <section className="rounded-2xl border border-line bg-surface p-5">
@@ -208,6 +218,23 @@ export function MasterOverviewPanel() {
           local.
         </p>
       ) : null}
+
+      <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-gold/25 bg-gold/5 p-4">
+        <div className="min-w-0">
+          <p className="flex items-center gap-1.5 font-sans text-[10px] font-bold uppercase tracking-[0.18em] text-gold">
+            <Smartphone className="h-3.5 w-3.5" aria-hidden="true" />
+            Distribución
+          </p>
+          <p className="mt-1 font-sans text-sm text-muted-foreground">
+            La app y el APK se publican desde la PaaS. La Cuenta Maestra controla el canal; el
+            alumno instala y estudia por su cuenta.
+          </p>
+        </div>
+        <Link to="/admin" search={{ seccion: "distribucion" }} className={primaryLink}>
+          Abrir distribución
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </Link>
+      </section>
 
       <section>
         <div className="flex items-end justify-between gap-3">
@@ -541,6 +568,194 @@ export function MasterCoursesPanel() {
         <h2 className="font-serif text-xl text-foreground">Progreso y asignación</h2>
         <AdminAcademy />
       </section>
+    </div>
+  );
+}
+
+const DISTRIBUTION_STEPS = [
+  [
+    "01",
+    "La Cuenta Maestra publica",
+    "La PaaS es el punto de entrada y el canal oficial de la app.",
+  ],
+  ["02", "El alumno instala", "PWA o APK; no necesita Cuenta Maestra para instalar ni estudiar."],
+  [
+    "03",
+    "La app crea su recorrido",
+    "Biblioteca, RAG local, estudio, examen y academia con cuenta propia.",
+  ],
+  [
+    "04",
+    "La PaaS conserva la rectoría",
+    "Auditoría, corpus y observatorio reciben solo lo que la app sincroniza.",
+  ],
+] as const;
+
+export function MasterDistributionPanel() {
+  const [copied, setCopied] = useState(false);
+  const [installUrl, setInstallUrl] = useState(APP_INSTALL_PATH);
+
+  useEffect(() => {
+    setInstallUrl(appInstallUrl(window.location.origin));
+  }, []);
+
+  const copyInstallUrl = async () => {
+    try {
+      await navigator.clipboard.writeText(installUrl);
+      setCopied(true);
+      toast.success("Enlace de instalación copiado.");
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      toast.error("No se pudo copiar el enlace. Selecciónalo manualmente.");
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <MasterPageHeader
+        title="Distribución de la app"
+        description="La app y el APK salen de la PaaS. La Cuenta Maestra controla el canal y la versión; el alumno instala y estudia con su propia cuenta."
+        action={
+          <Link to="/" className={secondaryLink}>
+            Abrir app
+            <ExternalLink className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        }
+      />
+
+      <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <MasterCard
+          title="Versión de build"
+          value={BUILD_INFO.version}
+          detail="Artefacto web actual"
+          Icon={Smartphone}
+        />
+        <MasterCard
+          title="Canales"
+          value="PWA + APK"
+          detail="Instalador público y GitHub Releases"
+          Icon={Globe2}
+        />
+        <MasterCard
+          title="Cuenta de estudio"
+          value="Independiente"
+          detail="No requiere Cuenta Maestra"
+          Icon={ShieldCheck}
+        />
+        <MasterCard
+          title="Rectoría"
+          value="Cuenta Maestra"
+          detail="Publica, audita y observa"
+          Icon={LayoutDashboard}
+        />
+      </section>
+
+      <section className="grid gap-4 md:grid-cols-3" aria-label="Canales de distribución">
+        <article className="flex flex-col rounded-2xl border border-line bg-surface p-5">
+          <Globe2 className="h-5 w-5 text-gold" aria-hidden="true" />
+          <h2 className="mt-3 font-serif text-xl text-foreground">PWA instalable</h2>
+          <p className="mt-1 flex-1 font-sans text-sm leading-relaxed text-muted-foreground">
+            iPhone, iPad, Android y escritorio. El instalador público abre la misma app que publica
+            la PaaS.
+          </p>
+          <Link to="/instalar" className={secondaryLink + " mt-4 w-full"}>
+            Abrir instalador
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </article>
+
+        <article className="flex flex-col rounded-2xl border border-line bg-surface p-5">
+          <Download className="h-5 w-5 text-gold" aria-hidden="true" />
+          <h2 className="mt-3 font-serif text-xl text-foreground">APK Android</h2>
+          <p className="mt-1 flex-1 font-sans text-sm leading-relaxed text-muted-foreground">
+            Cliente Capacitor de la academia. La release publica el APK firmado en GitHub Releases.
+          </p>
+          <a
+            href={APP_RELEASE_URL}
+            target="_blank"
+            rel="noreferrer"
+            className={secondaryLink + " mt-4 w-full"}
+          >
+            Descargar APK
+            <ExternalLink className="h-4 w-4" aria-hidden="true" />
+          </a>
+        </article>
+
+        <article className="flex flex-col rounded-2xl border border-gold/25 bg-gold/5 p-5">
+          <LayoutDashboard className="h-5 w-5 text-gold" aria-hidden="true" />
+          <h2 className="mt-3 font-serif text-xl text-foreground">Abrir la app</h2>
+          <p className="mt-1 flex-1 font-sans text-sm leading-relaxed text-muted-foreground">
+            Comprueba el recorrido real del alumno. La app conserva su propia navegación y su propia
+            cuenta.
+          </p>
+          <Link to="/" className={primaryLink + " mt-4 w-full"}>
+            Abrir app
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </article>
+      </section>
+
+      <section
+        className="rounded-2xl border border-line bg-surface p-5"
+        aria-labelledby="enlace-title"
+      >
+        <h2 id="enlace-title" className="font-serif text-xl text-foreground">
+          Enlace de distribución
+        </h2>
+        <p className="mt-1 font-sans text-sm text-muted-foreground">
+          Comparte este enlace con alumnos y tutores. Es público, pero la app sigue siendo
+          independiente de la PaaS.
+        </p>
+        <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+          <input
+            readOnly
+            value={installUrl}
+            aria-label="Enlace de instalación de la app"
+            className="min-h-11 min-w-0 flex-1 rounded-xl border border-line bg-background px-3 font-mono text-xs text-foreground"
+          />
+          <button
+            type="button"
+            onClick={() => void copyInstallUrl()}
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line bg-background px-4 font-sans text-sm font-bold text-foreground transition-colors hover:border-gold/40 hover:text-gold"
+          >
+            {copied ? (
+              <Check className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+            ) : (
+              <Copy className="h-4 w-4 text-gold" aria-hidden="true" />
+            )}
+            {copied ? "Copiado" : "Copiar"}
+          </button>
+        </div>
+      </section>
+
+      <section
+        className="rounded-2xl border border-line bg-surface p-5"
+        aria-labelledby="circuito-title"
+      >
+        <h2 id="circuito-title" className="font-serif text-xl text-foreground">
+          Circuito de soberanía
+        </h2>
+        <ol className="mt-4 grid gap-3 md:grid-cols-2">
+          {DISTRIBUTION_STEPS.map(([number, title, detail]) => (
+            <li key={number} className="flex gap-3 rounded-xl border border-line bg-background p-3">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-gold/30 bg-gold/10 font-mono text-[10px] font-bold text-gold">
+                {number}
+              </span>
+              <span className="min-w-0">
+                <span className="block font-sans text-sm font-bold text-foreground">{title}</span>
+                <span className="mt-0.5 block font-sans text-xs leading-relaxed text-muted-foreground">
+                  {detail}
+                </span>
+              </span>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <p className="rounded-xl border border-gold/25 bg-gold/5 p-4 font-sans text-xs leading-relaxed text-gold">
+        La app no pide Cuenta Maestra. La Cuenta Maestra no entra al recorrido del alumno: publica
+        la app, audita el corpus y observa el progreso agregado desde la PaaS.
+      </p>
     </div>
   );
 }

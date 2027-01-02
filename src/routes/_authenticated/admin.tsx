@@ -11,6 +11,7 @@ import {
   MasterCentersPanel,
   MasterCorpusPanel,
   MasterCoursesPanel,
+  MasterDistributionPanel,
   MasterObservatoryPanel,
   MasterOverviewPanel,
   MasterSettingsPanel,
@@ -28,6 +29,7 @@ const SEARCH_IDS = [
   "observatorio",
   "corpus",
   "cursos",
+  "distribucion",
   "configuracion",
   "users",
   "academy",
@@ -41,7 +43,7 @@ type SearchId = (typeof SEARCH_IDS)[number];
 function resolveSection(value: SearchId | undefined): MasterSection {
   if (value === "acceso" || value === "centros" || value === "auditoria") return value;
   if (value === "observatorio" || value === "corpus" || value === "cursos") return value;
-  if (value === "configuracion" || value === "panel") return value;
+  if (value === "distribucion" || value === "configuracion" || value === "panel") return value;
   if (value === "academy") return "observatorio";
   if (value === "users") return "centros";
   if (value === "questions" || value === "disciplines" || value === "dialogues") {
@@ -54,13 +56,14 @@ export const Route = createFileRoute("/_authenticated/admin")({
   validateSearch: z.object({ seccion: z.enum(SEARCH_IDS).optional() }),
   head: () => ({
     meta: [
-      { title: "Administración · Lagrange" },
+      { title: "PaaS · Lagrange" },
       {
         name: "description",
-        content: "Consola de centros, auditoría, aprendizaje, corpus y configuración.",
+        content:
+          "Consola de la Cuenta Maestra: centros, auditoría, corpus y distribución de la app.",
       },
-      { property: "og:title", content: "Administración · Lagrange" },
-      { property: "og:description", content: "Consola privada de administración." },
+      { property: "og:title", content: "PaaS · Lagrange" },
+      { property: "og:description", content: "Consola privada de rectoría de la PaaS." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -144,6 +147,7 @@ function AdminPage() {
       {section === "observatorio" ? <MasterObservatoryPanel /> : null}
       {section === "corpus" ? <MasterCorpusPanel /> : null}
       {section === "cursos" ? <MasterCoursesPanel /> : null}
+      {section === "distribucion" ? <MasterDistributionPanel /> : null}
       {section === "configuracion" ? <MasterSettingsPanel /> : null}
     </MasterShell>
   );

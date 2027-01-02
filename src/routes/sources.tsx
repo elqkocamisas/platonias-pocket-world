@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { ChevronDown, Database, Headphones, LibraryBig, Search } from "lucide-react";
+import { ChevronDown, Database, Headphones, LibraryBig, Search, Sparkles } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -133,6 +133,26 @@ function Biblioteca() {
           </div>
         ))}
       </section>
+
+      {vista === "lista" ? (
+        <section className="mt-4 rounded-2xl border border-gold/25 bg-gold/5 p-4">
+          <p className="flex items-center gap-2 font-serif text-xl text-foreground">
+            <Sparkles className="h-5 w-5 text-gold" aria-hidden="true" />
+            Tu material alimenta la mayéutica
+          </p>
+          <p className="mt-1 font-sans text-xs leading-relaxed text-muted-foreground">
+            Las fuentes activas se indexan en este dispositivo. Estudio y Tutor recuperan pasajes de
+            ellas y citan el texto exacto en cada respuesta.
+          </p>
+          <Link
+            to="/aprender/estudio"
+            className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 py-2.5 font-sans text-xs font-bold text-primary-foreground transition-colors hover:bg-primary/90"
+          >
+            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+            Abrir Estudio
+          </Link>
+        </section>
+      ) : null}
 
       {vista === "audio" ? (
         <div className="mt-6">

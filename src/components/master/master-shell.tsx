@@ -10,6 +10,7 @@ import {
   LayoutDashboard,
   LibraryBig,
   ShieldCheck,
+  Smartphone,
   UserRoundCog,
   type LucideIcon,
 } from "lucide-react";
@@ -27,6 +28,7 @@ export type MasterSection =
   | "observatorio"
   | "corpus"
   | "cursos"
+  | "distribucion"
   | "configuracion";
 
 export const MASTER_SECTIONS: readonly {
@@ -35,7 +37,7 @@ export const MASTER_SECTIONS: readonly {
   shortLabel: string;
   Icon: LucideIcon;
 }[] = [
-  { id: "acceso", label: "Acceso vertical", shortLabel: "Acceso", Icon: UserRoundCog },
+  { id: "acceso", label: "Puente a la app", shortLabel: "Puente", Icon: UserRoundCog },
   { id: "panel", label: "Panel global", shortLabel: "Panel", Icon: LayoutDashboard },
   { id: "centros", label: "Centros y roles", shortLabel: "Centros", Icon: Building2 },
   { id: "auditoria", label: "Auditoría de contenido", shortLabel: "Auditoría", Icon: ShieldCheck },
@@ -47,6 +49,12 @@ export const MASTER_SECTIONS: readonly {
   },
   { id: "corpus", label: "Corpus y RAG", shortLabel: "Corpus", Icon: Database },
   { id: "cursos", label: "Cursos y certificados", shortLabel: "Cursos", Icon: BookOpenCheck },
+  {
+    id: "distribucion",
+    label: "Distribución de la app",
+    shortLabel: "Distribución",
+    Icon: Smartphone,
+  },
   { id: "configuracion", label: "Configuración", shortLabel: "Configuración", Icon: KeyRound },
 ];
 
@@ -70,7 +78,7 @@ function Brand({ master }: { master: boolean }) {
           lagrange
         </span>
         <span className="mt-1 block font-sans text-[10px] font-bold uppercase tracking-[0.22em] text-gold">
-          {master ? "Cuenta Maestra" : "Administración"}
+          {master ? "PaaS · Cuenta Maestra" : "PaaS · Administración"}
         </span>
       </span>
     </span>
@@ -97,7 +105,7 @@ export function MasterShell({ active, children }: { active: MasterSection; child
         Saltar al contenido
       </a>
       <aside
-        aria-label="Navegación de la Cuenta Maestra"
+        aria-label="Navegación de la PaaS"
         className="fixed inset-y-0 left-0 z-40 hidden w-72 flex-col border-r border-line bg-surface lg:flex"
       >
         <div className="flex h-20 shrink-0 items-center border-b border-line px-5">
@@ -106,7 +114,7 @@ export function MasterShell({ active, children }: { active: MasterSection; child
 
         <nav className="flex-1 overflow-y-auto p-3">
           <p className="px-3 pb-2 pt-2 font-sans text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
-            Consola
+            Gobierno de la PaaS
           </p>
           <ul className="space-y-1">
             {MASTER_SECTIONS.map(({ id, label, Icon }) => {
@@ -155,7 +163,7 @@ export function MasterShell({ active, children }: { active: MasterSection; child
             className="flex min-h-11 items-center gap-2 rounded-xl border border-line px-3 font-sans text-sm font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
           >
             <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-            Volver a la app
+            Abrir app
           </Link>
         </div>
       </aside>
@@ -166,7 +174,7 @@ export function MasterShell({ active, children }: { active: MasterSection; child
             <Brand master={master} />
             <Link
               to="/"
-              aria-label="Volver a la app"
+              aria-label="Abrir app"
               className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-line bg-surface text-muted-foreground"
             >
               <ChevronLeft className="h-5 w-5" aria-hidden="true" />
@@ -215,7 +223,7 @@ export function MasterPageHeader({
       <div className="min-w-0">
         <p className="flex items-center gap-1.5 font-sans text-[10px] font-bold uppercase tracking-[0.2em] text-gold">
           <Gauge className="h-3.5 w-3.5" aria-hidden="true" />
-          Cuenta Maestra
+          PaaS · Cuenta Maestra
         </p>
         <h1 className="mt-2 font-serif text-3xl text-foreground sm:text-4xl">{title}</h1>
         {description ? (

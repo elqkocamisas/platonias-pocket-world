@@ -34,7 +34,7 @@ use the editor.
 ## Reglas del proyecto
 
 - La app es un **SaaS** desplegado como servicio gestionado (PaaS) en Lovable. Cada cuenta tiene su propio espacio de fuentes y diálogos.
-- La navegación principal se lee como app de estudio: **Inicio** `/`, **Biblioteca** `/sources`, **Aprender** `/aprender` y **Academia** `/academia`. Tutor `/dialogues` y Mapa `/semantics` viven en el grupo secundario. **Cuenta** `/account`, **Podcast** `/podcast` y **Administración** `/admin` quedan en el pie del menú o en la paleta de búsqueda. La academia exige sesión; el rol `admin` actúa como tutor y ve el progreso de los tutorados en `/admin`. La PWA original se conserva en `/clasico` y sus rutas `/map`, `/lab`, `/study`, `/progress` y `/semantics` siguen activas. `/inicio` redirige a `/`.
+- La navegación principal se lee como app de estudio: **Inicio** `/`, **Biblioteca** `/sources`, **Aprender** `/aprender` y **Academia** `/academia`. Tutor `/dialogues` y Mapa `/semantics` viven en el grupo secundario. **Cuenta** `/account`, **Podcast** `/podcast`, **Portal PaaS** `/paas` y **PaaS · Cuenta Maestra** `/admin` quedan en el pie del menú o en la paleta de búsqueda. La academia exige sesión; el rol `admin` actúa como tutor y ve el progreso de los tutorados en `/admin`. La PWA original se conserva en `/clasico` y sus rutas `/map`, `/lab`, `/study`, `/progress` y `/semantics` siguen activas. `/inicio` redirige a `/`.
 - El APK es el cliente Android de la academia privada, no una app nativa independiente ni una copia del backend. Carga el despliegue remoto en `/academia` y deja fuentes, diálogos, podcast y PWA clásica en segundo plano.
 - El service worker solo se registra en build de producción. Dentro del APK no se registra: el WebView debe recibir siempre la última versión desplegada.
 
@@ -42,8 +42,19 @@ use the editor.
 
 - La **Cuenta Maestra** es siempre `sampayo@gmail.com` (`MASTER_EMAIL` en `src/lib/roles.ts`). Se reconoce por el correo de la sesión y entra directamente, sin inscripción.
 - Los demás usuarios adoptan un rol de plataforma: `admin`, `tutor` o `student`. La UI muestra la etiqueta y descripción del rol en la cuenta, el menú lateral y el menú móvil; el rol `student` es el único que necesita matrícula en un itinerario.
-- `/instalar` es público: permite instalar la PWA o descargar el APK sin cuenta y sin Cuenta Maestra. Enlaza desde el pie de la app, el menú lateral, el menú móvil y la pantalla de acceso de la release de estudio.
+- `/instalar` es público: permite instalar la PWA o descargar el APK sin cuenta y sin Cuenta Maestra. Enlaza desde el pie de la app, el menú lateral, el menú móvil, la pantalla de acceso y el portal `/paas`; la publicación oficial vive en `/admin?seccion=distribucion`.
 - La autorización real sigue viviendo en Supabase y en las server functions; el correo de la Cuenta Maestra solo añade la entrada de UI y debe tener su rol de administrador en la base de datos para ejecutar acciones de administración.
+
+## Dos recorridos: app y PaaS
+
+La app de estudio y la PaaS son recorridos independientes y complementarios por soberanía. No comparten menú principal ni compiten por la misma entrada.
+
+- **App de estudio:** `/` y `/instalar`. Se instala como PWA o APK, crea una cuenta de estudio y usa Biblioteca, RAG local, Aprender, Academia y Cuenta. No necesita Cuenta Maestra.
+- **PaaS:** `/paas` y `/admin`. La Cuenta Maestra es el punto de entrada de la SaaS. Gobierna centros, roles, corpus, auditoría, observatorio y distribución.
+- **Puente:** `/admin?seccion=distribucion`. La app y el APK se publican desde la PaaS. `/instalar` es la puerta pública de descarga del mismo artefacto.
+- **Cambio de recorrido:** la app enlaza a `PaaS · Cuenta Maestra` solo para administración; la PaaS enlaza a `Abrir app` y su sección `Puente a la app`.
+- **Marca:** la app se lee `lagrange · Academia`; la consola se lee `lagrange · PaaS · Cuenta Maestra`.
+- Diagramas y criterios UX: `docs/RECORRIDOS.md`, `docs/diagrams/recorridos-app-paas.mmd` y `docs/diagrams/secuencia-distribucion-app.mmd`.
 
 ## Arquitectura RAG local
 
@@ -53,6 +64,8 @@ El circuito local de fuentes —extracción, fragmentación, índice, recuperaci
 - `src/lib/rag-files.ts` — extracción de PDF, texto, Markdown, CSV, HTML y JSON.
 - `src/lib/rag-store.ts` — persistencia en IndexedDB por cuenta (`lagrange-corpus-<user>`), base v1 con almacén `documents`.
 - `src/routes/sources.tsx` — página `/sources`: subida, lista, activación/eliminación y vaciado del corpus.
+- `src/components/learning/rag-sources-panel.tsx` — panel reutilizable de fuentes RAG: activa/desactiva documentos, muestra pasajes y permite subir más sin salir de Estudio o Tutor.
+- `src/routes/aprender/estudio.tsx` — el estudio mayéutico usa las fuentes activas, muestra el estado del RAG y despliega todas las citas de cada turno.
 - `src/routes/dialogues.tsx` — página `/dialogues`: cada turno recupera pasajes de las fuentes activas, los cita y permite guardar el diálogo en la cuenta.
 - `src/routes/podcast.tsx` — página `/podcast`: lista los diálogos guardados, pide a la IA un resumen con formato de episodio y permite escucharlo con la voz del navegador. Si el proveedor no está disponible, genera un resumen local extractivo. El resumen se cachea en `localStorage` por cuenta y diálogo.
 - `src/lib/podcast.ts` — transcripción del diálogo, esquema del resumen, caché local y guion de audio.
@@ -112,10 +125,10 @@ La interfaz se organiza en cuatro niveles y una capa transversal. El RAG no es u
 - **Nivel 1:** Biblioteca `/sources`, Aprender `/aprender`, Academia `/academia`.
 - **Nivel 2:** Fuentes y corpus; Estudio, Examen, Repaso y Progreso; Cursos, lecciones, Progreso y certificado.
 - **Nivel 3:** Tutor `/dialogues`, Mapa `/semantics`, Podcast `/podcast`, accesibles desde Aprender y el menú de servicios.
-- **Nivel 4:** Cuenta `/account` y Cuenta Maestra `/admin`.
+- **Nivel 4:** Cuenta `/account`, Portal PaaS `/paas` y Cuenta Maestra `/admin`.
 - **Capa RAG:** fragmentos, índice y citas; no aparece en la navegación normal.
 
-`/admin` es la consola vertical de la Cuenta Maestra, con layout propio (`src/components/master/master-shell.tsx`) y módulos en `src/components/master/master-panels.tsx`: acceso vertical, panel global, centros y roles, auditoría, observatorio, corpus, cursos y configuración. Reutiliza las server functions y componentes existentes; no añade lógica de negocio ni cambia RLS, Storage, IndexedDB/BM25 o el gateway de IA. Las vistas de alumno/tutor de la consola son vistas previas con los permisos del administrador, no suplantación de sesión.
+`/paas` es el portal público de entrada de la Cuenta Maestra y separa los dos recorridos. `/admin` es la consola vertical de la PaaS, con layout propio (`src/components/master/master-shell.tsx`) y módulos en `src/components/master/master-panels.tsx`: puente a la app, panel global, centros y roles, auditoría, observatorio, corpus, cursos, distribución de la app y configuración. La sección Distribución publica PWA y APK, muestra la versión de build y comparte el enlace `/instalar`. Reutiliza las server functions y componentes existentes; no añade lógica de negocio ni cambia RLS, Storage, IndexedDB/BM25 o el gateway de IA. Las vistas de alumno/tutor de la consola son vistas previas con los permisos del administrador, no suplantación de sesión.
 
 ## Filtro de entrada: cuenta e inscripción
 
@@ -125,7 +138,7 @@ El flujo normal de la app no se abre hasta que la persona tiene sesión y una in
 - `src/lib/access-stage.ts` — regla pura: `loading`, `guest`, `enroll` o `allow`. Se prueba en `src/test/access-gate.test.ts`.
 - Sin sesión se muestra la pantalla de cuenta; con sesión pero sin matrícula se muestra el selector PAU / Cursos / Oposiciones. Al elegir un curso se inscribe y abre su ficha.
 - `src/routes/auth.tsx` acepta `?modo=signup` para abrir directamente el registro.
-- `/auth`, `/reset-password`, `/privacidad` y `/terminos` quedan fuera del filtro (`src/lib/public-routes.ts`) y usan el shell público mínimo de `site-shell.tsx`, sin menú lateral ni navegación inferior.
+- `/auth`, `/reset-password`, `/privacidad`, `/terminos`, `/instalar` y `/paas` quedan fuera del filtro (`src/lib/public-routes.ts`) y usan el shell público mínimo de `site-shell.tsx`, sin menú lateral ni navegación inferior.
 
 ## Ramas de despliegue
 

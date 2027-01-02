@@ -1,15 +1,17 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, BookOpen, Loader2, MessageCircle, Send, Sparkles } from "lucide-react";
+import { ArrowRight, Loader2, MessageCircle, Send, Sparkles } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { LearningProgress } from "@/components/learning/learning-progress";
 import { LearningTabs } from "@/components/learning/learning-tabs";
+import { RagSourcesPanel } from "@/components/learning/rag-sources-panel";
 import { Breadcrumbs } from "@/components/navigation/breadcrumbs";
 import { SiteShell } from "@/components/site-shell";
-import { SourceUploader } from "@/components/source-uploader";
-import { EmptyState, LoadingState } from "@/components/workspace/state-panel";
+import { EvidenceButton } from "@/components/workspace/evidence-sheet";
+import { LoadingState } from "@/components/workspace/state-panel";
 import { useWorkspaceSync } from "@/components/workspace/workspace-context";
+import { formatNumber } from "@/lib/format";
 import { DISCIPLINAS } from "@/lib/lagrange";
 import {
   collectingBatchFor,
@@ -18,8 +20,15 @@ import {
   recordLearningTurn,
   readyBatch,
 } from "@/lib/learning/store";
+import type { StudyTurn } from "@/lib/learning/types";
 import { useLearningState } from "@/lib/learning/use-learning";
-import { composeCriticalDialogue, retrieve, tokenize } from "@/lib/rag";
+import {
+  composeCriticalDialogue,
+  retrieve,
+  tokenize,
+  type RagCitation,
+  type RagIndex,
+} from "@/lib/rag";
 import { useCorpusEnabled, useRagCorpus } from "@/lib/rag-store";
 
 export const Route = createFileRoute("/aprender/estudio")({
@@ -49,20 +58,36 @@ function conceptTagsFor(question: string): string[] {
   return words.length > 0 ? words : ["General"];
 }
 
+function citationsForTurn(turn: StudyTurn, index: RagIndex): RagCitation[] {
+  const chunks = new Map(index.chunks.map((chunk) => [chunk.id, chunk]));
+  return turn.sourceChunkIds.flatMap((id, position) => {
+    const chunk = chunks.get(id);
+    if (!chunk) return [];
+    const quote =
+      position === 0 && turn.sourceQuote
+        ? turn.sourceQuote
+        : `${chunk.text.slice(0, 220).trim()}${chunk.text.length > 220 ? "…" : ""}`;
+    return [
+      {
+        docId: chunk.docId,
+        docName: chunk.docName,
+        quote,
+        score: 0,
+      },
+    ];
+  });
+}
+
 function EstudioPage() {
   const corpus = useRagCorpus();
   const state = useLearningState();
-  const [usarFuentes] = useCorpusEnabled();
+  const [usarFuentes, setUsarFuentes] = useCorpusEnabled();
   const [entrada, setEntrada] = useState("");
   const [thinking, setThinking] = useState(false);
   const [sessionId, setSessionId] = useState<string | null>(null);
-  const [selectedDocId, setSelectedDocId] = useState<string | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const activeDocument =
-    corpus.documents.find((document) => document.id === selectedDocId) ??
-    corpus.documents.find((document) => document.active) ??
-    corpus.documents[0] ??
-    null;
+    corpus.documents.find((document) => document.active) ?? corpus.documents[0] ?? null;
   const documentId = activeDocument?.id;
   const documentName = activeDocument?.name;
 
@@ -104,6 +129,7 @@ function EstudioPage() {
     [session, state.turns],
   );
   const turnsInBatch = collecting ? collecting.turnCount : ready ? 40 : 0;
+  const hasDocuments = corpus.documents.length > 0;
   const hasSources = corpus.stats.activeDocuments > 0;
   const sourcesEnabled = usarFuentes && hasSources;
   const disciplina = DISCIPLINAS[0];
@@ -184,46 +210,41 @@ function EstudioPage() {
 
       {corpus.loading ? (
         <LoadingState className="mt-6" label="Cargando tus fuentes…" rows={2} />
-      ) : !hasSources ? (
+      ) : !hasDocuments ? (
         <div className="mt-6">
-          <EmptyState icon={BookOpen} title="Sin fuente" />
-          <div className="mt-3">
-            <SourceUploader corpus={corpus} />
-          </div>
+          <RagSourcesPanel corpus={corpus} enabled={usarFuentes} onEnabledChange={setUsarFuentes} />
         </div>
       ) : (
         <>
-          <section className="mt-6 rounded-2xl border border-line bg-surface p-4 sm:p-5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="mt-6">
+            <RagSourcesPanel
+              corpus={corpus}
+              enabled={usarFuentes}
+              onEnabledChange={setUsarFuentes}
+            />
+          </div>
+          <section className="mt-4 rounded-2xl border border-line bg-surface p-4 sm:p-5">
+            <div className="flex flex-wrap items-start justify-between gap-2">
               <div className="min-w-0">
-                <h2 className="flex items-center gap-2 truncate font-serif text-xl text-foreground">
+                <p className="font-sans text-[10px] font-bold uppercase tracking-[0.18em] text-gold">
+                  Sesión de estudio
+                </p>
+                <h2 className="mt-1 flex items-center gap-2 truncate font-serif text-xl text-foreground">
                   <MessageCircle className="h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
-                  <span className="truncate">{activeDocument?.name}</span>
+                  <span className="truncate">{activeDocument?.name ?? "Biblioteca"}</span>
                 </h2>
+                <p className="mt-1 font-sans text-xs leading-relaxed text-muted-foreground">
+                  {sourcesEnabled
+                    ? `RAG activo · ${formatNumber(corpus.stats.activeDocuments)} ${
+                        corpus.stats.activeDocuments === 1 ? "fuente" : "fuentes"
+                      } · ${formatNumber(corpus.stats.chunks)} pasajes`
+                    : "Modo general. Activa tus fuentes para que la mayéutica pregunte sobre tu material."}
+                </p>
               </div>
               <span className="rounded-full border border-gold/30 bg-gold/10 px-3 py-1 font-sans text-[11px] font-bold text-gold">
                 {turnsInBatch}/40
               </span>
             </div>
-
-            {corpus.documents.length > 1 ? (
-              <label className="mt-3 block">
-                <span className="font-sans text-[11px] font-semibold text-muted-foreground">
-                  Fuente de esta conversación
-                </span>
-                <select
-                  value={activeDocument?.id ?? ""}
-                  onChange={(event) => setSelectedDocId(event.target.value)}
-                  className="mt-1 min-h-11 w-full rounded-xl border border-input bg-background px-3 py-2 font-serif text-base text-foreground outline-none focus:border-gold/50"
-                >
-                  {corpus.documents.map((document) => (
-                    <option key={document.id} value={document.id}>
-                      {document.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            ) : null}
 
             <div className="mt-5 space-y-4">
               {turns.length === 0 ? (
@@ -247,23 +268,50 @@ function EstudioPage() {
                 </div>
               ) : null}
 
-              {turns.map((turn) => (
-                <div key={turn.id} className="space-y-2">
-                  <div className="ml-auto max-w-[92%] rounded-2xl rounded-br-md bg-primary px-4 py-3 text-primary-foreground">
-                    <p className="font-sans text-sm leading-relaxed">{turn.question}</p>
-                  </div>
-                  <div className="max-w-[92%] rounded-2xl rounded-bl-md border border-line bg-background px-4 py-3">
-                    <p className="font-serif text-base leading-relaxed text-foreground">
-                      {turn.answer}
-                    </p>
-                    {turn.sourceQuote ? (
-                      <p className="mt-2 border-l-2 border-gold/40 pl-3 font-serif text-xs leading-relaxed text-muted-foreground">
-                        «{turn.sourceQuote}» · {turn.sourceDocName}
+              {turns.map((turn) => {
+                const citations = citationsForTurn(turn, corpus.index);
+                return (
+                  <div key={turn.id} className="space-y-2">
+                    <div className="ml-auto max-w-[92%] rounded-2xl rounded-br-md bg-primary px-4 py-3 text-primary-foreground">
+                      <p className="font-sans text-sm leading-relaxed">{turn.question}</p>
+                    </div>
+                    <div className="max-w-[92%] rounded-2xl rounded-bl-md border border-line bg-background px-4 py-3">
+                      <p className="font-serif text-base leading-relaxed text-foreground">
+                        {turn.answer}
                       </p>
-                    ) : null}
+                      {citations.length > 0 ? (
+                        <details className="mt-2 border-t border-gold/20 pt-2">
+                          <summary className="flex min-h-11 cursor-pointer items-center font-sans text-xs font-bold text-gold">
+                            Ver citas ({citations.length})
+                          </summary>
+                          <ul className="mt-2 space-y-2">
+                            {citations.map((citation, index) => (
+                              <li
+                                key={`${citation.docId}-${index}`}
+                                className="rounded-xl border border-gold/15 bg-surface/70 p-2.5"
+                              >
+                                <p className="font-sans text-[10px] font-bold uppercase tracking-widest text-gold">
+                                  {citation.docName}
+                                </p>
+                                <p className="mt-1 font-serif text-sm italic leading-snug text-muted-foreground">
+                                  “{citation.quote}”
+                                </p>
+                                <div className="mt-2">
+                                  <EvidenceButton citation={citation} />
+                                </div>
+                              </li>
+                            ))}
+                          </ul>
+                        </details>
+                      ) : turn.sourceQuote ? (
+                        <p className="mt-2 border-l-2 border-gold/40 pl-3 font-serif text-xs leading-relaxed text-muted-foreground">
+                          «{turn.sourceQuote}» · {turn.sourceDocName}
+                        </p>
+                      ) : null}
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
 
               {thinking ? (
                 <div className="flex items-center gap-2 font-sans text-xs text-muted-foreground">

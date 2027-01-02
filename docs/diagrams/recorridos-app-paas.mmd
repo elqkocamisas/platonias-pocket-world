@@ -1,0 +1,46 @@
+%% Dos recorridos independientes, unidos por la distribución y la soberanía de la PaaS.
+flowchart TB
+  subgraph SAAS["SaaS · dos recorridos"]
+    direction TB
+
+    subgraph PAAS["PaaS · rectoría de la Cuenta Maestra"]
+      direction TB
+      P["Portal PaaS<br/>/paas"]
+      C["Consola<br/>/admin"]
+      G["Centros y roles"]
+      A["Auditoría de contenido"]
+      O["Observatorio"]
+      K["Corpus y RAG"]
+      D["Distribución<br/>PWA + APK"]
+    end
+
+    subgraph APP["App de estudio · recorrido independiente"]
+      direction TB
+      I["Instalación<br/>/instalar"]
+      U["Cuenta de estudio<br/>alumno o tutor"]
+      B["Biblioteca<br/>/sources"]
+      R["RAG local<br/>IndexedDB + BM25"]
+      S["Aprender<br/>/aprender"]
+      AC["Academia<br/>/academia"]
+      Q["Repaso y progreso"]
+    end
+  end
+
+  M["Cuenta Maestra<br/>sampayo@gmail.com"] --> P
+  P --> C
+  C --> G
+  C --> A
+  C --> O
+  C --> K
+  C --> D
+  D -->|"publica la app"| I
+  I --> U
+  U --> B
+  B --> R
+  R --> S
+  S --> AC
+  AC --> Q
+  A -->|"aprueba"| K
+  K -.->|"contenido auditado"| R
+  Q -.->|"progreso agregado"| O
+  P -->|"abrir app"| U

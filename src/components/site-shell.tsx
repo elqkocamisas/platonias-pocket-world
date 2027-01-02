@@ -15,7 +15,7 @@ import { useInstallPrompt } from "@/lib/pwa";
 
 export { WORKSPACE_TABS } from "@/components/workspace-nav";
 
-function Brand() {
+function Brand({ context = "app" }: { context?: "app" | "paas" }) {
   return (
     <span className="flex min-w-0 items-center gap-2.5">
       <span
@@ -27,6 +27,9 @@ function Brand() {
       <span className="min-w-0">
         <span className="block font-serif text-[27px] font-semibold leading-none tracking-[-0.02em] text-foreground">
           lagrange
+        </span>
+        <span className="mt-1 block font-sans text-[9px] font-bold uppercase tracking-[0.2em] text-gold">
+          {context === "paas" ? "PaaS" : "Academia"}
         </span>
       </span>
     </span>
@@ -111,13 +114,13 @@ export function SiteShell({ children }: { children: ReactNode }) {
         <header className="border-b border-line/80 bg-background/95 backdrop-blur">
           <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
             <Link to="/" aria-label="Lagrange Academia, inicio">
-              <Brand />
+              <Brand context={pathname === "/paas" ? "paas" : "app"} />
             </Link>
             <Link
               to="/"
               className="inline-flex min-h-11 items-center rounded-xl border border-line bg-surface px-4 py-2.5 font-sans text-xs font-bold text-muted-foreground transition-colors hover:border-gold/40 hover:text-foreground"
             >
-              Volver al inicio
+              {pathname === "/paas" ? "Abrir app" : "Volver al inicio"}
             </Link>
           </div>
         </header>
@@ -131,6 +134,9 @@ export function SiteShell({ children }: { children: ReactNode }) {
               aria-label="Legal"
               className="flex flex-wrap gap-x-5 gap-y-2 font-sans text-xs font-semibold text-muted-foreground"
             >
+              <Link to="/paas" className="hover:text-primary">
+                PaaS
+              </Link>
               <Link to="/instalar" className="hover:text-primary">
                 Instalar app
               </Link>
@@ -205,6 +211,9 @@ export function SiteShell({ children }: { children: ReactNode }) {
               aria-label="Legal"
               className="flex flex-wrap gap-x-5 gap-y-2 font-sans text-xs font-semibold text-muted-foreground"
             >
+              <Link to="/paas" className="hover:text-primary">
+                PaaS
+              </Link>
               <Link to="/instalar" className="hover:text-primary">
                 Instalar app
               </Link>

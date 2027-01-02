@@ -3,9 +3,11 @@ import {
   ArrowUpRight,
   BookOpen,
   ChartNoAxesCombined,
+  Database,
   ListChecks,
   MessageCircle,
   RotateCcw,
+  Sparkles,
 } from "lucide-react";
 import { useEffect } from "react";
 
@@ -14,6 +16,7 @@ import { SupportServices } from "@/components/navigation/support-services";
 import { SiteShell } from "@/components/site-shell";
 import { LearningProgress } from "@/components/learning/learning-progress";
 import { useWorkspaceSync } from "@/components/workspace/workspace-context";
+import { formatNumber } from "@/lib/format";
 import { buildTutorSummary } from "@/lib/learning/report";
 import {
   collectingBatchFor,
@@ -61,6 +64,7 @@ function AprenderPage() {
   const turns = collecting ? collecting.turnCount : ready ? 40 : 0;
   const due = dueReviewItems(state).length;
   const summary = buildTutorSummary(state);
+  const hasDocuments = corpus.documents.length > 0;
   const hasSources = corpus.stats.activeDocuments > 0;
 
   const cards = [
@@ -105,11 +109,63 @@ function AprenderPage() {
         />
       </section>
 
-      {!hasSources ? (
+      {hasDocuments ? (
+        hasSources ? (
+          <section className="mt-4 rounded-2xl border border-gold/30 bg-gold/5 p-4">
+            <p className="flex items-center gap-2 font-serif text-xl text-foreground">
+              <Database className="h-5 w-5 text-gold" aria-hidden="true" />
+              Mayéutica sobre tus fuentes
+            </p>
+            <p className="mt-1 font-sans text-xs leading-relaxed text-muted-foreground">
+              {formatNumber(corpus.stats.activeDocuments)}{" "}
+              {corpus.stats.activeDocuments === 1 ? "fuente activa" : "fuentes activas"} ·{" "}
+              {formatNumber(corpus.stats.chunks)} pasajes. Cada pregunta del Estudio recupera citas
+              de tu material subido.
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Link
+                to="/aprender/estudio"
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 py-2.5 font-sans text-xs font-bold text-primary-foreground transition-colors hover:bg-primary/90"
+              >
+                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                Preguntar sobre mis fuentes
+              </Link>
+              <Link
+                to="/sources"
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-gold/30 bg-surface px-4 py-2.5 font-sans text-xs font-bold text-gold transition-colors hover:bg-gold/10"
+              >
+                <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                Añadir fuente
+              </Link>
+            </div>
+          </section>
+        ) : (
+          <section className="mt-4 rounded-2xl border border-gold/30 bg-gold/5 p-4">
+            <p className="flex items-center gap-2 font-serif text-xl text-foreground">
+              <Database className="h-5 w-5 text-gold" aria-hidden="true" />
+              Activa una fuente
+            </p>
+            <p className="mt-1 font-sans text-xs leading-relaxed text-muted-foreground">
+              Tienes {formatNumber(corpus.documents.length)} fuentes en la biblioteca, pero ninguna
+              activa. Actívalas para que la mayéutica vuelva a citar tu material.
+            </p>
+            <Link
+              to="/sources"
+              className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl border border-gold/30 bg-surface px-4 py-2.5 font-sans text-xs font-bold text-gold"
+            >
+              Activar fuentes
+            </Link>
+          </section>
+        )
+      ) : (
         <section className="mt-4 rounded-2xl border border-gold/30 bg-gold/5 p-4">
           <p className="flex items-center gap-2 font-serif text-xl text-foreground">
             <BookOpen className="h-5 w-5 text-gold" aria-hidden="true" />
             Sube una fuente
+          </p>
+          <p className="mt-1 font-sans text-xs leading-relaxed text-muted-foreground">
+            La mayéutica necesita material. Sube un texto y el Estudio preguntará sobre él con citas
+            del pasaje.
           </p>
           <Link
             to="/sources"
@@ -118,7 +174,7 @@ function AprenderPage() {
             Abrir biblioteca
           </Link>
         </section>
-      ) : null}
+      )}
 
       <section className="mt-4 grid grid-cols-2 gap-3">
         {cards.map(({ label, to, value, Icon }) => (

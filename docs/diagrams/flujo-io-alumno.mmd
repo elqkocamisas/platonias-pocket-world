@@ -26,6 +26,13 @@ flowchart LR
     GW["LLM Gateway<br/>solo servidor"]
   end
 
+  subgraph PAAS["PaaS · rectoría independiente"]
+    direction TB
+    CM["Cuenta Maestra<br/>/paas"]
+    DIST["Distribución<br/>PWA + APK"]
+    AUD["Auditoría de contenido"]
+  end
+
   subgraph DATA["Supabase · tenant_id + RLS"]
     direction TB
     SESS["study_sessions"]
@@ -68,4 +75,8 @@ flowchart LR
 
   T["Tutor / jefe de estudios"] -->|"lee agregados"| REPORT
   T -->|"lee agregados"| MASTERY
-  ADM["Administrador"] -->|"audita fuentes"| LIB
+  CM -->|"publica"| DIST
+  DIST -->|"instala"| DEVICE
+  CM --> AUD
+  AUD -->|"corpus aprobado"| LIB
+  CM -.->|"no entra al recorrido de estudio"| EST
