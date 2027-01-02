@@ -38,6 +38,13 @@ use the editor.
 - El APK es el cliente Android de la academia privada, no una app nativa independiente ni una copia del backend. Carga el despliegue remoto en `/academia` y deja fuentes, diálogos, podcast y PWA clásica en segundo plano.
 - El service worker solo se registra en build de producción. Dentro del APK no se registra: el WebView debe recibir siempre la última versión desplegada.
 
+## Roles y acceso
+
+- La **Cuenta Maestra** es siempre `sampayo@gmail.com` (`MASTER_EMAIL` en `src/lib/roles.ts`). Se reconoce por el correo de la sesión y entra directamente, sin inscripción.
+- Los demás usuarios adoptan un rol de plataforma: `admin`, `tutor` o `student`. La UI muestra la etiqueta y descripción del rol en la cuenta, el menú lateral y el menú móvil; el rol `student` es el único que necesita matrícula en un itinerario.
+- `/instalar` es público: permite instalar la PWA o descargar el APK sin cuenta y sin Cuenta Maestra. Enlaza desde el pie de la app, el menú lateral, el menú móvil y la pantalla de acceso de la release de estudio.
+- La autorización real sigue viviendo en Supabase y en las server functions; el correo de la Cuenta Maestra solo añade la entrada de UI y debe tener su rol de administrador en la base de datos para ejecutar acciones de administración.
+
 ## Arquitectura RAG local
 
 El circuito local de fuentes —extracción, fragmentación, índice, recuperación y composición— sigue ocurriendo en el navegador. Cuando la capa PaaS está aprovisionada, la fuente también se guarda en el centro y se analiza automáticamente en servidor; si no lo está, la biblioteca funciona solo en local.

@@ -27,6 +27,7 @@ import { useWorkspace } from "@/components/workspace/workspace-context";
 import { useAuth } from "@/lib/auth-context";
 import { usePlatform } from "@/lib/platform/use-platform";
 import { useInstallPrompt } from "@/lib/pwa";
+import { resolveAppRole, roleDescription, roleLabel } from "@/lib/roles";
 
 const SPACES = [
   { label: "Inicio", to: "/" as const, Icon: Home },
@@ -81,6 +82,12 @@ export function WorkspaceDrawer() {
   const { session } = useAuth();
   const platform = usePlatform();
   const { canInstall, installed, install } = useInstallPrompt();
+  const role = resolveAppRole({
+    email: session?.user.email ?? null,
+    isAdmin: platform.isAdmin,
+    platformRole: platform.role,
+    hasSession: Boolean(session),
+  });
   const close = () => setDrawerOpen(false);
 
   return (
@@ -92,20 +99,11 @@ export function WorkspaceDrawer() {
             <SheetDescription className="font-sans text-sm text-muted-foreground">
               {session?.user.email ?? "Invitado"}
             </SheetDescription>
-            {platform.tenant ? (
-              <p className="mt-2 font-sans text-[10px] font-bold uppercase tracking-widest text-gold">
-                {platform.tenant.name} ·{" "}
-                {platform.isAdmin
-                  ? "Administrador"
-                  : platform.role === "tutor"
-                    ? "Tutor"
-                    : "Alumno"}
-              </p>
-            ) : platform.ready ? (
-              <p className="mt-2 font-sans text-[10px] font-bold uppercase tracking-widest text-gold">
-                Sin centro asignado
-              </p>
-            ) : null}
+            <p className="mt-2 font-sans text-[10px] font-bold uppercase tracking-widest text-gold">
+              {platform.tenant ? `${platform.tenant.name} · ` : ""}
+              {roleLabel(role)}
+            </p>
+            <p className="mt-1 font-sans text-xs text-muted-foreground">{roleDescription(role)}</p>
             {!session ? (
               <Link
                 to="/account"
@@ -155,7 +153,9 @@ export function WorkspaceDrawer() {
                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-gold/25 bg-background">
                       <ShieldCheck className="h-4 w-4" aria-hidden="true" />
                     </span>
-                    <span className="font-sans text-sm font-bold">Cuenta Maestra</span>
+                    <span className="font-sans text-sm font-bold">
+                      {role === "master" ? "Cuenta Maestra" : "Administración"}
+                    </span>
                   </Link>
                 </li>
               ) : null}
@@ -181,12 +181,20 @@ export function WorkspaceDrawer() {
               <button
                 type="button"
                 onClick={() => void install()}
-                className="mb-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-line px-3 py-2.5 font-sans text-xs font-bold text-foreground transition-colors hover:bg-accent"
+                className="mb-2 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary px-3 py-2.5 font-sans text-xs font-bold text-primary-foreground transition-colors hover:bg-primary/90"
               >
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
                 Instalar la app
               </button>
             ) : null}
+            <Link
+              to="/instalar"
+              onClick={close}
+              className="mb-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-line px-3 py-2.5 font-sans text-xs font-bold text-foreground transition-colors hover:bg-accent"
+            >
+              <Download className="h-3.5 w-3.5" aria-hidden="true" />
+              Instalar o descargar
+            </Link>
             <div className="flex flex-wrap gap-x-4 gap-y-2 font-sans text-[11px] font-semibold text-muted-foreground">
               <Link to="/privacidad" onClick={close} className="hover:text-primary">
                 Privacidad

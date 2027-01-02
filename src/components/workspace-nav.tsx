@@ -3,6 +3,7 @@ import {
   BookOpen,
   Building2,
   CircleUserRound,
+  Download,
   Headphones,
   Home,
   LibraryBig,
@@ -21,6 +22,7 @@ import { useWorkspace } from "@/components/workspace/workspace-context";
 import { useAuth } from "@/lib/auth-context";
 import { usePlatform } from "@/lib/platform/use-platform";
 import type { PlatformRole } from "@/lib/platform/types";
+import { resolveAppRole, roleLabel } from "@/lib/roles";
 
 export type WorkspacePath =
   | "/"
@@ -155,6 +157,12 @@ export function WorkspaceSidebar({
   const { session } = useAuth();
   const { setCommandOpen } = useWorkspace();
   const { platform, items, secondary } = useNavigation();
+  const role = resolveAppRole({
+    email: session?.user.email ?? null,
+    isAdmin: platform.isAdmin,
+    platformRole: platform.role,
+    hasSession: Boolean(session),
+  });
   const secondaryItems = secondary;
   const primaryItems = items;
 
@@ -222,8 +230,11 @@ export function WorkspaceSidebar({
             <Building2 className="h-5 w-5 text-gold" aria-hidden="true" />
           </Link>
         ) : (
-          <div className="px-1">
+          <div className="space-y-1 px-1">
             <PlatformTenantChip />
+            <p className="px-2 font-sans text-[9px] font-bold uppercase tracking-[0.18em] text-gold">
+              {roleLabel(role)}
+            </p>
           </div>
         )}
 
@@ -258,17 +269,32 @@ export function WorkspaceSidebar({
           </span>
         </Link>
 
+        <Link
+          to="/instalar"
+          title={collapsed ? "Instalar app" : undefined}
+          className={`flex min-h-11 items-center rounded-xl font-sans text-sm font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground ${
+            collapsed ? "justify-center px-0" : "gap-3 px-3"
+          }`}
+        >
+          <Download className="h-5 w-5 shrink-0" aria-hidden="true" />
+          <span className={collapsed ? "sr-only" : "min-w-0 truncate"}>Instalar app</span>
+        </Link>
+
         {platform.isAdmin ? (
           <Link
             to="/admin"
             search={{ seccion: "panel" }}
-            title={collapsed ? "Cuenta Maestra" : undefined}
+            title={
+              collapsed ? (role === "master" ? "Cuenta Maestra" : "Administración") : undefined
+            }
             className={`flex min-h-11 items-center rounded-xl border border-gold/25 bg-gold/5 font-sans text-sm font-semibold text-gold transition-colors hover:bg-gold/10 ${
               collapsed ? "justify-center px-0" : "gap-3 px-3"
             }`}
           >
             <ShieldCheck className="h-5 w-5 shrink-0" aria-hidden="true" />
-            <span className={collapsed ? "sr-only" : "min-w-0 truncate"}>Cuenta Maestra</span>
+            <span className={collapsed ? "sr-only" : "min-w-0 truncate"}>
+              {role === "master" ? "Cuenta Maestra" : "Administración"}
+            </span>
           </Link>
         ) : null}
 

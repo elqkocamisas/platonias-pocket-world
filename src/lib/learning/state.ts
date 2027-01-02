@@ -160,11 +160,21 @@ export function mergeLearningStates(local: LearningState, remote: LearningState)
       (item) => item.startedAt,
     ),
     turns: byDate(
-      unionBy(a.turns, b.turns, (item) => item.id, (x) => x),
+      unionBy(
+        a.turns,
+        b.turns,
+        (item) => item.id,
+        (x) => x,
+      ),
       (item) => item.createdAt,
     ),
     batches: cleanBatches,
-    questions: unionBy(a.questions, b.questions, (item) => item.id, (x) => x),
+    questions: unionBy(
+      a.questions,
+      b.questions,
+      (item) => item.id,
+      (x) => x,
+    ),
     attempts: byDate(
       unionBy(a.attempts, b.attempts, (item) => item.id, pickAttempt),
       (item) => item.startedAt,
@@ -172,7 +182,12 @@ export function mergeLearningStates(local: LearningState, remote: LearningState)
     reviews: unionBy(a.reviews, b.reviews, (item) => item.questionId, pickReview),
     mastery: unionBy(a.mastery, b.mastery, (item) => item.conceptTag, pickMastery),
     reports: byDate(
-      unionBy(a.reports, b.reports, (item) => item.id, (x) => x),
+      unionBy(
+        a.reports,
+        b.reports,
+        (item) => item.id,
+        (x) => x,
+      ),
       (item) => item.createdAt,
     ).slice(-20),
   };

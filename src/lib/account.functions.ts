@@ -4,6 +4,7 @@ import { setResponseHeader } from "@tanstack/react-start/server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { dialogueSchema, idSchema, profileSchema } from "./content";
 import { ACADEMY_STATE_KEY } from "./academia/types";
+import { isMasterEmail } from "./roles";
 
 export const getAccount = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -19,12 +20,14 @@ export const getAccount = createServerFn({ method: "GET" })
     ]);
     if (profileResult.error || role.error) throw new Error("No se pudo cargar tu cuenta.");
 
+    const claims = context.claims as {
+      email?: string;
+      user_metadata?: { display_name?: string };
+    };
+    const isMaster = isMasterEmail(claims.email);
+
     let profile = profileResult.data;
     if (!profile) {
-      const claims = context.claims as {
-        email?: string;
-        user_metadata?: { display_name?: string };
-      };
       const email = claims.email ?? "";
       const displayName =
         claims.user_metadata?.display_name?.trim() || email.split("@")[0] || "Lector";
@@ -45,7 +48,7 @@ export const getAccount = createServerFn({ method: "GET" })
       };
     }
 
-    return { profile, isAdmin: role.data === true };
+    return { profile, isAdmin: role.data === true || isMaster, isMaster };
   });
 
 export const updateProfile = createServerFn({ method: "POST" })
