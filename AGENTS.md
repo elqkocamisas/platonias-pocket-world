@@ -119,3 +119,9 @@ El flujo normal de la app no se abre hasta que la persona tiene sesión y una in
 - Sin sesión se muestra la pantalla de cuenta; con sesión pero sin matrícula se muestra el selector PAU / Cursos / Oposiciones. Al elegir un curso se inscribe y abre su ficha.
 - `src/routes/auth.tsx` acepta `?modo=signup` para abrir directamente el registro.
 - `/auth`, `/reset-password`, `/privacidad` y `/terminos` quedan fuera del filtro (`src/lib/public-routes.ts`) y usan el shell público mínimo de `site-shell.tsx`, sin menú lateral ni navegación inferior.
+
+## Ramas de despliegue
+
+- `main` es la PWA PaaS: integración con Lovable, consola de Cuenta Maestra y capa de plataforma. No lleva el filtro de entrada por cuenta e inscripción.
+- `release` es la release de cuentas de estudio: parte de `main` y añade el filtro de entrada, el flujo del alumno y la academia con matrícula. Se actualiza integrando `main` con merge, sin reescribir historial.
+- Los cambios exclusivos de la release de estudio se mantienen en commits pequeños sobre `release`; si un cambio debe llegar a la PWA PaaS, se integra primero en `main` y después se mergea de vuelta.
