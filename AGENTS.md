@@ -109,3 +109,13 @@ La interfaz se organiza en cuatro niveles y una capa transversal. El RAG no es u
 - **Capa RAG:** fragmentos, índice y citas; no aparece en la navegación normal.
 
 `/admin` es la consola vertical de la Cuenta Maestra, con layout propio (`src/components/master/master-shell.tsx`) y módulos en `src/components/master/master-panels.tsx`: acceso vertical, panel global, centros y roles, auditoría, observatorio, corpus, cursos y configuración. Reutiliza las server functions y componentes existentes; no añade lógica de negocio ni cambia RLS, Storage, IndexedDB/BM25 o el gateway de IA. Las vistas de alumno/tutor de la consola son vistas previas con los permisos del administrador, no suplantación de sesión.
+
+## Filtro de entrada: cuenta e inscripción
+
+El flujo normal de la app no se abre hasta que la persona tiene sesión y una inscripción en la academia. La única excepción es la Cuenta Maestra (`platform.isAdmin`), que entra directamente.
+
+- `src/components/access/access-gate.tsx` — pantalla de bienvenida, elección de itinerario y carga. Vive en `__root.tsx` y envuelve el `Outlet`.
+- `src/lib/access-stage.ts` — regla pura: `loading`, `guest`, `enroll` o `allow`. Se prueba en `src/test/access-gate.test.ts`.
+- Sin sesión se muestra la pantalla de cuenta; con sesión pero sin matrícula se muestra el selector PAU / Cursos / Oposiciones. Al elegir un curso se inscribe y abre su ficha.
+- `src/routes/auth.tsx` acepta `?modo=signup` para abrir directamente el registro.
+- `/auth`, `/reset-password`, `/privacidad` y `/terminos` quedan fuera del filtro (`src/lib/public-routes.ts`) y usan el shell público mínimo de `site-shell.tsx`, sin menú lateral ni navegación inferior.

@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useLocation } from "@tanstack/react-router";
 import { CircleUserRound, Download, Search, Share, X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
@@ -10,6 +10,7 @@ import { useWorkspace } from "@/components/workspace/workspace-context";
 import { WorkspaceDrawer } from "@/components/workspace/workspace-drawer";
 import { WorkspaceBottomNav, WorkspaceSidebar } from "@/components/workspace-nav";
 import { useAuth } from "@/lib/auth-context";
+import { isPublicRoute } from "@/lib/public-routes";
 import { useInstallPrompt } from "@/lib/pwa";
 
 export { WORKSPACE_TABS } from "@/components/workspace-nav";
@@ -83,6 +84,7 @@ function InstallBanner() {
 
 export function SiteShell({ children }: { children: ReactNode }) {
   const { session } = useAuth();
+  const { pathname } = useLocation();
   const { setCommandOpen, setDrawerOpen } = useWorkspace();
   const [collapsed, setCollapsed] = useState(false);
 
@@ -96,6 +98,52 @@ export function SiteShell({ children }: { children: ReactNode }) {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [setCommandOpen]);
+
+  if (isPublicRoute(pathname)) {
+    return (
+      <div className="min-h-screen bg-background">
+        <a
+          href="#contenido"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-xl focus:bg-primary focus:px-4 focus:py-2.5 focus:font-sans focus:text-sm focus:font-bold focus:text-primary-foreground"
+        >
+          Saltar al contenido
+        </a>
+        <header className="border-b border-line/80 bg-background/95 backdrop-blur">
+          <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+            <Link to="/" aria-label="Lagrange Academia, inicio">
+              <Brand />
+            </Link>
+            <Link
+              to="/"
+              className="inline-flex min-h-11 items-center rounded-xl border border-line bg-surface px-4 py-2.5 font-sans text-xs font-bold text-muted-foreground transition-colors hover:border-gold/40 hover:text-foreground"
+            >
+              Volver al inicio
+            </Link>
+          </div>
+        </header>
+        <main id="contenido" className="mx-auto w-full max-w-6xl px-4 pb-16 pt-6 sm:px-6 lg:px-8">
+          {children}
+        </main>
+        <footer className="border-t border-line bg-surface px-4 py-5 sm:px-6 lg:px-8">
+          <div className="mx-auto flex max-w-6xl items-center justify-between gap-4">
+            <span className="font-serif text-lg text-foreground">lagrange</span>
+            <nav
+              aria-label="Legal"
+              className="flex flex-wrap gap-x-5 gap-y-2 font-sans text-xs font-semibold text-muted-foreground"
+            >
+              <Link to="/privacidad" className="hover:text-primary">
+                Privacidad
+              </Link>
+              <Link to="/terminos" className="hover:text-primary">
+                Términos
+              </Link>
+            </nav>
+          </div>
+        </footer>
+        <Toaster position="top-center" />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background">

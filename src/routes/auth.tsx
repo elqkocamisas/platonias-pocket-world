@@ -11,13 +11,14 @@ import { lovable } from "@/integrations/lovable";
 type AuthMode = "login" | "signup" | "forgot";
 
 export const Route = createFileRoute("/auth")({
-  validateSearch: (search: Record<string, unknown>) => ({
+  validateSearch: (search: Record<string, unknown>): { redirect: string; modo?: "signup" } => ({
     redirect:
       typeof search["redirect"] === "string" &&
       search["redirect"].startsWith("/") &&
       !search["redirect"].startsWith("//")
         ? search["redirect"]
         : "/account",
+    ...(search["modo"] === "signup" ? { modo: "signup" as const } : {}),
   }),
   head: () => ({
     meta: [
@@ -37,9 +38,9 @@ export const Route = createFileRoute("/auth")({
 
 function AuthPage() {
   const { session, loading } = useAuth();
-  const { redirect } = Route.useSearch();
+  const { redirect, modo } = Route.useSearch();
   const navigate = useNavigate();
-  const [mode, setMode] = useState<AuthMode>("login");
+  const [mode, setMode] = useState<AuthMode>(modo ?? "login");
   const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");

@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -11,6 +12,8 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import { AccessGate } from "@/components/access/access-gate";
+import { isPublicRoute } from "@/lib/public-routes";
 import { AuthProvider } from "../lib/auth-provider";
 import { WorkspaceProvider } from "../components/workspace/workspace-context";
 import { PlatformProvider } from "../lib/platform/use-platform";
@@ -132,6 +135,12 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+function AppGate({ children }: { children: ReactNode }) {
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  if (isPublicRoute(pathname)) return <>{children}</>;
+  return <AccessGate>{children}</AccessGate>;
+}
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
@@ -152,7 +161,9 @@ function RootComponent() {
       <AuthProvider>
         <PlatformProvider>
           <WorkspaceProvider>
-            <Outlet />
+            <AppGate>
+              <Outlet />
+            </AppGate>
           </WorkspaceProvider>
         </PlatformProvider>
       </AuthProvider>
