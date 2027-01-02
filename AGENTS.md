@@ -117,6 +117,19 @@ El APK es un cliente Capacitor de la academia privada. `capacitor.config.ts` fij
 Los detalles de instalación, firma y publicación están en `docs/android-apk.md`. La arquitectura de
 la academia, su flujo de entrada/salida y el despliegue PaaS están en `docs/ACADEMIA-SAAS.md`.
 
+## App Windows (Electron)
+
+La app de Windows es un contenedor Electron de la misma release web. No duplica el backend ni el RAG: carga `https://platonias-pocket-world.lovable.app/` y conserva la sesión, el corpus y los datos en Supabase/IndexedDB del origen remoto.
+
+- `electron/main.cjs` — ventana, menú en español, estado de ventana, protocolo externo, permisos y navegación segura. La URL se puede sobrescribir con `LAGRANGE_APP_URL`.
+- `electron/preload.cjs` — único puente (`window.lagrangeDesktop`) con reintento, apertura externa e información de la app.
+- `electron/offline.html` — pantalla de reintento cuando no hay red.
+- `electron-builder.yml` — objetivos `nsis` y `portable` para Windows x64; icono en `build/icon.ico`.
+- `bun run electron:dev` — abre el contenedor contra la URL de producción.
+- `bun run electron:dist:win` — genera `release/electron/*.exe`. En Linux requiere Wine de 64 y 32 bits, Xvfb y `xauth`; el build se ejecuta con `xvfb-run`.
+- La release `v2.0.0` publica `Lagrange.Academia-2.0.0-setup.exe`, `Lagrange.Academia-2.0.0-portable.exe` y `SHA256SUMS.txt`; `/instalar` enlaza al instalador y a la versión portable.
+- Los ejecutables no están firmados. Windows SmartScreen puede advertir; la integridad se verifica con el archivo de sumas.
+
 ## Jerarquía UX y Cuenta Maestra
 
 La interfaz se organiza en cuatro niveles y una capa transversal. El RAG no es una sección de menú: alimenta Aprender, Tutor, Mapa y Podcast desde Biblioteca.
