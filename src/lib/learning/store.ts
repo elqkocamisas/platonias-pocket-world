@@ -12,7 +12,9 @@ import type {
   StudyTurn,
   TutorSummary,
 } from "./types";
+import { EMPTY_LEARNING_STATE, hasLearningData, normalizeLearningState } from "./state";
 
+const ANON_SCOPE = "anon";
 const DB_NAME = "lagrange-learning";
 const DB_VERSION = 1;
 const STORE_NAME = "state";
@@ -24,23 +26,15 @@ function nowIso(): string {
   return new Date().toISOString();
 }
 
-export const EMPTY_LEARNING_STATE: LearningState = {
-  version: 1,
-  profile: { alias: "", createdAt: "", lastSeenAt: "" },
-  sessions: [],
-  turns: [],
-  batches: [],
-  questions: [],
-  attempts: [],
-  reviews: [],
-  mastery: [],
-  reports: [],
-};
+export { EMPTY_LEARNING_STATE };
 
 let currentState: LearningState = EMPTY_LEARNING_STATE;
-let loaded = false;
+let scope = ANON_SCOPE;
+let loadedScope: string | null = null;
 let loading: Promise<void> | null = null;
+let loadingScope: string | null = null;
 const listeners = new Set<() => void>();
+const persistListeners = new Set<(scope: string, state: LearningState) => void>();
 
 function emit(): void {
   for (const listener of listeners) listener();
@@ -51,12 +45,28 @@ export function subscribeLearning(listener: () => void): () => void {
   return () => listeners.delete(listener);
 }
 
+/** Avisa cada vez que el alumno cambia su progreso (para sincronizarlo con la cuenta). */
+export function onLearningPersist(
+  listener: (scope: string, state: LearningState) => void,
+): () => void {
+  persistListeners.add(listener);
+  return () => persistListeners.delete(listener);
+}
+
 export function getLearningSnapshot(): LearningState {
   return currentState;
 }
 
 export function getLearningServerSnapshot(): LearningState {
   return EMPTY_LEARNING_STATE;
+}
+
+export function getLearningScope(): string {
+  return scope;
+}
+
+function keyFor(target: string): string {
+  return target === ANON_SCOPE ? STATE_KEY : `${STATE_KEY}:${target}`;
 }
 
 function hasIndexedDb(): boolean {
@@ -77,34 +87,15 @@ function openDatabase(): Promise<IDBDatabase> {
   });
 }
 
-function normalize(value: unknown): LearningState {
-  if (!value || typeof value !== "object") return EMPTY_LEARNING_STATE;
-  const raw = value as Partial<LearningState>;
-  return {
-    version: 1,
-    profile: {
-      alias: typeof raw.profile?.alias === "string" ? raw.profile.alias : "",
-      createdAt: typeof raw.profile?.createdAt === "string" ? raw.profile.createdAt : "",
-      lastSeenAt: typeof raw.profile?.lastSeenAt === "string" ? raw.profile.lastSeenAt : "",
-    },
-    sessions: Array.isArray(raw.sessions) ? raw.sessions : [],
-    turns: Array.isArray(raw.turns) ? raw.turns : [],
-    batches: Array.isArray(raw.batches) ? raw.batches : [],
-    questions: Array.isArray(raw.questions) ? raw.questions : [],
-    attempts: Array.isArray(raw.attempts) ? raw.attempts : [],
-    reviews: Array.isArray(raw.reviews) ? raw.reviews : [],
-    mastery: Array.isArray(raw.mastery) ? raw.mastery : [],
-    reports: Array.isArray(raw.reports) ? raw.reports : [],
-  };
-}
+const normalize = normalizeLearningState;
 
-async function readStoredState(): Promise<LearningState> {
+async function readStoredState(key: string): Promise<LearningState> {
   if (!hasIndexedDb()) return EMPTY_LEARNING_STATE;
   try {
     const database = await openDatabase();
     return await new Promise<LearningState>((resolve, reject) => {
       const transaction = database.transaction(STORE_NAME, "readonly");
-      const request = transaction.objectStore(STORE_NAME).get(STATE_KEY);
+      const request = transaction.objectStore(STORE_NAME).get(key);
       request.onsuccess = () => resolve(normalize(request.result));
       request.onerror = () => reject(request.error ?? new Error("No se pudo leer el progreso."));
     });
@@ -113,13 +104,15 @@ async function readStoredState(): Promise<LearningState> {
   }
 }
 
-async function writeStoredState(state: LearningState): Promise<void> {
+async function writeStoredState(key: string, state: LearningState | null): Promise<void> {
   if (!hasIndexedDb()) return;
   try {
     const database = await openDatabase();
     await new Promise<void>((resolve, reject) => {
       const transaction = database.transaction(STORE_NAME, "readwrite");
-      transaction.objectStore(STORE_NAME).put(state, STATE_KEY);
+      const store = transaction.objectStore(STORE_NAME);
+      if (state) store.put(state, key);
+      else store.delete(key);
       transaction.oncomplete = () => resolve();
       transaction.onerror = () =>
         reject(transaction.error ?? new Error("No se pudo guardar el progreso."));
@@ -130,21 +123,68 @@ async function writeStoredState(state: LearningState): Promise<void> {
 }
 
 export async function ensureLearningLoaded(): Promise<void> {
-  if (loaded) return;
-  if (!loading) {
-    loading = readStoredState().then((stored) => {
+  if (loadedScope === scope) return;
+  const target = scope;
+  if (!loading || loadingScope !== target) {
+    loadingScope = target;
+    loading = (async () => {
+      let stored = await readStoredState(keyFor(target));
+      if (target !== ANON_SCOPE && !hasLearningData(stored)) {
+        // El progreso hecho antes de iniciar sesión pasa a la cuenta que entra,
+        // y deja de estar disponible para otras personas en este dispositivo.
+        const anonymous = await readStoredState(keyFor(ANON_SCOPE));
+        if (hasLearningData(anonymous)) {
+          stored = anonymous;
+          await writeStoredState(keyFor(target), anonymous);
+          await writeStoredState(keyFor(ANON_SCOPE), null);
+        }
+      }
+      if (scope !== target) return;
       currentState = stored;
-      loaded = true;
+      loadedScope = target;
       emit();
-    });
+    })();
   }
   await loading;
 }
 
+/** Cambia el espacio de progreso al de la cuenta indicada (o al anónimo). */
+export async function setLearningScope(userId: string | null): Promise<void> {
+  const next = userId ?? ANON_SCOPE;
+  if (next !== scope) {
+    scope = next;
+    loadedScope = null;
+    currentState = EMPTY_LEARNING_STATE;
+    emit();
+  }
+  await ensureLearningLoaded();
+}
+
+/** Sustituye el progreso local (tras unirlo con el de la cuenta) sin avisar de nuevos cambios. */
+export async function replaceLearningState(target: string, state: LearningState): Promise<void> {
+  if (target !== scope) return;
+  currentState = normalizeLearningState(state);
+  emit();
+  await writeStoredState(keyFor(target), currentState);
+}
+
+/** Borra el progreso local de la cuenta indicada. */
+export async function clearLocalLearningState(userId: string | null): Promise<void> {
+  const target = userId ?? ANON_SCOPE;
+  await writeStoredState(keyFor(target), null);
+  if (target === scope) {
+    currentState = EMPTY_LEARNING_STATE;
+    loadedScope = target;
+    emit();
+  }
+}
+
 export function resetLearningStoreForTests(): void {
   currentState = EMPTY_LEARNING_STATE;
-  loaded = false;
+  scope = ANON_SCOPE;
+  loadedScope = null;
   loading = null;
+  loadingScope = null;
   emit();
 }
 
@@ -159,10 +199,13 @@ async function mutate<T>(
   updater: (state: LearningState) => { next: LearningState; result: T },
 ): Promise<T> {
   await ensureLearningLoaded();
+  const target = scope;
   const { next, result } = updater(currentState);
+  if (next === currentState) return result;
   currentState = next;
   emit();
-  await writeStoredState(next);
+  await writeStoredState(keyFor(target), next);
+  for (const listener of persistListeners) listener(target, next);
   return result;
 }
 
