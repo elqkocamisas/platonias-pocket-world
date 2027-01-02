@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sin conexión · Lagrange Academia</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: Georgia, "Times New Roman", serif;
+        background: #f7f5ef;
+        color: #1f1d1a;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        display: grid;
+        place-items: center;
+        padding: 32px;
+        background:
+          radial-gradient(circle at 15% 10%, rgba(176, 141, 87, 0.14), transparent 34%), #f7f5ef;
+      }
+
+      main {
+        width: min(560px, 100%);
+        padding: 40px;
+        border: 1px solid rgba(31, 29, 26, 0.14);
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.74);
+        box-shadow: 0 24px 60px rgba(31, 29, 26, 0.08);
+      }
+
+      img {
+        width: 56px;
+        height: 56px;
+        border-radius: 14px;
+        margin-bottom: 24px;
+      }
+
+      p {
+        margin: 0;
+        font-size: 17px;
+        line-height: 1.65;
+        color: #5e574c;
+      }
+
+      h1 {
+        margin: 0 0 12px;
+        font-size: clamp(34px, 7vw, 52px);
+        font-weight: 500;
+        letter-spacing: -0.03em;
+        line-height: 1;
+      }
+
+      button {
+        margin-top: 28px;
+        padding: 12px 20px;
+        border: 1px solid #1f1d1a;
+        border-radius: 999px;
+        background: #1f1d1a;
+        color: #fffdf8;
+        font: inherit;
+        font-size: 16px;
+        cursor: pointer;
+      }
+
+      button:hover {
+        background: #3a352d;
+      }
+
+      small {
+        display: block;
+        margin-top: 18px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 11px;
+        line-height: 1.5;
+        color: #8a8173;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="../public/icons/icon-192.png" alt="" />
+      <h1>No hay conexión.</h1>
+      <p>
+        Lagrange Academia necesita internet para cargar tu biblioteca, tus cursos y tu cuenta.
+        Comprueba la conexión y vuelve a intentarlo.
+      </p>
+      <button type="button" id="retry">Reintentar</button>
+      <small>Si el problema continúa, cierra la aplicación y vuelve a abrirla.</small>
+    </main>
+    <script>
+      document.getElementById("retry").addEventListener("click", () => {
+        if (window.lagrangeDesktop?.retry) {
+          window.lagrangeDesktop.retry();
+          return;
+        }
+        window.location.reload();
+      });
+    </script>
+  </body>
+</html>
