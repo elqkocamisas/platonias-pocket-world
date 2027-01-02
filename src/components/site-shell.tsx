@@ -131,6 +131,9 @@ export function SiteShell({ children }: { children: ReactNode }) {
               aria-label="Legal"
               className="flex flex-wrap gap-x-5 gap-y-2 font-sans text-xs font-semibold text-muted-foreground"
             >
+              <Link to="/instalar" className="hover:text-primary">
+                Instalar app
+              </Link>
               <Link to="/privacidad" className="hover:text-primary">
                 Privacidad
               </Link>

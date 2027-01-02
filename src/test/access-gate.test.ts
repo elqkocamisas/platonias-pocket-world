@@ -6,7 +6,7 @@ const base = {
   authLoading: false,
   hasSession: true,
   platformLoading: false,
-  isAdmin: false,
+  canBypassEnrollment: false,
   academyReady: true,
   hasEnrollment: false,
 };
@@ -24,8 +24,8 @@ describe("accessStage", () => {
     expect(accessStage({ ...base, platformLoading: true })).toBe("loading");
   });
 
-  it("deja pasar a la Cuenta Maestra sin inscripción", () => {
-    expect(accessStage({ ...base, isAdmin: true })).toBe("allow");
+  it("deja pasar al personal sin inscripción", () => {
+    expect(accessStage({ ...base, canBypassEnrollment: true })).toBe("allow");
   });
 
   it("espera la academia antes de pedir inscripción", () => {

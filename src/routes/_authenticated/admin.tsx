@@ -54,12 +54,12 @@ export const Route = createFileRoute("/_authenticated/admin")({
   validateSearch: z.object({ seccion: z.enum(SEARCH_IDS).optional() }),
   head: () => ({
     meta: [
-      { title: "Cuenta Maestra · Lagrange" },
+      { title: "Administración · Lagrange" },
       {
         name: "description",
         content: "Consola de centros, auditoría, aprendizaje, corpus y configuración.",
       },
-      { property: "og:title", content: "Cuenta Maestra · Lagrange" },
+      { property: "og:title", content: "Administración · Lagrange" },
       { property: "og:description", content: "Consola privada de administración." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -121,7 +121,7 @@ function AdminPage() {
         <EmptyState
           icon={ShieldCheck}
           title="Sin acceso"
-          description="Esta consola solo está disponible para la Cuenta Maestra."
+          description="Esta consola solo está disponible para la Cuenta Maestra y las cuentas con rol de administración."
           action={
             <Link
               to="/"

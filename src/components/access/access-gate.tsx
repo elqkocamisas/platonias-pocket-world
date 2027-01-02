@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import {
   ArrowRight,
   BookOpenCheck,
+  Download,
   GraduationCap,
   Loader2,
   LogOut,
@@ -24,6 +25,7 @@ import { useAcademyCatalog } from "@/lib/academia/use-academy-catalog";
 import { useAuth } from "@/lib/auth-context";
 import { accessStage } from "@/lib/access-stage";
 import { usePlatform } from "@/lib/platform/use-platform";
+import { resolveAppRole } from "@/lib/roles";
 
 const TRACK_ICONS: Record<AcademyTrack, LucideIcon> = {
   pau: GraduationCap,
@@ -65,6 +67,9 @@ function GateFrame({ children }: { children: ReactNode }) {
         <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4 font-sans text-[11px] text-muted-foreground">
           <span>Lagrange Academia</span>
           <span className="flex flex-wrap gap-x-4 gap-y-1">
+            <Link to="/instalar" className="hover:text-primary">
+              Instalar app
+            </Link>
             <Link to="/privacidad" className="hover:text-primary">
               Privacidad
             </Link>
@@ -123,6 +128,13 @@ function GuestGate() {
             >
               Ya tengo cuenta
             </Link>
+            <Link
+              to="/instalar"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line px-5 py-3 font-sans text-sm font-bold text-muted-foreground transition-colors hover:border-gold/40 hover:text-gold"
+            >
+              <Download className="h-4 w-4" aria-hidden="true" />
+              Instalar sin cuenta
+            </Link>
           </div>
         </section>
 
@@ -154,7 +166,8 @@ function GuestGate() {
           </ol>
           <p className="mt-5 flex items-start gap-2 rounded-xl border border-gold/20 bg-gold/5 p-3 font-sans text-xs leading-relaxed text-muted-foreground">
             <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
-            La Cuenta Maestra entra directamente, sin pasar por este filtro.
+            La Cuenta Maestra y los roles de administración o tutoría entran directamente. Puedes
+            instalar la app antes de crear la cuenta.
           </p>
         </section>
       </div>
@@ -345,11 +358,17 @@ function SignedInGate({ children, email }: { children: ReactNode; email: string 
     staleTime: 60_000,
   });
   const isAdmin = platform.isAdmin || account.data?.isAdmin === true;
+  const role = resolveAppRole({
+    email,
+    isAdmin,
+    platformRole: platform.role,
+    hasSession: true,
+  });
   const stage = accessStage({
     authLoading: false,
     hasSession: true,
     platformLoading: platform.loading || (needsAccountFallback && account.isLoading),
-    isAdmin,
+    canBypassEnrollment: role === "master" || role === "admin" || role === "tutor",
     academyReady: academy.ready,
     hasEnrollment: hasEnrollments(academy.state),
   });
