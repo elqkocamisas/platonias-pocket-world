@@ -8,7 +8,7 @@ on:
         required: false
         type: string
       version_name:
-        description: "versionName opcional (por defecto 1.0.<run>)"
+        description: "versionName opcional (por defecto 2.0.<run>)"
         required: false
         type: string
   push:
@@ -102,7 +102,7 @@ jobs:
           if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
             VERSION_NAME="${GITHUB_REF_NAME#v}"
           else
-            VERSION_NAME="1.0.${GITHUB_RUN_NUMBER}"
+            VERSION_NAME="2.0.${GITHUB_RUN_NUMBER}"
           fi
           if [ -n "${INPUT_VERSION_NAME}" ]; then
             VERSION_NAME="${INPUT_VERSION_NAME}"

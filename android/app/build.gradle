@@ -7,7 +7,7 @@ if (keystorePropertiesFile.exists()) {
 }
 
 def appVersionCode = (project.findProperty("appVersionCode") ?: "1").toString().toInteger()
-def appVersionName = (project.findProperty("appVersionName") ?: "1.0").toString()
+def appVersionName = (project.findProperty("appVersionName") ?: "2.0.0").toString()
 
 def androidxAppCompatVersion = rootProject.ext.androidxAppCompatVersion
 def androidxCoordinatorLayoutVersion = rootProject.ext.androidxCoordinatorLayoutVersion
