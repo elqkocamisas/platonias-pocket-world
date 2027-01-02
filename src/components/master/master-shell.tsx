@@ -15,7 +15,9 @@ import {
 } from "lucide-react";
 import type { ReactNode } from "react";
 
+import { useAuth } from "@/lib/auth-context";
 import { usePlatform } from "@/lib/platform/use-platform";
+import { isMasterEmail } from "@/lib/roles";
 
 export type MasterSection =
   | "acceso"
@@ -54,7 +56,7 @@ const ROLE_LABEL = {
   student: "Alumno",
 } as const;
 
-function Brand() {
+function Brand({ master }: { master: boolean }) {
   return (
     <span className="flex min-w-0 items-center gap-3">
       <span
@@ -68,7 +70,7 @@ function Brand() {
           lagrange
         </span>
         <span className="mt-1 block font-sans text-[10px] font-bold uppercase tracking-[0.22em] text-gold">
-          Cuenta Maestra
+          {master ? "Cuenta Maestra" : "Administración"}
         </span>
       </span>
     </span>
@@ -77,7 +79,9 @@ function Brand() {
 
 export function MasterShell({ active, children }: { active: MasterSection; children: ReactNode }) {
   const navigate = useNavigate();
+  const { session } = useAuth();
   const platform = usePlatform();
+  const master = isMasterEmail(session?.user.email);
   const role = platform.isAdmin ? "admin" : platform.role;
 
   const select = (section: MasterSection) => {
@@ -97,7 +101,7 @@ export function MasterShell({ active, children }: { active: MasterSection; child
         className="fixed inset-y-0 left-0 z-40 hidden w-72 flex-col border-r border-line bg-surface lg:flex"
       >
         <div className="flex h-20 shrink-0 items-center border-b border-line px-5">
-          <Brand />
+          <Brand master={master} />
         </div>
 
         <nav className="flex-1 overflow-y-auto p-3">
@@ -159,7 +163,7 @@ export function MasterShell({ active, children }: { active: MasterSection; child
       <div className="lg:pl-72">
         <header className="safe-top sticky top-0 z-30 border-b border-line bg-background/95 backdrop-blur lg:hidden">
           <div className="flex items-center justify-between gap-3 px-3 py-3">
-            <Brand />
+            <Brand master={master} />
             <Link
               to="/"
               aria-label="Volver a la app"

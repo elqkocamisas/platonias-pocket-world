@@ -22,6 +22,8 @@ import {
 import { navigationForRole, secondaryNavigationForRole } from "@/components/workspace-nav";
 import { useWorkspace } from "@/components/workspace/workspace-context";
 import { usePlatform } from "@/lib/platform/use-platform";
+import { useAuth } from "@/lib/auth-context";
+import { isMasterEmail } from "@/lib/roles";
 
 type CommandAction = {
   id: string;
@@ -54,7 +56,9 @@ const ACCOUNT_ACTIONS: readonly CommandAction[] = [
 export function WorkspaceCommand() {
   const { commandOpen, setCommandOpen } = useWorkspace();
   const platform = usePlatform();
+  const { session } = useAuth();
   const navigate = useNavigate();
+  const adminLabel = isMasterEmail(session?.user.email) ? "Cuenta Maestra" : "Administración";
   const primary = navigationForRole({ isAdmin: platform.isAdmin, role: platform.role });
   const secondary = secondaryNavigationForRole({
     isAdmin: platform.isAdmin,
@@ -119,12 +123,15 @@ export function WorkspaceCommand() {
         <CommandGroup heading="Cuenta">
           {ACCOUNT_ACTIONS.filter(
             (action) => action.id !== "cuenta-maestra" || platform.isAdmin,
-          ).map((action) => (
-            <CommandItem key={action.id} value={action.label} onSelect={() => go(action)}>
-              <action.Icon aria-hidden="true" />
-              <span>{action.label}</span>
-            </CommandItem>
-          ))}
+          ).map((action) => {
+            const label = action.id === "cuenta-maestra" ? adminLabel : action.label;
+            return (
+              <CommandItem key={action.id} value={label} onSelect={() => go(action)}>
+                <action.Icon aria-hidden="true" />
+                <span>{label}</span>
+              </CommandItem>
+            );
+          })}
         </CommandGroup>
       </CommandList>
       <div className="flex items-center justify-end border-t px-3 py-2 font-mono text-[10px] text-muted-foreground">

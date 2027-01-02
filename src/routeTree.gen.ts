@@ -15,6 +15,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ClasicoRouteImport } from './routes/clasico'
 import { Route as DialoguesRouteImport } from './routes/dialogues'
 import { Route as InicioRouteImport } from './routes/inicio'
+import { Route as InstalarRouteImport } from './routes/instalar'
 import { Route as LabRouteImport } from './routes/lab'
 import { Route as MapRouteImport } from './routes/map'
 import { Route as PodcastRouteImport } from './routes/podcast'
@@ -67,6 +68,11 @@ const DialoguesRoute = DialoguesRouteImport.update({
 const InicioRoute = InicioRouteImport.update({
   id: '/inicio',
   path: '/inicio',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InstalarRoute = InstalarRouteImport.update({
+  id: '/instalar',
+  path: '/instalar',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LabRoute = LabRouteImport.update({
@@ -202,6 +208,7 @@ export interface FileRoutesByFullPath {
   '/clasico': typeof ClasicoRoute
   '/dialogues': typeof DialoguesRoute
   '/inicio': typeof InicioRoute
+  '/instalar': typeof InstalarRoute
   '/lab': typeof LabRoute
   '/map': typeof MapRoute
   '/podcast': typeof PodcastRoute
@@ -233,6 +240,7 @@ export interface FileRoutesByTo {
   '/clasico': typeof ClasicoRoute
   '/dialogues': typeof DialoguesRoute
   '/inicio': typeof InicioRoute
+  '/instalar': typeof InstalarRoute
   '/lab': typeof LabRoute
   '/map': typeof MapRoute
   '/podcast': typeof PodcastRoute
@@ -265,6 +273,7 @@ export interface FileRoutesById {
   '/clasico': typeof ClasicoRoute
   '/dialogues': typeof DialoguesRoute
   '/inicio': typeof InicioRoute
+  '/instalar': typeof InstalarRoute
   '/lab': typeof LabRoute
   '/map': typeof MapRoute
   '/podcast': typeof PodcastRoute
@@ -298,6 +307,7 @@ export interface FileRouteTypes {
     | '/clasico'
     | '/dialogues'
     | '/inicio'
+    | '/instalar'
     | '/lab'
     | '/map'
     | '/podcast'
@@ -329,6 +339,7 @@ export interface FileRouteTypes {
     | '/clasico'
     | '/dialogues'
     | '/inicio'
+    | '/instalar'
     | '/lab'
     | '/map'
     | '/podcast'
@@ -360,6 +371,7 @@ export interface FileRouteTypes {
     | '/clasico'
     | '/dialogues'
     | '/inicio'
+    | '/instalar'
     | '/lab'
     | '/map'
     | '/podcast'
@@ -393,6 +405,7 @@ export interface RootRouteChildren {
   ClasicoRoute: typeof ClasicoRoute
   DialoguesRoute: typeof DialoguesRoute
   InicioRoute: typeof InicioRoute
+  InstalarRoute: typeof InstalarRoute
   LabRoute: typeof LabRoute
   MapRoute: typeof MapRoute
   PodcastRoute: typeof PodcastRoute
@@ -452,6 +465,13 @@ declare module '@tanstack/react-router' {
       path: '/inicio'
       fullPath: '/inicio'
       preLoaderRoute: typeof InicioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/instalar': {
+      id: '/instalar'
+      path: '/instalar'
+      fullPath: '/instalar'
+      preLoaderRoute: typeof InstalarRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/lab': {
@@ -684,6 +704,7 @@ const rootRouteChildren: RootRouteChildren = {
   ClasicoRoute: ClasicoRoute,
   DialoguesRoute: DialoguesRoute,
   InicioRoute: InicioRoute,
+  InstalarRoute: InstalarRoute,
   LabRoute: LabRoute,
   MapRoute: MapRoute,
   PodcastRoute: PodcastRoute,

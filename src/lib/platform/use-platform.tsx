@@ -12,6 +12,7 @@ import {
 
 import { useAuth } from "@/lib/auth-context";
 import { getPlatformBootstrap } from "@/lib/platform.functions";
+import { isMasterEmail } from "@/lib/roles";
 import type { PlatformBootstrap, PlatformRole, TenantSummary } from "./types";
 
 const TENANT_KEY = "lagrange.platform.tenant";
@@ -94,13 +95,14 @@ export function PlatformProvider({ children }: { children: ReactNode }) {
     if (!session) {
       return { ...EMPTY, loading: false, error: null };
     }
+    const isMaster = isMasterEmail(session.user.email);
     return {
       loading: authLoading || query.isLoading,
       ready: bootstrap?.ready === true,
       missing: bootstrap?.missing ?? [],
       error: query.error instanceof Error ? query.error.message : (bootstrap?.error ?? null),
-      isAdmin: bootstrap?.isAdmin ?? false,
-      role: bootstrap?.role ?? null,
+      isAdmin: isMaster || (bootstrap?.isAdmin ?? false),
+      role: isMaster ? "admin" : (bootstrap?.role ?? null),
       tenant: bootstrap?.tenant ?? null,
       tenants: bootstrap?.tenants ?? [],
       setTenantId,

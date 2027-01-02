@@ -29,6 +29,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { clearPodcastSummaries } from "@/lib/podcast";
 import { disciplineLabel } from "@/lib/lagrange";
 import { usePlatform } from "@/lib/platform/use-platform";
+import { resolveAppRole, roleDescription, roleLabel } from "@/lib/roles";
 import { useRagCorpus } from "@/lib/rag-store";
 
 export const Route = createFileRoute("/_authenticated/account")({
@@ -168,9 +169,24 @@ function AccountPage() {
         <p className="mt-2 font-sans text-sm text-muted-foreground">
           {account.data?.profile.email ?? session?.user.email}
         </p>
-        <p className="mt-1 font-sans text-[11px] font-bold uppercase tracking-widest text-gold">
-          {account.data?.isAdmin ? "Administrador" : platform.role === "tutor" ? "Tutor" : "Alumno"}
-        </p>
+        {(() => {
+          const role = resolveAppRole({
+            email: session?.user.email ?? null,
+            isAdmin: account.data?.isAdmin ?? false,
+            platformRole: platform.role,
+            hasSession: Boolean(session),
+          });
+          return (
+            <>
+              <p className="mt-1 font-sans text-[11px] font-bold uppercase tracking-widest text-gold">
+                {roleLabel(role)}
+              </p>
+              <p className="mt-1 font-sans text-xs text-muted-foreground">
+                {roleDescription(role)}
+              </p>
+            </>
+          );
+        })()}
       </section>
 
       <nav aria-label="Accesos de mi espacio" className="mt-6 flex flex-wrap gap-3">
