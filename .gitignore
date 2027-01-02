@@ -35,3 +35,6 @@ dist-ssr
 android/keystore.properties
 *.jks
 *.keystore
+
+# Electron release artifacts
+release/

@@ -13,7 +13,7 @@ import {
 import { toast } from "sonner";
 
 import { SiteShell } from "@/components/site-shell";
-import { APP_RELEASE_URL } from "@/lib/app-distribution";
+import { APP_RELEASE_URL, WINDOWS_PORTABLE_URL, WINDOWS_RELEASE_URL } from "@/lib/app-distribution";
 import { useInstallPrompt } from "@/lib/pwa";
 
 export const Route = createFileRoute("/instalar")({
@@ -23,12 +23,12 @@ export const Route = createFileRoute("/instalar")({
       {
         name: "description",
         content:
-          "Instala Lagrange Academia en iPhone, Android o escritorio. No necesitas Cuenta Maestra.",
+          "Instala Lagrange Academia en iPhone, Android, Windows o navegador. No necesitas Cuenta Maestra.",
       },
       { property: "og:title", content: "Instalar la app · Lagrange Academia" },
       {
         property: "og:description",
-        content: "PWA y APK de la release de estudio, sin Cuenta Maestra.",
+        content: "PWA, APK y app de Windows de la release de estudio, sin Cuenta Maestra.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -75,9 +75,9 @@ function InstallPage() {
           Instala Lagrange Academia en tu dispositivo
         </h1>
         <p className="mt-4 max-w-2xl font-serif text-lg leading-relaxed text-muted-foreground">
-          Puedes instalar la app y crear tu cuenta sin Cuenta Maestra. La app y el APK se publican
-          desde la PaaS de la Cuenta Maestra; este instalador es el acceso público al mismo
-          artefacto.
+          Puedes instalar la app y crear tu cuenta sin Cuenta Maestra. La app, el APK y la versión
+          de Windows se publican desde la PaaS de la Cuenta Maestra; este instalador es el acceso
+          público al mismo artefacto.
         </p>
 
         <div className="mt-8 flex flex-wrap gap-3">
@@ -105,6 +105,16 @@ function InstallPage() {
           >
             <Smartphone className="h-4 w-4 text-gold" aria-hidden="true" />
             Descargar APK
+          </a>
+
+          <a
+            href={WINDOWS_RELEASE_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-line bg-surface px-5 font-sans text-sm font-bold text-foreground transition-colors hover:border-gold/40"
+          >
+            <Monitor className="h-4 w-4 text-gold" aria-hidden="true" />
+            Descargar para Windows
           </a>
 
           <Link
@@ -141,10 +151,18 @@ function InstallPage() {
           </article>
           <article className="rounded-2xl border border-line bg-surface p-5">
             <Monitor className="h-5 w-5 text-gold" aria-hidden="true" />
-            <h2 className="mt-3 font-serif text-xl text-foreground">Escritorio</h2>
+            <h2 className="mt-3 font-serif text-xl text-foreground">Windows y escritorio</h2>
             <p className="mt-1 font-sans text-xs text-muted-foreground">
-              Chrome o Edge · icono de instalación en la barra de direcciones.
+              Windows 10/11 · instalador .exe. También PWA en Chrome o Edge.
             </p>
+            <a
+              href={WINDOWS_PORTABLE_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-2 inline-flex font-sans text-xs font-bold text-gold hover:underline"
+            >
+              Versión portable (.exe)
+            </a>
           </article>
         </section>
 
@@ -158,6 +176,12 @@ function InstallPage() {
                 ? "Android"
                 : "escritorio"}
           </h2>
+          {platform === "other" ? (
+            <p className="mt-3 font-sans text-xs text-muted-foreground">
+              En Windows 10/11 puedes usar el instalador .exe y evitar el paso de instalar la PWA
+              desde el navegador.
+            </p>
+          ) : null}
           <ol className="mt-4 space-y-3">
             {steps.map((step, index) => (
               <li key={step} className="flex gap-3 font-sans text-sm text-muted-foreground">
@@ -191,7 +215,8 @@ function InstallPage() {
             <LayoutDashboard className="h-5 w-5 text-gold" aria-hidden="true" />
             <h2 className="mt-3 font-serif text-xl text-foreground">La app nace en la PaaS</h2>
             <p className="mt-1 font-sans text-sm text-muted-foreground">
-              La Cuenta Maestra publica la PWA y el APK desde la consola de distribución.
+              La Cuenta Maestra publica la PWA, el APK y la app de Windows desde la consola de
+              distribución.
             </p>
             <Link
               to="/paas"
